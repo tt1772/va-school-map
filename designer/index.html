@@ -146,6 +146,7 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
+uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;
 out vec4 o;
 float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
 float soft(vec3 r,vec3 d,float w){return smoothstep(w,0.,acos(clamp(dot(normalize(r),normalize(d)),-1.,1.)));}
@@ -165,9 +166,13 @@ void main(){
  if(vO.y<uClipY)discard;
  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
  vec3 V=vec3(0.,0.,1.);
- vec3 base=uCol;float alpha=0.;
+ vec3 baseF=uCol;
+ if(uFadeP.x>.5){float u;float d=uFadeP.y;   // two-tone shell: how far along the chosen direction this point is, 0 at the start side to 1 at the far side
+  if(d<.5)u=(uFR.w-vO.y)/(uFR.w-uFR.z);else if(d<1.5)u=(vO.y-uFR.z)/(uFR.w-uFR.z);else if(d<2.5)u=(uFR.y-vO.x)/(uFR.y-uFR.x);else u=(vO.x-uFR.x)/(uFR.y-uFR.x);
+  baseF=mix(uCol,uCol2,smoothstep(uFadeP.z,uFadeP.w,clamp(u,0.,1.)));}
+ vec3 base=baseF;float alpha=0.;
  if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);if(az<t1)base=uStripeCol;else if(az>=t1&&az<t1+t2)base=uStripe2Col;else if(uStripe3.x>0.&&az>=t1+t2&&az<t1+t2+t3)base=uStripe3.yzw;}else{if(az<uStripe.x)base=uStripeCol;else if(az<uStripe.x+uStripe.y)base=uStripe2Col;else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.))base=uStripe3.yzw;}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
- float onS=(uStripe.z>1.5&&!(uStripe.z>3.5&&uStripe.z<3.8)&&distance(base,uCol)>.001)?1.:0.;   // stripeGloss: painted stripes reflect like clear-coat (untinted), not like tinted metal
+ float onS=(uStripe.z>1.5&&!(uStripe.z>3.5&&uStripe.z<3.8)&&distance(base,baseF)>.001)?1.:0.;   // stripeGloss: painted stripes reflect like clear-coat (untinted), not like tinted metal
  if(uWing.x>.5){float azw=abs(vO.z);float ph=degrees(atan(azw,vO.y));float t=clamp((.30-vO.x)/.75,0.,1.);
    bool w1=ph>30.+20.*t&&ph<68.-30.*t&&vO.x<.30&&t<.95;
    bool w2=ph>16.+22.*t&&ph<22.+22.*t&&vO.x<.20;
@@ -192,10 +197,10 @@ const SEG=[["Matte", 0, 24602], ["Foam", 24602, 1600], ["Matte", 26202, 351], ["
 const KEY='helmet-designer-v1';
 const FONTS={'Jersey M54':'400','Superstar M54':'400','High School USA Sans':'400','Sablon Up':'400','Sablon Up College':'400','Sablon Up Outline':'400','Anton':'400','Bebas Neue':'400','Oswald':'700','Archivo Black':'400','Teko':'600','Graduate':'400','Black Ops One':'400','Russo One':'400','Alfa Slab One':'400','Bungee':'400','Staatliches':'400','Big Shoulders Display':'800','Squada One':'400'};
 const FONT_GROUPS=[['From your other helmets',[['Jersey M54','Jersey M54 (Lee, Northwood 2015)'],['Superstar M54','Superstar M54 (Northwood 2026)'],['High School USA Sans','High School USA Sans (Patrick Henry)'],['Sablon Up','Sablon Up (J.I. Burton)'],['Sablon Up College','Sablon Up College (outlined style)'],['Sablon Up Outline','Sablon Up Outline (hollow)']]],['More fonts',[['Anton','Anton'],['Bebas Neue','Bebas Neue'],['Oswald','Oswald'],['Archivo Black','Archivo Black'],['Teko','Teko'],['Graduate','Graduate (college)'],['Black Ops One','Black Ops One'],['Russo One','Russo One'],['Alfa Slab One','Alfa Slab One'],['Bungee','Bungee'],['Staatliches','Staatliches'],['Big Shoulders Display','Big Shoulders Display'],['Squada One','Squada One']]]];
-const PARTS=[['shell','Shell'],['mask','Face mask'],['straps','Chinstraps'],['cup','Chin cup'],['bracket','Front bracket'],['snaps','Chin snaps'],['riddell','Riddell lettering'],['stripe.c1','Center stripe'],['stripe.c2','Next stripe'],['stripe.c3','Outer stripe'],['R.fill','Right logo fill'],['R.outline','Right logo outline'],['L.fill','Left logo fill'],['L.outline','Left logo outline']];
+const PARTS=[['shell','Shell'],['shell2.c','Shell second color'],['mask','Face mask'],['straps','Chinstraps'],['cup','Chin cup'],['bracket','Front bracket'],['snaps','Chin snaps'],['riddell','Riddell lettering'],['stripe.c1','Center stripe'],['stripe.c2','Next stripe'],['stripe.c3','Outer stripe'],['R.fill','Right logo fill'],['R.outline','Right logo outline'],['L.fill','Left logo fill'],['L.outline','Left logo outline']];
 const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
- model:'victor',seam:true,shell:'#0e0e10',finish:'standard',mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
+ model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,
  R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0},
@@ -398,6 +403,11 @@ $('#ctl').innerHTML=`
  ${chkRow('seam','Center seam (a raised line over the top)','seamRow')}
  ${colorRow('shell','Shell')}
  <div class="r"><label>Shell finish</label><div class="v"><select data-p="finish"><option value="standard">Standard</option><option value="gloss">Glossy</option><option value="clear">Clear-coat (very shiny)</option><option value="matte">Matte</option></select></div></div>
+ ${chkRow('shell2.on','Two-tone shell (the Shell color fades into a second color)')}
+ <div id="fadeRows">${colorRow('shell2.c','Fades into')}
+ <div class="r"><label>Fade direction</label><div class="v"><select data-p="shell2.dir"><option value="down">Top to bottom</option><option value="up">Bottom to top</option><option value="back">Front to back</option><option value="front">Back to front</option></select></div></div>
+ ${sliderRow('shell2.from','Fade starts',0,100,1,'%')}
+ ${sliderRow('shell2.to','Fade ends',0,100,1,'%')}</div>
  ${colorRow('mask','Face mask')}
  ${colorRow('straps','Chinstraps')}
  ${chkRow('cupSame','Chin cup same as the chinstraps')}
@@ -485,11 +495,11 @@ async function readModel(id){
  }
  gl.bindVertexArray(null);
  const pos=new Float32Array(ab,0,m.nv*6),idx=new Uint32Array(ab,m.nv*24,m.ni),a0=seg[0][1]*3,a1=(seg[0][1]+seg[0][2])*3;
- const T=new Float32Array(64),F=new Float32Array(64);let x0=9,x1=-9;
+ const T=new Float32Array(64),F=new Float32Array(64);let x0=9,x1=-9,y0=9,y1=-9;
  for(let k=a0;k<a1;k++){const v=idx[k]*6,x=pos[v],y=pos[v+1],z=Math.abs(pos[v+2]);
   const bx=Math.max(0,Math.min(63,Math.floor((x+.5)*63.99))),by=Math.max(0,Math.min(63,Math.floor((y+.4)/.8*63.99)));
-  if(z>T[bx])T[bx]=z;if(z>F[by])F[by]=z;if(x<x0)x0=x;if(x>x1)x1=x}
- MODELS[id]={vao,seg,lets,sil:{x0,x1,top:T,front:F}};
+  if(z>T[bx])T[bx]=z;if(z>F[by])F[by]=z;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ MODELS[id]={vao,seg,lets,sil:{x0,x1,y0,y1,top:T,front:F}};
  if(id===meshId())Object.assign(SIL,MODELS[id].sil);
 }
 function upload(k,canvas){
@@ -514,6 +524,7 @@ function render(cfg){
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
   gl.uniform3f(U('uCol'),c[0],c[1],c[2]);gl.uniform1f(U('uGloss'),c[3]);gl.uniform1f(U('uMetal'),c[4]);gl.uniform1f(U('uClipY'),(cfg.model==='victor'&&i===17)?-.296:-9);gl.uniform1f(U('uFoldR'),cfg.foldR||.30);
   gl.uniform4f(U('uWing'),0,0,0,0);
+  {const FD=(i===0&&cfg.fade)?cfg.fade:null;gl.uniform3f(U('uCol2'),...(FD?FD.col:[0,0,0]));gl.uniform4f(U('uFadeP'),FD?1:0,FD?FD.dir:0,FD?FD.a:0,FD?FD.b:1);gl.uniform4f(U('uFR'),...(FD?FD.fr:[0,1,0,1]))}
   const SP=cfg.stripe||[0,0];gl.uniform3f(U('uStripe'),SP[0],SP[1],(i===0&&cfg.stripe)?(cfg.stripeGloss?2:1):0);
   const sc=cfg.stripeCol||[.045,.045,.05];gl.uniform3f(U('uStripeCol'),sc[0],sc[1],sc[2]);
   const s2=cfg.stripe2Col||[.93,.93,.95];gl.uniform3f(U('uStripe2Col'),s2[0],s2[1],s2[2]);
@@ -550,6 +561,7 @@ function cfgFor(k,W,H){
  const R=k==='R';
  const cfg={w:W,h:H,model:meshId(),letCol:rgb(S.riddell).map(x=>x/255),yaw:R?0:3.14159,pitch:.22,zoom:1.55,cx:0,cy:-.02,cols:colors(),arc:3,foldR:S.wrap};
  if(!R){cfg.side=-1;cfg.flip=S.L.mirror?1:-1}
+ {const f2=S.shell2,sl=MODELS[meshId()]&&MODELS[meshId()].sil;if(f2&&f2.on&&sl){const a=Math.max(0,Math.min(100,+f2.from))/100,b=Math.max(a+.01,Math.min(100,+f2.to)/100);cfg.fade={col:rgb(f2.c).map(x=>x/255),dir:({down:0,up:1,back:2,front:3})[f2.dir]||0,a,b,fr:[sl.x0,sl.x1,sl.y0,sl.y1]}}}
  const st=S.stripe;
  if(st.on&&st.w1>0){cfg.stripe=[st.w1,st.w2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
   if(st.w3>0)cfg.stripe3=[st.w3,...rgb(st.c3).map(x=>x/255)];
@@ -691,6 +703,7 @@ function syncUI(){
  }
  document.querySelectorAll('[data-hex]').forEach(el=>{if(document.activeElement!==el)el.value=getP(S,el.dataset.hex)});
  $('#cupRow').classList.toggle('hide',S.cupSame);
+ $('#fadeRows').classList.toggle('hide',!S.shell2.on);
  $('#modelHint').classList.toggle('hide',modelId()!=='vsr4');
  document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4');
  if(MODELS[meshId()])Object.assign(SIL,MODELS[meshId()].sil);
@@ -719,7 +732,7 @@ function palOpen(inp){
  palClose();palFor=inp;
  const cur=String(inp.value||'').toLowerCase();
  const sw=h=>`<button type="button" class="psw${h===cur?' cur':''}" data-c="${h}" style="background:${h}" title="${h}" aria-label="${h}"></button>`;
- const on=[];['shell','mask','straps','bracket','snaps','riddell','stripe.c1','stripe.c2','stripe.c3'].concat(S.cupSame?[]:['cup']).forEach(p=>{let v;try{v=String(getP(S,p)).toLowerCase()}catch(e){}if(/^#[0-9a-f]{6}$/.test(v)&&!on.includes(v))on.push(v)});
+ const on=[];['shell','mask','straps','bracket','snaps','riddell','stripe.c1','stripe.c2','stripe.c3'].concat(S.cupSame?[]:['cup']).concat(S.shell2&&S.shell2.on?['shell2.c']:[]).forEach(p=>{let v;try{v=String(getP(S,p)).toLowerCase()}catch(e){}if(/^#[0-9a-f]{6}$/.test(v)&&!on.includes(v))on.push(v)});
  let h='<div class="plab">Recently used</div>'+(REC.length?'<div class="prow">'+REC.map(sw).join('')+'</div>':'<div class="pnone">Colors you use will show up here.</div>');
  h+='<div class="plab">On this helmet</div><div class="prow">'+on.map(sw).join('')+'</div>';
  PAL.forEach(g=>{h+=`<div class="plab">${g[0]}</div><div class="prow">${g[1].map(sw).join('')}</div>`});
