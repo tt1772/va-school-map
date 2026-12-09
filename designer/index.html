@@ -452,7 +452,7 @@ $('#ctl').innerHTML=`
 <details open><summary>Logos and numbers</summary><div class="in">
  ${sideBlock('R',"Right-side logo (helmet facing right)")}
  ${chkRow('link','Left side uses the same artwork, size, position and tilt as the right side')}
- <div class="r" id="angleRow"><label>Left side angle</label><div class="v"><select data-p="sideAngle"><option value="identical">Identical (same angle as the right side)</option><option value="mirror">Mirrored (mirror image of the right side)</option></select></div></div>
+ <div class="r" id="angleRow"><label>Left side angle</label><div class="v"><select data-p="sideAngle"><option value="identical">Identical (same angle as the right side)</option><option value="mirror">Mirrored (mirror image of the right side)</option><option value="tilt">Mirrored tilt only (numbers and logos read normally)</option></select></div></div>
  <div id="leftBlock">${sideBlock('L',"Left-side logo (helmet facing left)")}</div>
  <div id="flipOnly"></div>
 </div></details>
@@ -578,7 +578,7 @@ function cfgFor(k,W,H){
   if(st.gloss)cfg.stripeGloss=1;if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
- if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
+ if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
  return cfg;
 }
 
