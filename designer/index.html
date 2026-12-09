@@ -208,7 +208,7 @@ const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
- wrap:.7,link:true,
+ wrap:.7,link:true,sideAngle:'identical',
  R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60},
  L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60}
 });
@@ -252,7 +252,7 @@ function sideBlock(k,title){
  ${sliderRow(k+'.y','Down ◂ ▸ up',-.20,.40,.005)}
  ${sliderRow(k+'.size','Size',.08,.9,.005)}
  ${sliderRow(k+'.tilt','Tilt',-60,60,.5,'°')}
- <div class="hint">Tilt: + leans the top of the logo toward the back of the helmet, − toward the face mask. The same number on both sides gives a mirrored tilt.</div>
+ <div class="hint">Tilt: + leans the top of the logo toward the back of the helmet, − toward the face mask. With the left side linked, the Left side angle setting keeps both sides identical or mirrored; unlinked, the same number on both sides gives a mirrored tilt.</div>
  </div>
  ${k==='L'?chkRow('L.mirror','Flip the artwork on this side (for a mascot that should face forward)','flipL'):''}
  </fieldset>`}
@@ -451,7 +451,8 @@ $('#ctl').innerHTML=`
 </div></details>
 <details open><summary>Logos and numbers</summary><div class="in">
  ${sideBlock('R',"Right-side logo (helmet facing right)")}
- ${chkRow('link','Left side uses the same artwork, size, position and tilt as the right side (mirrored automatically)')}
+ ${chkRow('link','Left side uses the same artwork, size, position and tilt as the right side')}
+ <div class="r" id="angleRow"><label>Left side angle</label><div class="v"><select data-p="sideAngle"><option value="identical">Identical (same angle as the right side)</option><option value="mirror">Mirrored (mirror image of the right side)</option></select></div></div>
  <div id="leftBlock">${sideBlock('L',"Left-side logo (helmet facing left)")}</div>
  <div id="flipOnly"></div>
 </div></details>
@@ -569,7 +570,7 @@ function artSrcKey(k){return (k==='L'&&S.link)?'R':k}
 function cfgFor(k,W,H){
  const R=k==='R';
  const cfg={w:W,h:H,model:meshId(),letCol:rgb(S.riddell).map(x=>x/255),yaw:R?0:3.14159,pitch:.22,zoom:1.55,cx:0,cy:-.02,cols:colors(),arc:3,foldR:S.wrap};
- if(!R){cfg.side=-1;cfg.flip=S.L.mirror?1:-1}
+ if(!R){cfg.side=-1;const mm=S.link&&S.sideAngle==='mirror';cfg.flip=(!!S.L.mirror!==mm)?1:-1}
  {const f2=S.shell2,sl=MODELS[meshId()]&&MODELS[meshId()].sil;if(f2&&f2.on&&sl){const a=Math.max(0,Math.min(100,+f2.from))/100,b=Math.max(a+.01,Math.min(100,+f2.to)/100);cfg.fade={col:rgb(f2.c).map(x=>x/255),dir:({down:0,up:1,back:2,front:3})[f2.dir]||0,a,b,fr:[sl.x0,sl.x1,sl.y0,sl.y1]}}}
  const st=S.stripe;
  if(st.on&&st.w1>0){cfg.stripe=[st.w1,st.w2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
@@ -577,7 +578,7 @@ function cfgFor(k,W,H){
   if(st.gloss)cfg.stripeGloss=1;if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
- if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=p.tilt/57.29578;cfg.tex=tex[ak]}
+ if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
  return cfg;
 }
 
@@ -719,6 +720,7 @@ function syncUI(){
  $('#stripeBox').classList.toggle('hide',!S.stripe.on);
  if(typeof spSync==='function')spSync();
  $('#leftBlock').classList.toggle('hide',S.link);
+ const ar=$('#angleRow');if(ar)ar.classList.toggle('hide',!S.link);
  // flip option stays reachable when linked
  const fl=document.querySelector('.flipL');
  if(fl){const holder=S.link?$('#flipOnly'):$('#sideL');if(fl.parentElement!==holder){holder.appendChild(fl)}}
