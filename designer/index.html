@@ -210,8 +210,8 @@ const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',
- R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
- L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
+ R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
+ L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),JSON.parse(t))}catch(e){}
@@ -243,6 +243,7 @@ function sideBlock(k,title){
  <div class="hint img-${k}" id="mlMsg${k}" role="status" aria-live="polite">Upload a logo, set it up below, name it and save it. It then shows in the Saved logos list on every helmet.</div>
  ${chkRow(k+'.mono','One-color logo: black or white background see-through, so I can recolor and outline it','img-'+k)}
  ${chkRow(k+'.rmw','Make a white background see-through','img-'+k)}
+ ${chkRow(k+'.ol','Add an outline around the logo (set its color and width just below)','imgc-'+k)}
  ${chkRow(k+'.line','Line art: draw only thin outlines of the logo, so the helmet shows through the inside of the oval and the letter (uses Fill color for the line)','frm-'+k)}
  <div class="frm-${k}">${sliderRow(k+'.lw','Line thickness',.003,.05,.001,'')}</div>
  ${chkRow(k+'.two','Two-part logo: color the dark part and the light inner part separately (the outside background stays see-through)','frm-'+k)}
@@ -254,8 +255,8 @@ function sideBlock(k,title){
  <div class="r txt-${k}"><label>Text</label><div class="v"><input type="text" data-p="${k}.text" maxlength="12"></div></div>
  <div class="r txt-${k}"><label>Font</label><div class="v"><select data-p="${k}.font">${fo}</select></div></div>
  ${colorRow(k+'.fill','Fill color','col-'+k)}
- ${colorRow(k+'.outline','Outline color','col-'+k)}
- <div class="col-${k}">${sliderRow(k+'.ow','Outline width',0,.3,.01)}</div>
+ ${colorRow(k+'.outline','Outline color','oln-'+k)}
+ <div class="oln-${k}">${sliderRow(k+'.ow','Outline width',0,.3,.01)}</div>
  <div class="r gee-${k}"><label>G style</label><div class="v"><select data-p="${k}.gv"><option value="oval">G in a filled oval</option><option value="ring">G in a ring (no fill)</option><option value="double">G in a double ring</option><option value="bare">G only</option><option value="hollow">G only, hollow outline</option></select></div></div>
  <div class="gee-${k}">${sliderRow(k+'.gWt','G stroke thickness',.12,.3,.005)}</div>
  ${colorRow(k+'.gOval','Oval fill','geef-'+k)}
@@ -681,6 +682,13 @@ function monoMask(src){
  }
  x.putImageData(d,0,0);return c;
 }
+function outlineImg(b,s){
+ const lw=Math.round(Math.max(b.width,b.height)*(+s.ow||0)*.25);
+ if(lw<=0)return s.rot?rotCv(b,s.rot,0):b;
+ const m=rotCv(b,s.rot||0,lw+4),c=mk(m.width,m.height),x=c.getContext('2d'),o=tintCv(m,s.outline),n=Math.max(16,Math.min(64,lw*3));
+ for(const f of [1,.5]){const r=lw*f;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;x.drawImage(o,Math.cos(a)*r,Math.sin(a)*r)}}
+ x.drawImage(m,0,0);return c;
+}
 function monoArt(s,src){
  const base=monoMask(src),lw=Math.round(Math.max(base.width,base.height)*s.ow*.25),pad=lw+4;
  const m=rotCv(base,s.rot||0,pad),c=mk(m.width,m.height),x=c.getContext('2d');
@@ -773,12 +781,12 @@ function artFor(k){
  if(s.src==='gee')return geeArt(s);
  if(s.src==='ovalg')return ovalgCv?monoImgArt(s,ovalgCv):null;
  if(s.src==='spear')return spearCv?monoImgArt(s,spearCv):null;
- if(s.src==='image'&&imgs[k]){if(s.mono)return monoImgArt(s,imgs[k].c);const b=s.rmw?stripWhite(imgs[k].c):imgs[k].c;return s.rot?rotCv(b,s.rot,0):b}
+ if(s.src==='image'&&imgs[k]){if(s.mono)return monoImgArt(s,imgs[k].c);const b=s.rmw?stripWhite(imgs[k].c):imgs[k].c;return s.ol?outlineImg(b,s):(s.rot?rotCv(b,s.rot,0):b)}
  return null;
 }
 function refreshArt(k){
  if(k==='L'&&S.link){hasArt.L=false;return}
- const s=S[k],key=JSON.stringify([s.src,s.text,s.font,s.fill,s.outline,s.ow,s.rmw,s.trim,s.mono,s.rot,s.fr,s.two,s.fill2,s.hole,s.line,s.lw,!!ovalgCv,!!spearCv,s.gv,s.gOval,s.gRing,s.gRw,s.gRing2,s.gRw2,s.gAsp,s.gWt,!!pawCv,imgs[k]&&imgs[k].id]);
+ const s=S[k],key=JSON.stringify([s.src,s.text,s.font,s.fill,s.outline,s.ow,s.rmw,s.trim,s.mono,s.ol,s.rot,s.fr,s.two,s.fill2,s.hole,s.line,s.lw,!!ovalgCv,!!spearCv,s.gv,s.gOval,s.gRing,s.gRw,s.gRing2,s.gRw2,s.gAsp,s.gWt,!!pawCv,imgs[k]&&imgs[k].id]);
  if(key===lastKey[k])return;lastKey[k]=key;
  let c;
  try{
@@ -830,6 +838,8 @@ function syncUI(){
   document.querySelectorAll('.img-'+k).forEach(e=>e.classList.toggle('hide',src!=='image'));
   document.querySelectorAll('.txt-'+k).forEach(e=>e.classList.toggle('hide',src!=='text'));
   document.querySelectorAll('.col-'+k).forEach(e=>e.classList.toggle('hide',!(src==='text'||src==='paw'||src==='gee'||src==='ovalg'||src==='spear'||(src==='image'&&S[k].mono))));
+  document.querySelectorAll('.oln-'+k).forEach(e=>e.classList.toggle('hide',!(src==='text'||src==='paw'||src==='gee'||src==='ovalg'||src==='spear'||(src==='image'&&(S[k].mono||S[k].ol)))));
+  document.querySelectorAll('.imgc-'+k).forEach(e=>e.classList.toggle('hide',!(src==='image'&&!S[k].mono)));
   document.querySelectorAll('.rot-'+k).forEach(e=>e.classList.toggle('hide',!(src==='paw'||src==='gee'||src==='ovalg'||src==='spear'||src==='image')));
   document.querySelectorAll('.gee-'+k).forEach(e=>e.classList.toggle('hide',src!=='gee'));
   const gst=src==='gee'?S[k].gv:((src==='image'&&S[k].mono)||src==='ovalg'||src==='spear'?S[k].fr:'none');
@@ -1208,7 +1218,7 @@ async function mlSave(k){
  if(busy)return;
  if(!imgs[k]||S[k].src!=='image'){mlSay(k,'Upload a logo on this side first, then save it.');return}
  busy=true;mlSay(k,'Saving logo…');
- const opts={mono:!!S[k].mono,two:!!S[k].two,hole:!!S[k].hole,rmw:!!S[k].rmw,trim:+S[k].trim||0,line:!!S[k].line};
+ const opts={ol:!!S[k].ol,ow:+S[k].ow||0,outline:S[k].outline,mono:!!S[k].mono,two:!!S[k].two,hole:!!S[k].hole,rmw:!!S[k].rmw,trim:+S[k].trim||0,line:!!S[k].line};
  let done=false;
  if(db&&assets){
   try{
