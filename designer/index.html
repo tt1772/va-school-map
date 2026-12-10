@@ -181,7 +181,8 @@ void main(){
  if(uUseDecal==1 && vO.z*uSide>0.){
    vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
    vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float wu=clamp((.55-t.x)/.55,0.,1.6);t.y-=uWC*wu*wu;}   // wing: bend the rear tail down so it follows the back of the helmet
-   if((t.x>0.||uWE>0.)&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(uWE>0.?max(t.x,uWE):t.x,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
+   float sx=(uWE>0.&&t.x<.36)?.36-(.36-t.x)/(1.+uWE):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
+   if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
  }
  if(uLetOn>.5){float la=texture(uLet,vec2(vU.x,1.-vU.y)).r;base=mix(base,uLetCol,smoothstep(.3,.7,la));}
  onS*=(1.-clamp(alpha*1.5,0.,1.));   // a logo printed over a stripe must not pick up the stripe's reflection (that made a shadow)
@@ -266,7 +267,7 @@ function sideBlock(k,title){
  ${colorRow(k+'.gRing2','Outer ring color','gee2-'+k)}
  <div class="gee2-${k}">${sliderRow(k+'.gRw2','Outer ring width',0,.1,.005)}</div>
  <div class="rot-${k}">${sliderRow(k+'.rot','Rotate',-180,180,1,'°')}</div>
- <div class="wc-${k}">${sliderRow(k+'.wc','Wing tail curves down toward the rear base',0,60,1,'%')}${sliderRow(k+'.wl','Extend the wing tail to the helmet edge',0,100,1,'%')}</div>
+ <div class="wc-${k}">${sliderRow(k+'.wc','Wing tail curves down toward the rear base',0,60,1,'%')}${sliderRow(k+'.wl','Stretch the wing tail toward the back',0,100,1,'%')}</div>
  <div class="place-${k}">
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="${k}.foil"><option value="none">Plain print</option><option value="chrome">Chrome</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
  ${sliderRow(k+'.shine','Shine strength',0,100,1,'%')}
@@ -619,7 +620,7 @@ function cfgFor(k,W,H){
   if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(W3>0?f3:(W2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
- if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*.12}
+ if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*.5}
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
  return cfg;
 }
@@ -946,7 +947,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const m=e.target;
  if(m.dataset&&/^stripe\.e[123]$/.test(m.dataset.p||'')&&m.checked){const n=+m.dataset.p.slice(-1);if(!(+S.stripe['w'+n]>(n===1?.009:.004)))S.stripe['w'+n]=n===1?.044:.03;syncUI();changed()}
- if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:0,size:1,x:-0.1,y:0.02,tilt:0,mono:false,ol:false,wc:34,wl:100});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
+ if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:0,size:1,x:-0.1,y:0.02,tilt:0,mono:false,ol:false,wc:34,wl:60});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='spear'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#ff0828',fill2:'#ffffff',outline:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='ovalg'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#0e0e10',fill2:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&m.dataset.match){const src=m.value;m.value='';if(src){setP(S,m.dataset.match,colorOf(src));if(m.dataset.match==='cup')S.cupSame=false;syncUI();changed();$('#note').textContent='Matched to '+PARTS.find(x=>x[0]===src)[1]+'.'}return}
