@@ -145,7 +145,7 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
-uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;
+uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;
 out vec4 o;
 float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
 float bandX(vec4 b,float w,float x){if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
@@ -181,7 +181,7 @@ void main(){
  if(uUseDecal==1 && vO.z*uSide>0.){
    vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
    vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);
-   if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,t);float fade=smoothstep(.15,.45,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
+   if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,t);float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
  }
  if(uLetOn>.5){float la=texture(uLet,vec2(vU.x,1.-vU.y)).r;base=mix(base,uLetCol,smoothstep(.3,.7,la));}
  onS*=(1.-clamp(alpha*1.5,0.,1.));   // a logo printed over a stripe must not pick up the stripe's reflection (that made a shadow)
@@ -298,6 +298,8 @@ function spText(p,v){
  if(k==='r')return v<=.1?'To the back':Math.round(v)+'%';
  return v<=.1?'Square end':Math.round(v)+'%';
 }
+const stEn=(st,n)=>st['e'+n]===undefined?(n===1||+st['w'+n]>0):!!st['e'+n];
+function normStripe(){const st=S.stripe;for(const n of [1,2,3])if(st['e'+n]===undefined)st['e'+n]=stEn(st,n)}
 function spFix(){const st=S.stripe;
  for(const [key] of BANDS){const b=st[key];b.f=Math.max(3,Math.min(100,+b.f));b.r=Math.max(0,Math.min(97,+b.r));
   if(b.f-b.r<3){if(b.f<100)b.r=Math.max(0,b.f-3);else b.f=b.r+3}
@@ -449,9 +451,12 @@ $('#ctl').innerHTML=`
 <details><summary>Stripes</summary><div class="in">
  ${chkRow('stripe.on','Use stripes')}
  <div id="stripeBox" style="display:grid;gap:9px">
- ${colorRow('stripe.c1','Center stripe')}${sliderRow('stripe.w1','Center width',.01,.2,.001)}
- ${colorRow('stripe.c2','Next stripe (each side)')}${sliderRow('stripe.w2','Next width',0,.2,.001)}
- ${colorRow('stripe.c3','Outer stripe (each side)')}${sliderRow('stripe.w3','Outer width',0,.3,.001)}
+ ${chkRow('stripe.e1','Center stripe')}
+ <div class="sb1" style="display:grid;gap:9px">${colorRow('stripe.c1','Center stripe color')}${sliderRow('stripe.w1','Center width',.01,.2,.001)}</div>
+ ${chkRow('stripe.e2','Next stripe (one on each side of the center)')}
+ <div class="sb2" style="display:grid;gap:9px">${colorRow('stripe.c2','Next stripe color')}${sliderRow('stripe.w2','Next width',.002,.2,.001)}</div>
+ ${chkRow('stripe.e3','Outer stripe (one on each side)')}
+ <div class="sb3" style="display:grid;gap:9px">${colorRow('stripe.c3','Outer stripe color')}${sliderRow('stripe.w3','Outer width',.002,.3,.001)}</div>
  ${colorRow('stripe.oc','Stripe outline color')}${sliderRow('stripe.ow','Stripe outline width (0 = none)',0,.03,.001)}
  ${chkRow('stripe.gloss','Glossy stripes')}
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="stripe.metal"><option value="none">Plain paint</option><option value="chrome">Chrome (same as the logo)</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
@@ -562,7 +567,7 @@ function render(cfg){
  gl.uniformMatrix3fv(U('uNM'),false,new Float32Array([M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]));
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
- gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
+ gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
   gl.uniform1f(U('uLetOn'),lt?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
@@ -607,11 +612,13 @@ function cfgFor(k,W,H){
  if(!R){cfg.side=-1;const mm=S.link&&S.sideAngle==='mirror';cfg.flip=(!!S.L.mirror!==mm)?1:-1}
  {const f2=S.shell2,sl=MODELS[meshId()]&&MODELS[meshId()].sil;if(f2&&f2.on&&sl){const a=Math.max(0,Math.min(100,+f2.from))/100,b=Math.max(a+.01,Math.min(100,+f2.to)/100);cfg.fade={col:rgb(f2.c).map(x=>x/255),dir:({down:0,up:1,back:2,front:3})[f2.dir]||0,a,b,fr:[sl.x0,sl.x1,sl.y0,sl.y1]}}}
  const st=S.stripe;
- if(st.on&&st.w1>0){cfg.stripe=[st.w1,st.w2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
-  if(st.w3>0)cfg.stripe3=[st.w3,...rgb(st.c3).map(x=>x/255)];
-  if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(+st.w3>0?f3:(+st.w2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
+ const W1=stEn(st,1)?+st.w1:0,W2=stEn(st,2)?+st.w2:0,W3=stEn(st,3)?+st.w3:0;
+ if(st.on&&(W1>0||W2>0||W3>0)){cfg.stripe=[W1,W2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
+  if(W3>0)cfg.stripe3=[W3,...rgb(st.c3).map(x=>x/255)];
+  if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(W3>0?f3:(W2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
+ if(S[ak]&&S[ak].src==='wing')cfg.noFade=1;
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
  return cfg;
 }
@@ -834,6 +841,7 @@ function draw(){
 }
 function changed(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}$('#json').value=JSON.stringify(S,null,1);schedule()}
 function syncUI(){
+ normStripe();
  document.querySelectorAll('[data-p]').forEach(el=>{
   const v=getP(S,el.dataset.p);
   if(el.type==='checkbox')el.checked=!!v;else el.value=v;
@@ -863,6 +871,7 @@ function syncUI(){
  document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4');
  if(MODELS[meshId()])Object.assign(SIL,MODELS[meshId()].sil);
  $('#stripeBox').classList.toggle('hide',!S.stripe.on);
+ for(const n of [1,2,3]){const e=document.querySelector('.sb'+n);if(e)e.classList.toggle('hide',!stEn(S.stripe,n))}
  if(typeof spSync==='function')spSync();
  $('#leftBlock').classList.toggle('hide',S.link);
  const ar=$('#angleRow');if(ar)ar.classList.toggle('hide',!S.link);
@@ -934,7 +943,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const m=e.target;
- if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:0,size:1,x:-0.1,y:0.02,tilt:0,mono:false,ol:false});S.L.mirror=true;syncUI();changed()}
+ if(m.dataset&&/^stripe\.e[123]$/.test(m.dataset.p||'')&&m.checked){const n=+m.dataset.p.slice(-1);if(!(+S.stripe['w'+n]>(n===1?.009:.004)))S.stripe['w'+n]=n===1?.044:.03;syncUI();changed()}
+ if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:0,size:1,x:-0.1,y:0.02,tilt:0,mono:false,ol:false});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='spear'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#ff0828',fill2:'#ffffff',outline:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='ovalg'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#0e0e10',fill2:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&m.dataset.match){const src=m.value;m.value='';if(src){setP(S,m.dataset.match,colorOf(src));if(m.dataset.match==='cup')S.cupSame=false;syncUI();changed();$('#note').textContent='Matched to '+PARTS.find(x=>x[0]===src)[1]+'.'}return}
