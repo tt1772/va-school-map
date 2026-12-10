@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
+
 <script>
 /* Standalone copy: gives the page the three small services the Claude viewer normally provides (picture download, saved helmets, logo storage) using this browser only. */
 (function(){
@@ -108,7 +109,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 93</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 94</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -139,7 +140,7 @@ void main(){vN=normalize(uNM*aN);vP=(uM*vec4(aP,1.)).xyz;vU=aU;vO=aP;vON=aN;gl_P
 const FS=`#version 300 es
 precision highp float;
 in vec3 vN;in vec3 vP;in vec2 vU;in vec3 vO;in vec3 vON;uniform float uRF;
-uniform sampler2D uLogo;uniform sampler2D uTab;uniform mat4 uM;uniform vec4 uDecal;uniform float uRot;uniform int uUseDecal;uniform float uSide;uniform float uArc;uniform float uFlip;uniform vec3 uBg;
+uniform sampler2D uLogo;uniform sampler2D uLogo2;uniform vec4 uDecal2;uniform float uRot2;uniform float uFlip2;uniform int uUse2;uniform sampler2D uTab;uniform mat4 uM;uniform vec4 uDecal;uniform float uRot;uniform int uUseDecal;uniform float uSide;uniform float uArc;uniform float uFlip;uniform vec3 uBg;
 uniform float uTop[128];uniform vec2 uTopX;uniform float uRear[128];uniform vec2 uRearY;
 float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int k=0;k<127;k++){vec2 A=vec2(uTopX.x+float(k)*dx,uTop[k]);vec2 B=vec2(A.x+dx,uTop[k+1]);vec2 e=B-A;float t=clamp(dot(p-A,e)/dot(e,e),0.,1.);best=min(best,length(p-A-e*t));}
  {float dy=(uRearY.y-uRearY.x)/127.;for(int k=0;k<127;k++){vec2 A=vec2(uRear[k],uRearY.x+float(k)*dy);vec2 B=vec2(uRear[k+1],A.y+dy);vec2 e=B-A;float t=clamp(dot(p-A,e)/dot(e,e),0.,1.);best=min(best,length(p-A-e*t));}}   // the back of the outline (rearmost point at each height), so the stripe runs on down the back of the shell
@@ -165,6 +166,7 @@ vec2 TAB(vec2 q){vec2 g=(q-vec2(-.5,-.45))/.0015625-.5;ivec2 i=ivec2(floor(g));v
 vec2 SURF(vec2 q,vec2 c){return vec2(TAB(q).x-TAB(vec2(c.x,q.y)).x,TAB(vec2(c.x,q.y)).y-TAB(c).y);}
 float RX(float y){float ay=.37,hy=.013;float k=(y-hy)/ay;return .405*sqrt(max(1.-k*k,.05));}
 vec2 SARC(vec2 q){float r=RX(q.y);return vec2(r*asin(clamp((q.x+.094)/r,-.98,.98)),.37*asin(clamp((q.y-.013)/.37,-.98,.98)));}
+vec2 DPOS(vec4 D,float rt){vec2 p=vO.xy-D.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((D.x+.094)/.405,2.)-pow((D.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(D.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,D.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(D.xy);float c=cos(rt),s=sin(rt);return vec2(c*p.x+s*p.y,-s*p.x+c*p.y);}
 void main(){
  if(vO.y<uClipY)discard;
  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
@@ -186,6 +188,7 @@ void main(){
    float su=max(.36-t.x,0.);float sx=(uWE>0.&&t.x<.36)?.36-(su-(uWE/(1.+uWE))*(su-.14*(1.-exp(-su/.14)))):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
    if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
  }
+ if(uUse2==1 && vO.z*uSide>0.){vec2 p2=DPOS(uDecal2,uRot2);vec2 t2=vec2(uFlip2*p2.x/uDecal2.z+.5,.5-p2.y/uDecal2.w);if(t2.x>0.&&t2.x<1.&&t2.y>0.&&t2.y<1.){vec4 L2=texture(uLogo2,t2);float a2=L2.a*smoothstep(.15,.45,abs(normalize(vec3(vO)).z));base=mix(base,L2.rgb,a2);alpha=max(alpha,a2);}}   // numbers / text printed on top of the first artwork
  if(uLetOn>.5){float la=texture(uLet,vec2(vU.x,1.-vU.y)).r;base=mix(base,uLetCol,smoothstep(.3,.7,la));}
  onS*=(1.-clamp(alpha*1.5,0.,1.));   // a logo printed over a stripe must not pick up the stripe's reflection (that made a shadow)
  vec3 L1=normalize(vec3(-.15,1.0,.55));vec3 L2=normalize(vec3(.8,.2,.4));
@@ -214,8 +217,8 @@ const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',
- R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
- L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
+ R:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
+ L:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),JSON.parse(t))}catch(e){}
@@ -279,6 +282,19 @@ function sideBlock(k,title){
  ${sliderRow(k+'.tilt','Tilt',-60,60,.5,'°')}
  <div class="hint">Tilt: + leans the top of the logo toward the back of the helmet, − toward the face mask. With the left side linked, the Left side angle setting keeps both sides identical or mirrored; unlinked, the same number on both sides gives a mirrored tilt.</div>
  </div>
+ <div class="nm-wrap">
+ ${chkRow(k+'.nm.on','Also add numbers or text on top of this artwork (a second layer, so you can have a wing or logo and a number together)')}
+ <div class="nm-${k}">
+ <div class="r"><label>Number / text</label><div class="v"><input type="text" data-p="${k}.nm.text" maxlength="12"></div></div>
+ <div class="r"><label>Font</label><div class="v"><select data-p="${k}.nm.font">${fo}</select></div></div>
+ ${colorRow(k+'.nm.fill','Number fill color')}
+ ${colorRow(k+'.nm.outline','Number outline color')}
+ ${sliderRow(k+'.nm.ow','Number outline width',0,.3,.01)}
+ ${sliderRow(k+'.nm.x','Number back ◂ ▸ front',-.45,.30,.005)}
+ ${sliderRow(k+'.nm.y','Number down ◂ ▸ up',-.20,.40,.005)}
+ ${sliderRow(k+'.nm.size','Number size',.04,.8,.005)}
+ ${sliderRow(k+'.nm.tilt','Number tilt',-60,60,.5,'°')}
+ </div></div>
  ${k==='L'?chkRow('L.mirror','Flip the artwork on this side (for a mascot that should face forward)','flipL'):''}
  </fieldset>`}
 const SIL={top:null,front:null,x0:-.5,x1:.31};
@@ -507,8 +523,8 @@ $('#ctl').innerHTML=`
 
 /* ---------- GL ---------- */
 let cv,gl,pr,locs={},whiteTex;
-const tex={R:null,L:null};
-const lastKey={R:'',L:''},arOf={R:1,L:1},hasArt={R:false,L:false};
+const tex={R:null,L:null},tex2={R:null,L:null};
+const lastKey={R:'',L:''},arOf={R:1,L:1},hasArt={R:false,L:false},lastKey2={R:'',L:''},ar2={R:1,L:1},has2={R:false,L:false};
 const imgs={R:null,L:null};let imgId=0;
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x}
 const U=n=>locs[n]||(locs[n]=gl.getUniformLocation(pr,n));
@@ -522,7 +538,7 @@ async function initGL(){
  gl.useProgram(pr);
  await loadModel('victor');
  whiteTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,whiteTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
- for(const k of ['R','L'])tex[k]=gl.createTexture();
+ for(const k of ['R','L']){tex[k]=gl.createTexture();tex2[k]=gl.createTexture()}
 }
 const MODELS={},loading={};
 const modelId=()=>S.model==='vsr4'?'vsr4':'victor';
@@ -554,8 +570,8 @@ async function readModel(id){
  MODELS[id]={vao,seg,lets,sil:{x0,x1,y0,y1,top:T,front:F}};
  if(id===meshId())Object.assign(SIL,MODELS[id].sil);
 }
-function upload(k,canvas){
- gl.bindTexture(gl.TEXTURE_2D,tex[k]);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+function upload(k,canvas,T){
+ gl.bindTexture(gl.TEXTURE_2D,(T||tex)[k]);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 }
@@ -570,6 +586,7 @@ function render(cfg){
  gl.uniformMatrix4fv(U('uMVP'),false,mul(P,M));gl.uniformMatrix4fv(U('uM'),false,M);
  gl.uniformMatrix3fv(U('uNM'),false,new Float32Array([M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]));
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cfg.tex2||whiteTex);gl.uniform1i(U('uLogo2'),2);gl.activeTexture(gl.TEXTURE0);{const D2=cfg.decal2||[0,0,.3,.3];gl.uniform4f(U('uDecal2'),D2[0],D2[1],D2[2],D2[3]);gl.uniform1f(U('uRot2'),cfg.rot2||0);gl.uniform1f(U('uFlip2'),cfg.flip2||1)}
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
  gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
@@ -583,7 +600,7 @@ function render(cfg){
   const s2=cfg.stripe2Col||[.93,.93,.95];gl.uniform3f(U('uStripe2Col'),s2[0],s2[1],s2[2]);
   const s3=cfg.stripe3||[0,0,0,0];gl.uniform4f(U('uStripe3'),s3[0],s3[1],s3[2],s3[3]);{const so=cfg.stripeOutline||[0,0,0,0];gl.uniform4f(U('uSO'),so[0],so[1],so[2],so[3])}
   gl.uniform2f(U('uTap'),0,0);gl.uniform2f(U('uStripeX'),-9,9);{const B=cfg.stripeBands;gl.uniform1f(U('uNewS'),B?1:0);gl.uniform2f(U('uOff'),cfg.stripeOff||0,0);for(let q=0;q<3;q++){const b=B?B[q]:[9,-9,0,0];gl.uniform4f(U('uB'+(q+1)),b[0],b[1],b[2],b[3])}}gl.uniform1f(U('uRF'),cfg.stripeRearFade?1:0);
-  gl.uniform1i(U('uUseDecal'),(i===0&&cfg.decal)?1:0);
+  gl.uniform1i(U('uUseDecal'),(i===0&&cfg.decal)?1:0);gl.uniform1i(U('uUse2'),(i===0&&cfg.decal2)?1:0);
   gl.drawElements(gl.TRIANGLES,b*3,gl.UNSIGNED_INT,a*3*4);
  });
 }
@@ -624,6 +641,7 @@ function cfgFor(k,W,H){
  const ak=artSrcKey(k);
  if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100}
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
+ {const n=(S[ak]&&S[ak].nm)||null;if(n&&n.on&&has2[ak]){cfg.decal2=[n.x,n.y,n.size,n.size*ar2[ak]];cfg.rot2=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-n.tilt:n.tilt)/57.29578;cfg.tex2=tex2[ak];cfg.flip2=(k==='L')?-1:1}}   // second layer: numbers always read the right way round on both sides
  return cfg;
 }
 
@@ -634,7 +652,7 @@ function fontSpec(f,px){return `${FONTS[f]||'400'} ${px}px "${f}", sans-serif`}
 function textArt(s){
  if(!s.text.trim())return null;
  const px=300,c0=mk(10,10).getContext('2d'),font=fontSpec(s.font,px);
- if(!fontsAsked.has(s.font)){fontsAsked.add(s.font);document.fonts.load(font,s.text).then(()=>{lastKey.R=lastKey.L='';schedule()}).catch(()=>{})}
+ if(!fontsAsked.has(s.font)){fontsAsked.add(s.font);document.fonts.load(font,s.text).then(()=>{lastKey.R=lastKey.L=lastKey2.R=lastKey2.L='';schedule()}).catch(()=>{})}
  c0.font=font;const m=c0.measureText(s.text),lw=Math.round(px*s.ow),pad=8;
  const asc=m.actualBoundingBoxAscent||px*.8,desc=m.actualBoundingBoxDescent||px*.1;
  const c=mk(m.width+lw*2+pad*2,asc+desc+lw*2+pad*2),x=c.getContext('2d');
@@ -818,6 +836,19 @@ function refreshArt(k){
   arOf[k]=c.height/c.width;hasArt[k]=true;
  }catch(err){hasArt[k]=false;lastKey[k]='';$('#note').textContent='The logo could not be drawn here ('+(err&&err.message||err)+'). Copy settings and send them to me.'}
 }
+function refreshArt2(k){
+ if(k==='L'&&S.link){has2.L=false;return}
+ const n=S[k].nm;if(!n||!n.on||!String(n.text).trim()){has2[k]=false;return}
+ const key=JSON.stringify([n.text,n.font,n.fill,n.outline,n.ow]);
+ if(key===lastKey2[k]&&has2[k])return;lastKey2[k]=key;
+ try{
+  const c0=textArt({text:String(n.text),font:n.font,fill:n.fill,outline:n.outline,ow:+n.ow||0});
+  if(!c0){has2[k]=false;return}
+  const c=cleanEdge(c0,0);while(gl.getError());upload(k,c,tex2);
+  if(gl.getError()){has2[k]=false;return}
+  ar2[k]=c.height/c.width;has2[k]=true;
+ }catch(err){has2[k]=false;lastKey2[k]=''}
+}
 function loadFile(k,file){
  const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{
@@ -839,7 +870,7 @@ function draw(){
  if(!ready)return;
  const id=meshId();
  if(!MODELS[id]){$('#note').textContent='Loading that helmet…';loadModel(id).then(()=>{if($('#note').textContent==='Loading that helmet…')$('#note').textContent='';syncUI();draw()}).catch(()=>{if(id==='vsr4s')S.seam=false;else S.model='victor';syncUI();changed();$('#note').textContent=id==='vsr4s'?'The center seam could not load, so I turned it off.':'That helmet could not load, so I switched back to the current one.'});return}
- refreshArt('R');refreshArt('L');
+ refreshArt('R');refreshArt('L');refreshArt2('R');refreshArt2('L');
  render(cfgFor('R',960,720));ctxR.clearRect(0,0,960,720);ctxR.drawImage(cv,0,0);
  render(cfgFor('L',960,720));ctxL.clearRect(0,0,960,720);ctxL.drawImage(cv,0,0);
 }
@@ -868,6 +899,7 @@ function syncUI(){
   document.querySelectorAll('.geef-'+k).forEach(e=>e.classList.toggle('hide',!['oval','double'].includes(gst)));
   document.querySelectorAll('.gee2-'+k).forEach(e=>e.classList.toggle('hide',gst!=='double'));
   document.querySelectorAll('.place-'+k).forEach(e=>e.classList.toggle('hide',src==='none'));
+  document.querySelectorAll('.nm-'+k).forEach(e=>e.classList.toggle('hide',!(S[k].nm&&S[k].nm.on)));
  }
  document.querySelectorAll('[data-hex]').forEach(el=>{if(document.activeElement!==el)el.value=getP(S,el.dataset.hex)});
  $('#cupRow').classList.toggle('hide',S.cupSame);
