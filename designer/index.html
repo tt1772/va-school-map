@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
 <script>
 /* Standalone copy: gives the page the three small services the Claude viewer normally provides (picture download, saved helmets, logo storage) using this browser only. */
 (function(){
@@ -23,6 +24,7 @@
  window.claude={use:async n=>({db,assets,downloads})[n]||null};
 })();
 </script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Helmet Designer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Archivo+Black&family=Teko:wght@600&family=Graduate&family=Black+Ops+One&family=Russo+One&family=Alfa+Slab+One&family=Bungee&family=Staatliches&family=Big+Shoulders+Display:wght@800&family=Squada+One&display=swap">
@@ -106,7 +108,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 92</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 93</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -180,7 +182,7 @@ void main(){
    if(w1||(vO.x>.22&&vO.y>-.06))base=uWing.yzw;}
  if(uUseDecal==1 && vO.z*uSide>0.){
    vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
-   vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.05+uWP*.4,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
+   vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.25+uWP*.6,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
    float su=max(.36-t.x,0.);float sx=(uWE>0.&&t.x<.36)?.36-(su-(uWE/(1.+uWE))*(su-.14*(1.-exp(-su/.14)))):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
    if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
  }
@@ -947,7 +949,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const m=e.target;
  if(m.dataset&&/^stripe\.e[123]$/.test(m.dataset.p||'')&&m.checked){const n=+m.dataset.p.slice(-1);if(!(+S.stripe['w'+n]>(n===1?.009:.004)))S.stripe['w'+n]=n===1?.044:.03;syncUI();changed()}
- if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:40,wl:100,wp:30});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
+ if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:55,wl:100,wp:15});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='spear'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#ff0828',fill2:'#ffffff',outline:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='ovalg'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#0e0e10',fill2:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&m.dataset.match){const src=m.value;m.value='';if(src){setP(S,m.dataset.match,colorOf(src));if(m.dataset.match==='cup')S.cupSame=false;syncUI();changed();$('#note').textContent='Matched to '+PARTS.find(x=>x[0]===src)[1]+'.'}return}
