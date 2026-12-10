@@ -106,7 +106,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 91</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 92</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -145,7 +145,7 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
-uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;
+uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;
 out vec4 o;
 float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
 float bandX(vec4 b,float w,float x){if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
@@ -180,7 +180,7 @@ void main(){
    if(w1||(vO.x>.22&&vO.y>-.06))base=uWing.yzw;}
  if(uUseDecal==1 && vO.z*uSide>0.){
    vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
-   vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.05,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
+   vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.05+uWP*.4,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
    float su=max(.36-t.x,0.);float sx=(uWE>0.&&t.x<.36)?.36-(su-(uWE/(1.+uWE))*(su-.14*(1.-exp(-su/.14)))):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
    if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
  }
@@ -212,8 +212,8 @@ const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',
- R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
- L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
+ R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
+ L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),JSON.parse(t))}catch(e){}
@@ -267,7 +267,7 @@ function sideBlock(k,title){
  ${colorRow(k+'.gRing2','Outer ring color','gee2-'+k)}
  <div class="gee2-${k}">${sliderRow(k+'.gRw2','Outer ring width',0,.1,.005)}</div>
  <div class="rot-${k}">${sliderRow(k+'.rot','Rotate',-180,180,1,'°')}</div>
- <div class="wc-${k}">${sliderRow(k+'.wc','Wing tail curves down toward the rear base',0,100,1,'%')}${sliderRow(k+'.wl','Stretch the wing tail toward the back',0,100,1,'%')}</div>
+ <div class="wc-${k}">${sliderRow(k+'.wc','Wing tail curves down toward the rear base',0,100,1,'%')}${sliderRow(k+'.wl','Stretch the wing tail toward the back',0,100,1,'%')}${sliderRow(k+'.wp','Start the curve further forward (more curve over the top)',0,100,1,'%')}</div>
  <div class="place-${k}">
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="${k}.foil"><option value="none">Plain print</option><option value="chrome">Chrome</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
  ${sliderRow(k+'.shine','Shine strength',0,100,1,'%')}
@@ -569,7 +569,7 @@ function render(cfg){
  gl.uniformMatrix3fv(U('uNM'),false,new Float32Array([M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]));
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
- gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
+ gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
   gl.uniform1f(U('uLetOn'),lt?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
@@ -620,7 +620,7 @@ function cfgFor(k,W,H){
   if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(W3>0?f3:(W2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
- if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6}
+ if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100}
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
  return cfg;
 }
@@ -947,7 +947,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const m=e.target;
  if(m.dataset&&/^stripe\.e[123]$/.test(m.dataset.p||'')&&m.checked){const n=+m.dataset.p.slice(-1);if(!(+S.stripe['w'+n]>(n===1?.009:.004)))S.stripe['w'+n]=n===1?.044:.03;syncUI();changed()}
- if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:40,wl:100});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
+ if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:40,wl:100,wp:30});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='spear'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#ff0828',fill2:'#ffffff',outline:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='ovalg'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#0e0e10',fill2:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&m.dataset.match){const src=m.value;m.value='';if(src){setP(S,m.dataset.match,colorOf(src));if(m.dataset.match==='cup')S.cupSame=false;syncUI();changed();$('#note').textContent='Matched to '+PARTS.find(x=>x[0]===src)[1]+'.'}return}
