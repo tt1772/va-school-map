@@ -145,7 +145,7 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
-uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;
+uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;
 out vec4 o;
 float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
 float bandX(vec4 b,float w,float x){if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
@@ -171,9 +171,8 @@ void main(){
  if(uFadeP.x>.5){float u;float d=uFadeP.y;   // two-tone shell: how far along the chosen direction this point is, 0 at the start side to 1 at the far side
   if(d<.5)u=(uFR.w-vO.y)/(uFR.w-uFR.z);else if(d<1.5)u=(vO.y-uFR.z)/(uFR.w-uFR.z);else if(d<2.5)u=(uFR.y-vO.x)/(uFR.y-uFR.x);else u=(vO.x-uFR.x)/(uFR.y-uFR.x);
   baseF=mix(uCol,uCol2,smoothstep(uFadeP.z,uFadeP.w,clamp(u,0.,1.)));}
- vec3 base=baseF;float alpha=0.;
- if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);if(az<t1)base=uStripeCol;else if(az>=t1&&az<t1+t2)base=uStripe2Col;else if(uStripe3.x>0.&&az>=t1+t2&&az<t1+t2+t3)base=uStripe3.yzw;if(uSO.x>0.){float tt=t1+t2+(uStripe3.x>0.?t3:0.);if(az>=tt){float w=uSO.x;float Tm=0.;for(int i=-10;i<=10;i++){float dx=w*float(i)/10.;float T2=stripeT(vO.x+dx);if(T2>0.)Tm=max(Tm,T2+sqrt(max(w*w-dx*dx,0.)));}if(az<Tm)base=uSO.yzw;}}}else{if(az<uStripe.x)base=uStripeCol;else if(az<uStripe.x+uStripe.y)base=uStripe2Col;else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.))base=uStripe3.yzw;}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
- float sp=(uStripe.z>.5&&distance(base,baseF)>.001)?1.:0.;   // 1 where a painted stripe covers the shell
+ vec3 base=baseF;float alpha=0.;float sm=0.;
+ if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);if(az<t1){base=uStripeCol;sm=uSM.x;}else if(az>=t1&&az<t1+t2){base=uStripe2Col;sm=uSM.y;}else if(uStripe3.x>0.&&az>=t1+t2&&az<t1+t2+t3){base=uStripe3.yzw;sm=uSM.z;}if(uSO.x>0.){float tt=t1+t2+(uStripe3.x>0.?t3:0.);if(az>=tt){float w=uSO.x;float Tm=0.;for(int i=-10;i<=10;i++){float dx=w*float(i)/10.;float T2=stripeT(vO.x+dx);if(T2>0.)Tm=max(Tm,T2+sqrt(max(w*w-dx*dx,0.)));}if(az<Tm){base=uSO.yzw;sm=uSM.w;}}}}else{if(az<uStripe.x){base=uStripeCol;sm=uSM.x;}else if(az<uStripe.x+uStripe.y){base=uStripe2Col;sm=uSM.y;}else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.)){base=uStripe3.yzw;sm=uSM.z;}}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
  float onS=(uStripe.z>1.5&&!(uStripe.z>3.5&&uStripe.z<3.8)&&distance(base,baseF)>.001)?1.:0.;   // stripeGloss: painted stripes reflect like clear-coat (untinted), not like tinted metal
  if(uWing.x>.5){float azw=abs(vO.z);float ph=degrees(atan(azw,vO.y));float t=clamp((.30-vO.x)/.75,0.,1.);
    bool w1=ph>30.+20.*t&&ph<68.-30.*t&&vO.x<.30&&t<.95;
@@ -185,12 +184,13 @@ void main(){
    if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,t);float fade=smoothstep(.15,.45,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
  }
  if(uLetOn>.5){float la=texture(uLet,vec2(vU.x,1.-vU.y)).r;base=mix(base,uLetCol,smoothstep(.3,.7,la));}
+ onS*=(1.-clamp(alpha*1.5,0.,1.));   // a logo printed over a stripe must not pick up the stripe's reflection (that made a shadow)
  vec3 L1=normalize(vec3(-.15,1.0,.55));vec3 L2=normalize(vec3(.8,.2,.4));
  float d=max(dot(n,L1),0.)*.75+max(dot(n,L2),0.)*.22+.30;
  vec3 r=reflect(-V,n);
  float fres=pow(1.-max(dot(n,V),0.),3.);
  float matte=(uMetal>.05&&uMetal<.2)?1.:0.;float refl=(uMetal>.5?.5:(uMetal>.2?.36+(uMetal-.3)*1.3:(matte>.5?.05:.20))*(1.-alpha*.62))+fres*(matte>.5?.03:.10);   // uMetal .3 = clear-coat shell (glossier reflection, used by Marion only)
- float fo=max(uFoil.x*alpha,uSFoil.x*sp*(1.-alpha));float fmode=(sp>.5&&alpha<.5)?uSFoil.y:uFoil.y;refl=mix(refl,.55+fres*.25,fo);   // metallic logo: the decal turns reflective instead of printed
+ float fo=max(uFoil.x*alpha,uSFoil.x*sm*(1.-alpha));float fmode=(sm>.5&&alpha<.5)?uSFoil.y:uFoil.y;refl=mix(refl,.55+fres*.25,fo);   // metallic logo: the decal turns reflective instead of printed
  vec3 e=env(r);
  vec3 c=base*d*(1.-refl*.5)+e*refl*(uMetal>.5?mix(vec3(1.),base,.5):mix(vec3(1.),base,onS>.5?.72:(uMetal>.2?.85:.35)));
  vec3 H=normalize(L1+V);c+=vec3(pow(max(dot(n,H),0.),uGloss*.6))*.45*(1.-alpha*.60)*(matte>.5?.18:1.)*((uMetal>.2&&uMetal<.5)?1.+(uMetal-.3)*4.:1.);
@@ -209,7 +209,7 @@ const PARTS=[['shell','Shell'],['shell2.c','Shell second color'],['mask','Face m
 const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
- stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
+ stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',
  R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
  L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
@@ -456,6 +456,7 @@ $('#ctl').innerHTML=`
  ${chkRow('stripe.gloss','Glossy stripes')}
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="stripe.metal"><option value="none">Plain paint</option><option value="chrome">Chrome (same as the logo)</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
  ${sliderRow('stripe.shine','Shine strength',0,100,1,'%')}
+ ${chkRow('stripe.m1','Center stripe gets the metallic look')}${chkRow('stripe.m2','Next stripe gets the metallic look')}${chkRow('stripe.m3','Outer stripe gets the metallic look')}
  ${chkRow('stripe.fade','Stop the stripe at the bottom edge of the back (recommended)')}
  <div class="hint">Widths are measured the same way on every helmet I make, so the same numbers give the same look. A width of 0 turns that stripe off.</div>
 
@@ -561,7 +562,7 @@ function render(cfg){
  gl.uniformMatrix3fv(U('uNM'),false,new Float32Array([M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]));
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
- gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);
+ gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
   gl.uniform1f(U('uLetOn'),lt?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
@@ -608,7 +609,7 @@ function cfgFor(k,W,H){
  const st=S.stripe;
  if(st.on&&st.w1>0){cfg.stripe=[st.w1,st.w2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
   if(st.w3>0)cfg.stripe3=[st.w3,...rgb(st.c3).map(x=>x/255)];
-  if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none')cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1];if(st.fade)cfg.stripeRearFade=1;
+  if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(+st.w3>0?f3:(+st.w2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
