@@ -145,7 +145,7 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
-uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;
+uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;
 out vec4 o;
 float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
 float bandX(vec4 b,float w,float x){if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
@@ -173,6 +173,7 @@ void main(){
   baseF=mix(uCol,uCol2,smoothstep(uFadeP.z,uFadeP.w,clamp(u,0.,1.)));}
  vec3 base=baseF;float alpha=0.;
  if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);if(az<t1)base=uStripeCol;else if(az>=t1&&az<t1+t2)base=uStripe2Col;else if(uStripe3.x>0.&&az>=t1+t2&&az<t1+t2+t3)base=uStripe3.yzw;if(uSO.x>0.){float tt=t1+t2+(uStripe3.x>0.?t3:0.);if(az>=tt){float w=uSO.x;float Tm=0.;for(int i=-10;i<=10;i++){float dx=w*float(i)/10.;float T2=stripeT(vO.x+dx);if(T2>0.)Tm=max(Tm,T2+sqrt(max(w*w-dx*dx,0.)));}if(az<Tm)base=uSO.yzw;}}}else{if(az<uStripe.x)base=uStripeCol;else if(az<uStripe.x+uStripe.y)base=uStripe2Col;else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.))base=uStripe3.yzw;}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
+ float sp=(uStripe.z>.5&&distance(base,baseF)>.001)?1.:0.;   // 1 where a painted stripe covers the shell
  float onS=(uStripe.z>1.5&&!(uStripe.z>3.5&&uStripe.z<3.8)&&distance(base,baseF)>.001)?1.:0.;   // stripeGloss: painted stripes reflect like clear-coat (untinted), not like tinted metal
  if(uWing.x>.5){float azw=abs(vO.z);float ph=degrees(atan(azw,vO.y));float t=clamp((.30-vO.x)/.75,0.,1.);
    bool w1=ph>30.+20.*t&&ph<68.-30.*t&&vO.x<.30&&t<.95;
@@ -189,12 +190,12 @@ void main(){
  vec3 r=reflect(-V,n);
  float fres=pow(1.-max(dot(n,V),0.),3.);
  float matte=(uMetal>.05&&uMetal<.2)?1.:0.;float refl=(uMetal>.5?.5:(uMetal>.2?.36+(uMetal-.3)*1.3:(matte>.5?.05:.20))*(1.-alpha*.62))+fres*(matte>.5?.03:.10);   // uMetal .3 = clear-coat shell (glossier reflection, used by Marion only)
- float fo=uFoil.x*alpha;refl=mix(refl,.55+fres*.25,fo);   // metallic logo: the decal turns reflective instead of printed
+ float fo=max(uFoil.x*alpha,uSFoil.x*sp*(1.-alpha));float fmode=(sp>.5&&alpha<.5)?uSFoil.y:uFoil.y;refl=mix(refl,.55+fres*.25,fo);   // metallic logo: the decal turns reflective instead of printed
  vec3 e=env(r);
  vec3 c=base*d*(1.-refl*.5)+e*refl*(uMetal>.5?mix(vec3(1.),base,.5):mix(vec3(1.),base,onS>.5?.72:(uMetal>.2?.85:.35)));
  vec3 H=normalize(L1+V);c+=vec3(pow(max(dot(n,H),0.),uGloss*.6))*.45*(1.-alpha*.60)*(matte>.5?.18:1.)*((uMetal>.2&&uMetal<.5)?1.+(uMetal-.3)*4.:1.);
  if(fo>.001){vec3 tint=mix(vec3(1.),base,.8);vec3 cf;   // the logo's own colors stay; only the finish changes
-  if(uFoil.y<1.5){cf=base*d*.45+e*e*1.5*tint*.9;}   // chrome: mirror-like, contrasty reflection tinted by the logo color
+  if(fmode<1.5){cf=base*d*.45+e*e*1.5*tint*.9;}   // chrome: mirror-like, contrasty reflection tinted by the logo color
   else{vec3 rb=.5+.5*cos(6.28318*(vec3(0.,.33,.67)+fres*1.6+n.x*.9+n.y*.6));cf=base*d*.8+e*.5*tint;cf=mix(cf,cf*(.55+.9*rb),.6)+rb*.06;}   // foil: rainbow sheen that shifts with the angle
   cf+=vec3(pow(max(dot(n,H),0.),90.))*.8;
   c=mix(c,cf,clamp(fo*1.1,0.,1.));}
@@ -208,7 +209,7 @@ const PARTS=[['shell','Shell'],['shell2.c','Shell second color'],['mask','Face m
 const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
- stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
+ stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',
  R:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
  L:{src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
@@ -398,9 +399,9 @@ function svPointer(canvas,type){
   else if(type==='top'){const h=drag.h,b=st['b'+(h.band+1)];const xv=SIL.x0+(SVT-10-py)/(SVT-20)*(SIL.x1-SIL.x0);let pct=Math.round((xv-SIL.x0)/(SIL.x1-SIL.x0)*100);
    if(h.kind==='f'){b.f=pct>=98?100:pct}else{b.r=pct<=2?0:pct}}
   else{const h=drag.h,E=Math.abs(z-st.off),st2=st;
-   if(h.band===0)st2.w1=Math.max(.01,Math.min(.12,E));
-   else if(h.band===1)st2.w2=Math.max(0,Math.min(.06,E-st2.w1));
-   else st2.w3=Math.max(0,Math.min(.06,E-st2.w1-st2.w2))}
+   if(h.band===0)st2.w1=Math.max(.01,Math.min(.2,E));
+   else if(h.band===1)st2.w2=Math.max(0,Math.min(.2,E-st2.w1));
+   else st2.w3=Math.max(0,Math.min(.3,E-st2.w1-st2.w2))}
   spFix();syncUI();changed();
  });
  const end=e=>{drag=null;try{canvas.releasePointerCapture(e.pointerId)}catch(_){}};
@@ -448,11 +449,13 @@ $('#ctl').innerHTML=`
 <details><summary>Stripes</summary><div class="in">
  ${chkRow('stripe.on','Use stripes')}
  <div id="stripeBox" style="display:grid;gap:9px">
- ${colorRow('stripe.c1','Center stripe')}${sliderRow('stripe.w1','Center width',.01,.12,.001)}
- ${colorRow('stripe.c2','Next stripe (each side)')}${sliderRow('stripe.w2','Next width',0,.06,.001)}
- ${colorRow('stripe.c3','Outer stripe (each side)')}${sliderRow('stripe.w3','Outer width',0,.06,.001)}
+ ${colorRow('stripe.c1','Center stripe')}${sliderRow('stripe.w1','Center width',.01,.2,.001)}
+ ${colorRow('stripe.c2','Next stripe (each side)')}${sliderRow('stripe.w2','Next width',0,.2,.001)}
+ ${colorRow('stripe.c3','Outer stripe (each side)')}${sliderRow('stripe.w3','Outer width',0,.3,.001)}
  ${colorRow('stripe.oc','Stripe outline color')}${sliderRow('stripe.ow','Stripe outline width (0 = none)',0,.03,.001)}
  ${chkRow('stripe.gloss','Glossy stripes')}
+ <div class="r"><label>Metallic look</label><div class="v"><select data-p="stripe.metal"><option value="none">Plain paint</option><option value="chrome">Chrome (same as the logo)</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
+ ${sliderRow('stripe.shine','Shine strength',0,100,1,'%')}
  ${chkRow('stripe.fade','Stop the stripe at the bottom edge of the back (recommended)')}
  <div class="hint">Widths are measured the same way on every helmet I make, so the same numbers give the same look. A width of 0 turns that stripe off.</div>
 
@@ -558,7 +561,7 @@ function render(cfg){
  gl.uniformMatrix3fv(U('uNM'),false,new Float32Array([M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]));
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
- gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);
+ gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
   gl.uniform1f(U('uLetOn'),lt?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
@@ -605,7 +608,7 @@ function cfgFor(k,W,H){
  const st=S.stripe;
  if(st.on&&st.w1>0){cfg.stripe=[st.w1,st.w2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
   if(st.w3>0)cfg.stripe3=[st.w3,...rgb(st.c3).map(x=>x/255)];
-  if(st.gloss)cfg.stripeGloss=1;if(st.fade)cfg.stripeRearFade=1;
+  if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none')cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1];if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
