@@ -106,7 +106,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 90</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 91</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -620,7 +620,7 @@ function cfgFor(k,W,H){
   if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(W3>0?f3:(W2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
- if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*2.4}
+ if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6}
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
  return cfg;
 }
@@ -947,7 +947,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const m=e.target;
  if(m.dataset&&/^stripe\.e[123]$/.test(m.dataset.p||'')&&m.checked){const n=+m.dataset.p.slice(-1);if(!(+S.stripe['w'+n]>(n===1?.009:.004)))S.stripe['w'+n]=n===1?.044:.03;syncUI();changed()}
- if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:22,wl:100});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
+ if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:40,wl:100});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='spear'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#ff0828',fill2:'#ffffff',outline:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='ovalg'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#0e0e10',fill2:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&m.dataset.match){const src=m.value;m.value='';if(src){setP(S,m.dataset.match,colorOf(src));if(m.dataset.match==='cup')S.cupSame=false;syncUI();changed();$('#note').textContent='Matched to '+PARTS.find(x=>x[0]===src)[1]+'.'}return}
