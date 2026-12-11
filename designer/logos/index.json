@@ -662,5 +662,39 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "tazewell-t-white",
+  "name": "Tazewell T, white",
+  "school": "Tazewell",
+  "years": "2013-2014",
+  "file": "logos/tazewell-t-white.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "tazewell-t-bulldog",
+  "name": "Tazewell T with bulldog, white",
+  "school": "Tazewell",
+  "years": "1994-1995, 2010",
+  "file": "logos/tazewell-t-bulldog.png",
+  "note": "Sent from the Designer 2026-12-11 (same file for 1994-1995 and 2010)",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
