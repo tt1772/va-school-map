@@ -764,5 +764,73 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "george-wythe-gw-2010",
+  "name": "George Wythe GW monogram, maroon",
+  "school": "George Wythe",
+  "years": "2010",
+  "file": "logos/george-wythe-gw-2010.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "gate-city-devils-wordmark-1993",
+  "name": "Gate City DEVILS wordmark, white",
+  "school": "Gate City",
+  "years": "1993",
+  "file": "logos/gate-city-devils-wordmark-1993.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "gate-city-gc-trident-1994",
+  "name": "Gate City GC with trident, white",
+  "school": "Gate City",
+  "years": "1994",
+  "file": "logos/gate-city-gc-trident-1994.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "gate-city-devil-head-1995",
+  "name": "Gate City devil head, white outline",
+  "school": "Gate City",
+  "years": "1995",
+  "file": "logos/gate-city-devil-head-1995.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
