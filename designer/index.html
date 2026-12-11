@@ -108,7 +108,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 103</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 104</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -230,12 +230,19 @@ const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',flake:{c:'#fff1b8',size:25,amt:50,spark:30},shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
- wrap:.7,link:true,sideAngle:'identical',
+ wrap:.7,link:true,sideAngle:'identical',tiltV:2,
  R:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
  L:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
 });
 let S=DEF();
-try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),JSON.parse(t))}catch(e){}
+try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),migTilt(JSON.parse(t)))}catch(e){}
+/* Tilt convention (tiltV 2): on the left side the same number gives the same angle as on the right, linked or not. Older settings with the two sides unlinked used the opposite sign on the left, so they are flipped once on load. */
+function migTilt(o){if(o&&typeof o==='object'&&o.tiltV!==2){if(o.link===false&&o.L&&typeof o.L==='object'){if(typeof o.L.tilt==='number')o.L.tilt=-o.L.tilt;if(o.L.nm&&typeof o.L.nm.tilt==='number')o.L.nm.tilt=-o.L.nm.tilt}o.tiltV=2}return o}
+function negTilt(k){return k==='L'&&(S.link?(S.sideAngle!=='mirror'&&S.sideAngle!=='tilt'):true)}
+/* Unticking "Left side uses the same ..." starts the left side where the right side is (same position, size and tilt), instead of at stale starting values. The left artwork choice is kept. */
+function unlinkCopy(){const R=S.R,L=S.L,idm=S.sideAngle!=='mirror'&&S.sideAngle!=='tilt',mir=S.sideAngle==='mirror';
+ for(const q of ['x','y','size'])L[q]=R[q];L.tilt=idm?R.tilt:-R.tilt;L.mirror=(!!L.mirror)!==mir;
+ if(R.nm&&L.nm){for(const q of ['x','y','size'])L.nm[q]=R.nm[q];L.nm.tilt=idm?R.nm.tilt:-R.nm.tilt}}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a}
 // VSR-4 helmets start with white chinstraps. Only the untouched starting black is swapped, and it is put back on the way out.
 let autoStraps=false;
@@ -663,8 +670,8 @@ function cfgFor(k,W,H){
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
  if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100;cfg.wingEase=(+placement(k).ws||0)/100;cfg.wingLift=(+placement(k).wh||0)/100}
- if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
- {const n=(S[ak]&&S[ak].nm)||null;if(n&&n.on&&has2[ak]){cfg.decal2=[n.x,n.y,n.size,n.size*ar2[ak]];cfg.rot2=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-n.tilt:n.tilt)/57.29578;cfg.tex2=tex2[ak];cfg.flip2=(k==='L')?-1:1}}   // second layer: numbers always read the right way round on both sides
+ if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=(negTilt(k)?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
+ {const n=(S[ak]&&S[ak].nm)||null;if(n&&n.on&&has2[ak]){cfg.decal2=[n.x,n.y,n.size,n.size*ar2[ak]];cfg.rot2=(negTilt(k)?-n.tilt:n.tilt)/57.29578;cfg.tex2=tex2[ak];cfg.flip2=(k==='L')?-1:1}}   // second layer: numbers always read the right way round on both sides
  return cfg;
 }
 
@@ -991,6 +998,7 @@ document.addEventListener('input',e=>{
  if(el.dataset&&el.dataset.hex){let t=el.value.trim();if(t&&t[0]!=='#')t='#'+t;if(/^#[0-9a-fA-F]{6}$/.test(t)){setP(S,el.dataset.hex,t.toLowerCase());syncUI();changed()}return}
  if(!el.dataset||!el.dataset.p)return;
  let v=el.type==='checkbox'?el.checked:(el.type==='range'?parseFloat(el.value):el.value);
+ if(el.dataset.p==='link'&&v===false&&S.link===true)unlinkCopy();
  setP(S,el.dataset.p,v);if(el.dataset.p==='model')modelStraps();syncUI();changed();
 });
 document.addEventListener('click',e=>{
@@ -1018,7 +1026,7 @@ $('#copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(t);$('#note').textContent='Settings copied.'}
  catch(e){const ta=$('#json');ta.value=t;ta.select();$('#note').textContent='Select the text under "Settings" and copy it.'}
 };
-$('#load').onclick=()=>{try{const o=JSON.parse($('#json').value);S=merge(DEF(),o);syncUI();changed();$('#note').textContent='Settings loaded. Uploaded logo pictures are not part of the settings; add them again.'}catch(e){$('#note').textContent='Those settings could not be read.'}};
+$('#load').onclick=()=>{try{const o=JSON.parse($('#json').value);S=merge(DEF(),migTilt(o));syncUI();changed();$('#note').textContent='Settings loaded. Uploaded logo pictures are not part of the settings; add them again.'}catch(e){$('#note').textContent='Those settings could not be read.'}};
 
 /* ---------- eyedropper ---------- */
 const eye={target:null,srcs:[],cur:0,extra:[],px:null};
@@ -1213,7 +1221,7 @@ const libSay=t=>{$('#libNote').textContent=t;$('#note').textContent=t};
 const copy=o=>JSON.parse(JSON.stringify(o));
 function applyDesign(s,arts){
  undo={s:copy(S),R:imgs.R,L:imgs.L};
- S=merge(DEF(),copy(s));
+ S=merge(DEF(),migTilt(copy(s)));
  imgs.R=arts.R||null;imgs.L=arts.L||null;
  lastKey.R=lastKey.L='';hasArt.R=hasArt.L=false;$('#fileR').value='';$('#fileL').value='';
  spFix();syncUI();changed();$('#undoBar').classList.remove('hide');

@@ -832,5 +832,22 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "hurley-school-h",
+  "name": "Hurley school logo, navy H with red and gray outline",
+  "school": "Hurley",
+  "years": "2025",
+  "file": "logos/hurley-school-h.png",
+  "note": "The Hurley school logo from the map (assets/logos/hurley.png). Used on the 2025 helmet at size 0.23, tilt 10.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
