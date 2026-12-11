@@ -849,5 +849,22 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "john-s-battle-script-b-2024",
+  "name": "John S. Battle script B, white",
+  "school": "John S. Battle",
+  "years": "2024-2025",
+  "file": "logos/john-s-battle-script-b-2024.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
