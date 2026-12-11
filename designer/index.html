@@ -25,7 +25,6 @@
  window.claude={use:async n=>({db,assets,downloads})[n]||null};
 })();
 </script>
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Helmet Designer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Archivo+Black&family=Teko:wght@600&family=Graduate&family=Black+Ops+One&family=Russo+One&family=Alfa+Slab+One&family=Bungee&family=Staatliches&family=Big+Shoulders+Display:wght@800&family=Squada+One&display=swap">
@@ -109,7 +108,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 94</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 103</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -148,7 +147,8 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
-uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;
+uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
+vec3 hash33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 out vec4 o;
 float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
 float bandX(vec4 b,float w,float x){if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
@@ -184,7 +184,7 @@ void main(){
    if(w1||(vO.x>.22&&vO.y>-.06))base=uWing.yzw;}
  if(uUseDecal==1 && vO.z*uSide>0.){
    vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
-   vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.25+uWP*.6,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
+   vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.25+uWP*.6,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;if(uWS>0.)dl*=smoothstep(0.,uWS*.8,dd);{float lu=clamp(dd/.7,0.,1.3);dl.y-=uWH*.3*lu*lu;}float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
    float su=max(.36-t.x,0.);float sx=(uWE>0.&&t.x<.36)?.36-(su-(uWE/(1.+uWE))*(su-.14*(1.-exp(-su/.14)))):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
    if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
  }
@@ -200,6 +200,20 @@ void main(){
  vec3 e=env(r);
  vec3 c=base*d*(1.-refl*.5)+e*refl*(uMetal>.5?mix(vec3(1.),base,.5):mix(vec3(1.),base,onS>.5?.72:(uMetal>.2?.85:.35)));
  vec3 H=normalize(L1+V);c+=vec3(pow(max(dot(n,H),0.),uGloss*.6))*.45*(1.-alpha*.60)*(matte>.5?.18:1.)*((uMetal>.2&&uMetal<.5)?1.+(uMetal-.3)*4.:1.);
+ if(uFK.x>.5){   // metallic flake paint (shell only): tiny randomly tilted mirror flakes under the clear coat that glint as the light hits them
+  float fw=(1.-clamp(alpha*1.5,0.,1.))*(distance(base,baseF)>.002?0.:1.);
+  vec3 q=vO*uFK.y;vec3 ci=floor(q);vec3 hh=hash33(ci);vec3 h2=hash33(ci+17.3);
+  float here=step(hh.x,.35+.65*uFK.z)*fw;   // more flakes as the Amount goes up
+  vec3 rn=normalize(h2*2.-1.+vec3(.0001));vec3 nf=normalize(n+rn*.8);
+  vec3 fcol=uFKC;
+  float sp=pow(max(dot(nf,H),0.),60.)+.6*pow(max(dot(nf,normalize(L2+V)),0.),50.)+.4*pow(max(dot(nf,normalize(vec3(-.5,.3,1.)+V)),0.),45.);
+  vec3 ef=env(reflect(-V,nf));
+  c=mix(c,c*(.88+.24*hh.y),here*uFK.z*.8);    // each flake is a touch lighter or darker than the paint around it
+  c+=fcol*ef*(.04+.12*hh.z)*here*uFK.z;       // and mirrors a slightly different part of the room
+  c+=fcol*sp*(.6+.8*hh.y)*uFK.w*here*.85;     // sparkle: only the flakes that face the light flash
+  c+=fcol*(ef-.35)*.07*fw*uFK.z;              // smooth metallic depth: the paint itself picks up the room's light
+  c=mix(c,c*(.92+.30*fcol),fw*.5*uFK.z);      // slight overall metallic tint
+ }
  if(fo>.001){vec3 tint=mix(vec3(1.),base,.8);vec3 cf;   // the logo's own colors stay; only the finish changes
   if(fmode<1.5){cf=base*d*.45+e*e*1.5*tint*.9;}   // chrome: mirror-like, contrasty reflection tinted by the logo color
   else{vec3 rb=.5+.5*cos(6.28318*(vec3(0.,.33,.67)+fres*1.6+n.x*.9+n.y*.6));cf=base*d*.8+e*.5*tint;cf=mix(cf,cf*(.55+.9*rb),.6)+rb*.06;}   // foil: rainbow sheen that shifts with the angle
@@ -214,11 +228,11 @@ const FONT_GROUPS=[['From your other helmets',[['Jersey M54','Jersey M54 (Lee, N
 const PARTS=[['shell','Shell'],['shell2.c','Shell second color'],['mask','Face mask'],['straps','Chinstraps'],['cup','Chin cup'],['bracket','Front bracket'],['snaps','Chin snaps'],['riddell','Riddell lettering'],['stripe.c1','Center stripe'],['stripe.oc','Stripe outline'],['stripe.c2','Next stripe'],['stripe.c3','Outer stripe'],['R.fill','Right logo fill'],['R.outline','Right logo outline'],['L.fill','Left logo fill'],['L.outline','Left logo outline']];
 const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
- model:'victor',seam:true,shell:'#0e0e10',finish:'standard',shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
+ model:'victor',seam:true,shell:'#0e0e10',finish:'standard',flake:{c:'#fff1b8',size:25,amt:50,spark:30},shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',
- R:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
- L:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
+ R:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
+ L:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,ol:false,rmw:false,trim:4,x:-.10,y:.16,size:.34,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),JSON.parse(t))}catch(e){}
@@ -272,7 +286,7 @@ function sideBlock(k,title){
  ${colorRow(k+'.gRing2','Outer ring color','gee2-'+k)}
  <div class="gee2-${k}">${sliderRow(k+'.gRw2','Outer ring width',0,.1,.005)}</div>
  <div class="rot-${k}">${sliderRow(k+'.rot','Rotate',-180,180,1,'°')}</div>
- <div class="wc-${k}">${sliderRow(k+'.wc','Wing tail curves down toward the rear base',0,100,1,'%')}${sliderRow(k+'.wl','Stretch the wing tail toward the back',0,100,1,'%')}${sliderRow(k+'.wp','Start the curve further forward (more curve over the top)',0,100,1,'%')}</div>
+ <div class="wc-${k}">${sliderRow(k+'.wc','Wing tail curves down toward the rear base',0,100,1,'%')}${sliderRow(k+'.wl','Stretch the wing tail toward the back',0,100,1,'%')}${sliderRow(k+'.wp','Start the curve further forward (more curve over the top)',0,100,1,'%')}${sliderRow(k+'.ws','Ease the bend in gradually (removes the knee)',0,100,1,'%')}${sliderRow(k+'.wh','Lift the stripe tail higher on the helmet',0,100,1,'%')}</div>
  <div class="place-${k}">
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="${k}.foil"><option value="none">Plain print</option><option value="chrome">Chrome</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
  ${sliderRow(k+'.shine','Shine strength',0,100,1,'%')}
@@ -453,7 +467,12 @@ $('#ctl').innerHTML=`
  <div class="hint" id="modelHint">On the VSR-4, "Front bracket" also colors the back bumper and the face-mask clips.</div>
  ${chkRow('seam','Center seam (a raised line over the top)','seamRow')}
  ${colorRow('shell','Shell')}
- <div class="r"><label>Shell finish</label><div class="v"><select data-p="finish"><option value="standard">Standard</option><option value="gloss">Glossy</option><option value="clear">Clear-coat (very shiny)</option><option value="matte">Matte</option></select></div></div>
+ <div class="r"><label>Shell finish</label><div class="v"><select data-p="finish"><option value="standard">Standard</option><option value="gloss">Glossy</option><option value="clear">Clear-coat (very shiny)</option><option value="flake">Metallic flake (gold, silver, sparkle)</option><option value="matte">Matte</option></select></div></div>
+ <div id="flakeRows">${colorRow('flake.c','Flake color')}
+ ${sliderRow('flake.size','Flake size',0,100,1,'')}
+ ${sliderRow('flake.amt','Amount of flakes',0,100,1,'%')}
+ ${sliderRow('flake.spark','Sparkle',0,100,1,'%')}
+ <div class="hint">Set the Shell color to the base gold or silver, and the Flake color to the glitter in it (usually lighter).</div></div>
  ${chkRow('shell2.on','Two-tone shell (the Shell color fades into a second color)')}
  <div id="fadeRows">${colorRow('shell2.c','Fades into')}
  <div class="r"><label>Fade direction</label><div class="v"><select data-p="shell2.dir"><option value="down">Top to bottom</option><option value="up">Bottom to top</option><option value="back">Front to back</option><option value="front">Back to front</option></select></div></div>
@@ -512,8 +531,9 @@ $('#ctl').innerHTML=`
  <div class="r"><label>First year</label><div class="v"><input type="text" inputmode="numeric" id="subFrom" placeholder="2008" maxlength="4"></div></div>
  <div class="r"><label>Last year</label><div class="v"><input type="text" inputmode="numeric" id="subTo" placeholder="leave empty for one year" maxlength="4"></div></div>
  <div class="r"><label>Note (optional)</label><div class="v"><input type="text" id="subNote" placeholder="anything Claude should know" autocomplete="off"></div></div>
- <div class="bar"><button class="pri" id="subMake" disabled>Make zip</button></div>
+ <div class="bar"><button class="pri" id="subSend" disabled>Send to Claude</button><button id="subMake" disabled>Make zip</button><button id="subText" disabled>Copy as text (works on phones)</button></div>
  <div class="note" id="subMsg"></div>
+ <textarea id="subTxt" class="hide" rows="6" readonly style="width:100%;font:12px/1.3 monospace" placeholder=""></textarea>
 </div></details>
 <details><summary>Settings (copy / paste)</summary><div class="in">
  <div class="hint">This text describes your whole design except uploaded logo pictures. Copy it to keep a design, or send it to Claude along with the logo files to add the helmet to the map.</div>
@@ -588,12 +608,13 @@ function render(cfg){
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cfg.tex2||whiteTex);gl.uniform1i(U('uLogo2'),2);gl.activeTexture(gl.TEXTURE0);{const D2=cfg.decal2||[0,0,.3,.3];gl.uniform4f(U('uDecal2'),D2[0],D2[1],D2[2],D2[3]);gl.uniform1f(U('uRot2'),cfg.rot2||0);gl.uniform1f(U('uFlip2'),cfg.flip2||1)}
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
- gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
+ gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform1f(U('uWS'),cfg.wingEase||0);gl.uniform1f(U('uWH'),cfg.wingLift||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
   gl.uniform1f(U('uLetOn'),lt?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
   gl.uniform3f(U('uCol'),c[0],c[1],c[2]);gl.uniform1f(U('uGloss'),c[3]);gl.uniform1f(U('uMetal'),c[4]);gl.uniform1f(U('uClipY'),(cfg.model==='victor'&&i===17)?-.296:-9);gl.uniform1f(U('uFoldR'),cfg.foldR||.30);
   gl.uniform4f(U('uWing'),0,0,0,0);
+  {const isShell=cfg.model.startsWith('vsr4')?(name==='shell'):(i===0);const F=(isShell&&cfg.flake)?cfg.flake:null;gl.uniform4f(U('uFK'),F?1:0,F?F[0]:0,F?F[1]:0,F?F[2]:0);gl.uniform3f(U('uFKC'),F?F[3][0]:0,F?F[3][1]:0,F?F[3][2]:0)}
   {const FD=(i===0&&cfg.fade)?cfg.fade:null;gl.uniform3f(U('uCol2'),...(FD?FD.col:[0,0,0]));gl.uniform4f(U('uFadeP'),FD?1:0,FD?FD.dir:0,FD?FD.a:0,FD?FD.b:1);gl.uniform4f(U('uFR'),...(FD?FD.fr:[0,1,0,1]))}
   const SP=cfg.stripe||[0,0];gl.uniform3f(U('uStripe'),SP[0],SP[1],(i===0&&cfg.stripe)?(cfg.stripeGloss?2:1):0);
   const sc=cfg.stripeCol||[.045,.045,.05];gl.uniform3f(U('uStripeCol'),sc[0],sc[1],sc[2]);
@@ -610,7 +631,7 @@ function colors(){
  const f=c=>rgb(c).map(x=>x/255),c={};
  for(let i=0;i<32;i++)c[i]=[.07,.07,.08,25,0];
  const shell=f(S.shell),mask=f(S.mask),strap=f(S.straps),cup=S.cupSame?strap:f(S.cup);
- const fin={standard:[120,0],gloss:[300,.34],clear:[380,.38],matte:[8,.1]}[S.finish];
+ const fin={standard:[120,0],gloss:[300,.34],clear:[380,.38],flake:[380,.38],matte:[8,.1]}[S.finish]||[120,0];
  if(modelId()==='vsr4'&&MODELS[meshId()]){
   const mr4=rgb(S.mask),br4=f(S.bracket);
   const by={shell:[...shell,...fin],mask:[...mask,(mr4[0]<60&&mr4[1]<60)?140:200,0],strap:[...strap,30,0],cup:[...cup,30,0],bumper:[...br4,40,0],clip:[...br4,40,0],metal:[.5,.5,.55,80,1],snap:[...f(S.snaps),40,0],pad:[.07,.07,.08,25,0]};
@@ -632,6 +653,8 @@ function cfgFor(k,W,H){
  const cfg={w:W,h:H,model:meshId(),letCol:rgb(S.riddell).map(x=>x/255),yaw:R?0:3.14159,pitch:.22,zoom:1.55,cx:0,cy:-.02,cols:colors(),arc:3,foldR:S.wrap};
  if(!R){cfg.side=-1;const mm=S.link&&S.sideAngle==='mirror';cfg.flip=(!!S.L.mirror!==mm)?1:-1}
  {const f2=S.shell2,sl=MODELS[meshId()]&&MODELS[meshId()].sil;if(f2&&f2.on&&sl){const a=Math.max(0,Math.min(100,+f2.from))/100,b=Math.max(a+.01,Math.min(100,+f2.to)/100);cfg.fade={col:rgb(f2.c).map(x=>x/255),dir:({down:0,up:1,back:2,front:3})[f2.dir]||0,a,b,fr:[sl.x0,sl.x1,sl.y0,sl.y1]}}}
+
+ if(S.finish==='flake'&&S.flake){const fk=S.flake;cfg.flake=[1400/(1+Math.max(0,Math.min(100,+fk.size))*.1),Math.max(0,Math.min(100,+fk.amt))/100,Math.max(0,Math.min(100,+fk.spark))/100,rgb(fk.c).map(x=>x/255)]}
  const st=S.stripe;
  const W1=stEn(st,1)?+st.w1:0,W2=stEn(st,2)?+st.w2:0,W3=stEn(st,3)?+st.w3:0;
  if(st.on&&(W1>0||W2>0||W3>0)){cfg.stripe=[W1,W2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
@@ -639,7 +662,7 @@ function cfgFor(k,W,H){
   if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(W3>0?f3:(W2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
   cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
- if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100}
+ if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100;cfg.wingEase=(+placement(k).ws||0)/100;cfg.wingLift=(+placement(k).wh||0)/100}
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
  {const n=(S[ak]&&S[ak].nm)||null;if(n&&n.on&&has2[ak]){cfg.decal2=[n.x,n.y,n.size,n.size*ar2[ak]];cfg.rot2=((k==='L'&&S.link&&S.sideAngle!=='mirror'&&S.sideAngle!=='tilt')?-n.tilt:n.tilt)/57.29578;cfg.tex2=tex2[ak];cfg.flip2=(k==='L')?-1:1}}   // second layer: numbers always read the right way round on both sides
  return cfg;
@@ -904,6 +927,7 @@ function syncUI(){
  document.querySelectorAll('[data-hex]').forEach(el=>{if(document.activeElement!==el)el.value=getP(S,el.dataset.hex)});
  $('#cupRow').classList.toggle('hide',S.cupSame);
  $('#fadeRows').classList.toggle('hide',!S.shell2.on);
+ $('#flakeRows').classList.toggle('hide',S.finish!=='flake');
  $('#modelHint').classList.toggle('hide',modelId()!=='vsr4');
  document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4');
  if(MODELS[meshId()])Object.assign(SIL,MODELS[meshId()].sil);
@@ -981,7 +1005,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  const m=e.target;
  if(m.dataset&&/^stripe\.e[123]$/.test(m.dataset.p||'')&&m.checked){const n=+m.dataset.p.slice(-1);if(!(+S.stripe['w'+n]>(n===1?.009:.004)))S.stripe['w'+n]=n===1?.044:.03;syncUI();changed()}
- if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:55,wl:100,wp:15});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
+ if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='wing'){const k=m.dataset.p[0];Object.assign(S[k],{two:false,hole:false,line:false,fr:'none',ow:0,fill:'#f5c428',outline:'#ffffff',rot:-13,size:.96,x:0.045,y:-0.01,tilt:0,mono:false,ol:false,wc:55,wl:100,wp:15,ws:70,wh:40});S.L.mirror=true;S.wrap=.9;syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='spear'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#ff0828',fill2:'#ffffff',outline:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&/^[RL]\.src$/.test(m.dataset.p||'')&&m.value==='ovalg'){const k=m.dataset.p[0];Object.assign(S[k],{two:true,hole:false,line:false,fr:'none',ow:0,fill:'#0e0e10',fill2:'#ffffff',rot:0});syncUI();changed()}
  if(m.dataset&&m.dataset.match){const src=m.value;m.value='';if(src){setP(S,m.dataset.match,colorOf(src));if(m.dataset.match==='cup')S.cupSame=false;syncUI();changed();$('#note').textContent='Matched to '+PARTS.find(x=>x[0]===src)[1]+'.'}return}
@@ -1123,13 +1147,39 @@ const SCHOOL_LIST=[["washington-abingdon-high-school","Abingdon High School","Wa
  const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  function pick(){const v=$('#subSchool').value.trim().toLowerCase();return byLabel.get(v)||null}
  function ready(){const s=pick(),f=+$('#subFrom').value,t=$('#subTo').value.trim()?+$('#subTo').value:f;return !!s&&f>=1900&&f<=2035&&t>=f&&t<=2035}
- const upd=()=>{$('#subMake').disabled=!ready()};
+ const upd=()=>{$('#subMake').disabled=!ready();$('#subText').disabled=!ready();$('#subSend').disabled=!ready()};
  for(const id of ['#subSchool','#subFrom','#subTo'])$(id).addEventListener('input',upd);
+ function subText(){
+  const sc=pick(),from=+$('#subFrom').value,to=$('#subTo').value.trim()?+$('#subTo').value:from,note=$('#subNote').value.trim();
+  const logos=[];for(const k of (S.link?['R']:['R','L']))if(S[k].src==='image'&&imgs[k])logos.push(k==='R'?'right':'left');
+  return sc[3]+' ['+sc[0]+'] '+from+(to!==from?'-'+to:'')+(note?'\nNote: '+note:'')+(logos.length?'\n(Uses an uploaded logo on the '+logos.join(' and ')+' side. Attach the logo picture to the chat too.)':'')+'\n'+JSON.stringify(S,null,1);
+ }
+ async function showText(why){
+  if(!ready())return;const t=subText(),ta=$('#subTxt');ta.value=t;ta.classList.remove('hide');
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){ta.focus();ta.select()}
+  msg((why?why+' ':'')+(ok?'Copied. Paste it into your chat with Claude.':'Tap the box below, select all and copy it, then paste it into your chat with Claude.'));
+ }
+ $('#subText').onclick=()=>showText('');
+ $('#subSend').onclick=async()=>{
+  if(!ready())return;
+  if(!db||!assets){await showText('Sending is not available in this view.');return}
+  const sc=pick(),from=+$('#subFrom').value,to=$('#subTo').value.trim()?+$('#subTo').value:from;
+  $('#subSend').disabled=true;msg('Sending…');
+  try{
+   const logos={};
+   for(const k of (S.link?['R']:['R','L']))if(S[k].src==='image'&&imgs[k])logos[k]=await keepLogo(k);
+   const ref=db.collection('submissions').doc();
+   await ref.set({school_id:sc[0],school_name:sc[3],county:sc[2],first_year:from,last_year:to,note:$('#subNote').value.trim(),settings:copy(S),logos,sentAt:new Date().toISOString(),status:'new'});
+   msg('Sent. Tell Claude in the chat that you sent '+sc[3]+' '+from+(to!==from?'-'+to:'')+'.');
+  }catch(e){await showText('Sending did not work ('+(e&&e.message||e)+').')}
+  upd();
+ };
  $('#subMake').onclick=async()=>{
   if(!ready())return;
   const sc=pick(),from=+$('#subFrom').value,to=$('#subTo').value.trim()?+$('#subTo').value:from;
   let dlc;try{dlc=await claude.use('downloads')}catch(e){}
-  if(!dlc){msg('Downloading is not available in this view.');return}
+  if(!dlc){await showText('Zip files cannot be saved in this view.');return}
   $('#subMake').disabled=true;msg('Making the zip…');
   try{
    await loadModel(meshId());
@@ -1152,7 +1202,7 @@ const SCHOOL_LIST=[["washington-abingdon-high-school","Abingdon High School","Wa
    const blob=makeZip(files),fn='helmet-'+slug(sc[0])+'-'+from+(to!==from?'-'+to:'')+'.zip';
    await dlc.save({filename:fn,data:blob});
    msg('Zip made: '+fn+' ('+Math.round(blob.size/1024)+' KB). Upload it to Claude.'+(sub.warning?' Note: '+sub.warning:''));
-  }catch(e){msg(e&&e.code==='declined'?'Not saved.':'The zip could not be made here ('+(e&&e.message||e)+').')}
+  }catch(e){if(e&&e.code==='declined')msg('Not saved.');else await showText('The zip could not be saved here ('+(e&&e.message||e)+').')}
   upd();
  };
 })();
@@ -1257,16 +1307,20 @@ async function startSaved(){
  },()=>{clearTimeout(slow);off('Saved helmets could not load')});
  db.collection('mylogos').onSnapshot(snap=>{REMOTE=snap.docs.map(x=>Object.assign({},x.data(),{id:x.id})).filter(x=>typeof x.name==='string'&&typeof x.asset==='string');rebuildMl()},()=>{})
 }
-let MYL=[],REMOTE=[],armMl=null;
+let MYL=[],REMOTE=[],LIB=[],armMl=null;
 const LS_KEY='hdMyLogos';
 const lsRead=()=>{try{const a=JSON.parse(localStorage.getItem(LS_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.data==='string'&&x.data.startsWith('data:image/')):[]}catch(e){return[]}};
 const lsWrite=a=>{try{localStorage.setItem(LS_KEY,JSON.stringify(a));return true}catch(e){return false}};
 const mlSay=(k,t)=>{const m=$('#mlMsg'+k);if(m)m.textContent=t;libSay(t)};
-function rebuildMl(){MYL=[...REMOTE,...lsRead().map(x=>Object.assign({},x,{local:true}))].sort((a,b)=>a.name.localeCompare(b.name));fillMl()}
+function rebuildMl(){MYL=[...LIB,...REMOTE,...lsRead().map(x=>Object.assign({},x,{local:true}))].sort((a,b)=>a.name.localeCompare(b.name));fillMl()}
 function fillMl(){
- for(const k of ['R','L']){const sel=$('#mlSel'+k);if(!sel)continue;const was=sel.value;sel.innerHTML='';sel.add(new Option(MYL.length?'Choose a saved logo…':'No saved logos yet',''));for(const d of MYL)sel.add(new Option(d.name+(d.local?' (this browser)':''),d.id));sel.value=MYL.some(d=>d.id===was)?was:'';mlBtns(k)}
+ for(const k of ['R','L']){const sel=$('#mlSel'+k);if(!sel)continue;const was=sel.value;sel.innerHTML='';sel.add(new Option(MYL.length?'Choose a saved logo…':'No saved logos yet',''));
+  const gl=document.createElement('optgroup');gl.label='Library (kept for good)';const gm=document.createElement('optgroup');gm.label='Saved by you';
+  for(const d of MYL){const o=new Option(d.name+(d.local?' (this browser)':''),d.id);(d.lib?gl:gm).appendChild(o)}
+  if(gl.children.length)sel.appendChild(gl);if(gm.children.length)sel.appendChild(gm);
+  sel.value=MYL.some(d=>d.id===was)?was:'';mlBtns(k)}
 }
-function mlBtns(k){const has=!!$('#mlSel'+k).value;$('#mlUse'+k).disabled=!has;$('#mlDel'+k).disabled=!has;$('#mlDel'+k).textContent='Delete';armMl=null}
+function mlBtns(k){const v=$('#mlSel'+k).value,has=!!v,isLib=v.startsWith('lib:');$('#mlUse'+k).disabled=!has;$('#mlDel'+k).disabled=!has||isLib;$('#mlDel'+k).textContent='Delete';armMl=null}
 async function mlSave(k){
  const name=$('#mlName'+k).value.trim();
  if(!name){mlSay(k,'Type a name for the logo first.');$('#mlName'+k).focus();return}
@@ -1299,7 +1353,8 @@ async function mlUse(k){
  busy=true;mlSay(k,'Loading logo…');
  try{
   let art;
-  if(d.local){const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=d.data});const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);art={c,id:++imgId}}
+  if(d.lib){const r=await fetch(d.url);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);art={c,id:++imgId}}finally{URL.revokeObjectURL(u)}}
+  else if(d.local){const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=d.data});const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);art={c,id:++imgId}}
   else art=await fetchLogo(d.asset);
   imgs[k]=art;Object.assign(S[k],{src:'image'},d.opts||{});lastKey[k]='';hasArt[k]=false;syncUI();changed();mlSay(k,'Using "'+d.name+'" on the '+(k==='R'?'right':'left')+' side.');
  }catch(e){mlSay(k,'Could not load that logo. Nothing was changed.')}
@@ -1314,6 +1369,7 @@ async function mlDelete(k){
 }
 for(const k of ['R','L']){$('#mlSel'+k).onchange=()=>mlBtns(k);$('#mlSave'+k).onclick=()=>mlSave(k);$('#mlUse'+k).onclick=()=>mlUse(k);$('#mlDel'+k).onclick=()=>mlDelete(k)}
 rebuildMl();
+(async()=>{try{const r=await fetch('logos/index.json');if(!r.ok)throw 0;const a=await r.json();LIB=a.filter(x=>x&&x.id&&x.file&&x.name).map(x=>({id:'lib:'+x.id,name:x.name,lib:true,url:x.file,opts:x.opts||{},school:x.school||'',years:x.years||''}));rebuildMl()}catch(e){}})();
 loadBases();startSaved();
 
 /* ---------- start ---------- */

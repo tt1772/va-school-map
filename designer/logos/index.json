@@ -1,0 +1,666 @@
+[
+ {
+  "id": "marion-flag-right",
+  "name": "Marion M and flag - right side",
+  "school": "Marion",
+  "years": "2014 on (modern)",
+  "file": "logos/marion-flag-right.png",
+  "note": "Flat decal as used on Marion 2014 right side (rebuilt from the helmet picture, not the original upload)",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "marion-flag-left",
+  "name": "Marion M and flag - left side",
+  "school": "Marion",
+  "years": "2014 on (modern)",
+  "file": "logos/marion-flag-left.png",
+  "note": "Left-side file for Marion 2014 (rebuilt from the helmet picture)",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "twin-springs-titans-script",
+  "name": "Twin Springs Titans script",
+  "school": "Twin Springs",
+  "years": "2026",
+  "file": "logos/twin-springs-titans-script.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "twin-springs-ts-color",
+  "name": "Twin Springs TS red and blue (white background)",
+  "school": "Twin Springs",
+  "years": "2015-2016",
+  "file": "logos/twin-springs-ts-color.jpg",
+  "note": "JPG with a white background",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": true,
+   "ol": false,
+   "ow": 0,
+   "trim": 10
+  }
+ },
+ {
+  "id": "twin-springs-ts-white",
+  "name": "Twin Springs TS white, navy outline",
+  "school": "Twin Springs",
+  "years": "2021-2025",
+  "file": "logos/twin-springs-ts-white.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "twin-valley-tv-black",
+  "name": "Twin Valley TV black",
+  "school": "Twin Valley",
+  "years": "2018",
+  "file": "logos/twin-valley-tv-black.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "twin-valley-tv-purple",
+  "name": "Twin Valley TV purple",
+  "school": "Twin Valley",
+  "years": "2019-2022",
+  "file": "logos/twin-valley-tv-purple.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "eastside-spartan-white",
+  "name": "Eastside Spartan white, black outline",
+  "school": "Eastside",
+  "years": "2023",
+  "file": "logos/eastside-spartan-white.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "eastside-spartan-green",
+  "name": "Eastside Spartan green",
+  "school": "Eastside",
+  "years": "2021",
+  "file": "logos/eastside-spartan-green.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "eastside-spartan-green-2526",
+  "name": "Eastside Spartan dark green",
+  "school": "Eastside",
+  "years": "2025-2026",
+  "file": "logos/eastside-spartan-green-2526.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "eastside-spartan-chrome",
+  "name": "Eastside Spartan chrome",
+  "school": "Eastside",
+  "years": "spring 2021",
+  "file": "logos/eastside-spartan-chrome.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-h-2025",
+  "name": "Hurley navy block H, red outline",
+  "school": "Hurley",
+  "years": "2025",
+  "file": "logos/hurley-h-2025.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-cavalier-right",
+  "name": "Hurley Rebels cavalier hat - right side",
+  "school": "Hurley",
+  "years": "2023",
+  "file": "logos/hurley-cavalier-right.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-cavalier-left",
+  "name": "Hurley Rebels cavalier hat - left side",
+  "school": "Hurley",
+  "years": "2023",
+  "file": "logos/hurley-cavalier-left.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-flag-sabre-2008",
+  "name": "Hurley Rebels flag and sabre (strip removed)",
+  "school": "Hurley",
+  "years": "2008",
+  "file": "logos/hurley-flag-sabre-2008.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-flag-sabre-2016-left",
+  "name": "Hurley Rebels flag and sabre - 2016 left (mirrored)",
+  "school": "Hurley",
+  "years": "2015-2016",
+  "file": "logos/hurley-flag-sabre-2016-left.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-flag-sabre-2017-right",
+  "name": "Hurley Rebels flag and sabre - 2017 right",
+  "school": "Hurley",
+  "years": "2017-2022",
+  "file": "logos/hurley-flag-sabre-2017-right.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-flag-sabre-2017-left",
+  "name": "Hurley Rebels flag and sabre - 2017 left",
+  "school": "Hurley",
+  "years": "2017-2022",
+  "file": "logos/hurley-flag-sabre-2017-left.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-flag-sabre-2020-right",
+  "name": "Hurley Rebels flag and sabre - 2020 right",
+  "school": "Hurley",
+  "years": "2020",
+  "file": "logos/hurley-flag-sabre-2020-right.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-flag-sabre-2020-left",
+  "name": "Hurley Rebels flag and sabre - 2020 left",
+  "school": "Hurley",
+  "years": "2020",
+  "file": "logos/hurley-flag-sabre-2020-left.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "southern-gap-sg",
+  "name": "Southern Gap SG gold",
+  "school": "Southern Gap",
+  "years": "2026",
+  "file": "logos/southern-gap-sg.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "northwood-n-navy",
+  "name": "Northwood navy N",
+  "school": "Northwood",
+  "years": "2023",
+  "file": "logos/northwood-n-navy.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "northwood-paw-gray",
+  "name": "Northwood gray paw",
+  "school": "Northwood",
+  "years": "2018",
+  "file": "logos/northwood-paw-gray.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "richlands-r-white",
+  "name": "Richlands R white, silver outline",
+  "school": "Richlands",
+  "years": "2023-2026",
+  "file": "logos/richlands-r-white.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "richlands-r-blue",
+  "name": "Richlands R blue, white outline",
+  "school": "Richlands",
+  "years": "2016",
+  "file": "logos/richlands-r-blue.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "richlands-r-navy",
+  "name": "Richlands R navy (inverted)",
+  "school": "Richlands",
+  "years": "2026",
+  "file": "logos/richlands-r-navy.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "richlands-tornado",
+  "name": "Richlands tornado",
+  "school": "Richlands",
+  "years": "2026 left side",
+  "file": "logos/richlands-tornado.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "chilhowie-arrowhead-c-right",
+  "name": "Chilhowie arrowhead C - right side",
+  "school": "Chilhowie",
+  "years": "1997-2004",
+  "file": "logos/chilhowie-arrowhead-c-right.png",
+  "note": "Black background cut to transparency",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "chilhowie-arrowhead-c-flipped",
+  "name": "Chilhowie arrowhead C - flipped (left side)",
+  "school": "Chilhowie",
+  "years": "1997-2004",
+  "file": "logos/chilhowie-arrowhead-c-flipped.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "chilhowie-c-feather-a",
+  "name": "Chilhowie C and feather circle - feathers left",
+  "school": "Chilhowie",
+  "years": "2013, 2015-2022",
+  "file": "logos/chilhowie-c-feather-a.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "chilhowie-c-feather-b",
+  "name": "Chilhowie C and feather circle - feathers right",
+  "school": "Chilhowie",
+  "years": "2013, 2015-2022",
+  "file": "logos/chilhowie-c-feather-b.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "castlewood-blue-devil",
+  "name": "Castlewood Blue Devil head (teal)",
+  "school": "Castlewood",
+  "years": "2024",
+  "file": "logos/castlewood-blue-devil.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "gate-city-blue-devil",
+  "name": "Gate City Blue Devil (royal blue)",
+  "school": "Gate City",
+  "years": "2026",
+  "file": "logos/gate-city-blue-devil.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "burton-raiders-shield",
+  "name": "J.I. Burton Raiders shield",
+  "school": "J.I. Burton",
+  "years": "2008-2018",
+  "file": "logos/burton-raiders-shield.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "virginia-high-v",
+  "name": "Virginia High orange V, white and black outline",
+  "school": "Virginia High (Bristol)",
+  "years": "2011-2016",
+  "file": "logos/virginia-high-v.png",
+  "note": "",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "marion-flag-red-right",
+  "name": "Marion M and flag, filled red - right side",
+  "school": "Marion",
+  "years": "2012",
+  "file": "logos/marion-flag-red-right.png",
+  "note": "Interior filled red (#cc1020), white and black outline kept",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "marion-flag-red-left",
+  "name": "Marion M and flag, filled red - left side",
+  "school": "Marion",
+  "years": "2012",
+  "file": "logos/marion-flag-red-left.png",
+  "note": "Interior filled red (#cc1020), white and black outline kept",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "ridgeview-wolf",
+  "name": "Ridgeview wolf head (black and white, blue eye)",
+  "school": "Ridgeview",
+  "years": "2026",
+  "file": "logos/ridgeview-wolf.png",
+  "note": "Ridgeview High School (Dickenson) Wolfpack head, facing right. Travis's own file; on the 2026 helmet it is used on the right side, flipped for the left side.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "chilhowie-hand-c",
+  "name": "Chilhowie orange C with white skeleton hand and feathers",
+  "school": "Chilhowie",
+  "years": "2017",
+  "file": "logos/chilhowie-hand-c.png",
+  "note": "Travis's own file (white outline). On the 2017 helmet it is used on the right side and, linked, unflipped on the left.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ }
+]
