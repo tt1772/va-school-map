@@ -696,5 +696,73 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "northwood-panther-2000",
+  "name": "Northwood panther head, navy",
+  "school": "Northwood",
+  "years": "2000",
+  "file": "logos/northwood-panther-2000.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "northwood-panther-2006",
+  "name": "Northwood panther head, navy",
+  "school": "Northwood",
+  "years": "2006",
+  "file": "logos/northwood-panther-2006.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "northwood-panther-2012",
+  "name": "Northwood panther face, white",
+  "school": "Northwood",
+  "years": "2012",
+  "file": "logos/northwood-panther-2012.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "hurley-rebels-script-2002",
+  "name": "Hurley Rebels script",
+  "school": "Hurley",
+  "years": "2002",
+  "file": "logos/hurley-rebels-script-2002.png",
+  "note": "Sent from the Designer 2026-12-11",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
