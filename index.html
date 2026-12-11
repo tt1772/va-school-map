@@ -3723,7 +3723,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     heatSmoothSel.addEventListener('change',()=>{heatSmooth=Number(heatSmoothSel.value);renderPoints();updateHeatHint();});
     heatMeasureSel.addEventListener('change',()=>{heatMeasure=heatMeasureSel.value;renderPoints();updateHeatHint();});
     try{   // helmet pictures: small part files (assets/helmet-parts/, listed in index.json; no single file holds hundreds of images) or, failing that, the one bundle file
-      const J=u=>fetch(u).then(r=>r.ok?r.json():null);
+      const J=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null);
       // Parts are shown as each one arrives (map refreshed at most every 0.4 s), so helmets start appearing at once instead of after every part has downloaded.
       let pend=0,got=false;
       const flush=()=>{pend=0;renderPoints();},add=p=>{if(!p)return;got=true;if(!HELMET_BUNDLE)HELMET_BUNDLE={};Object.assign(HELMET_BUNDLE,p);if(!pend)pend=setTimeout(flush,400);};
