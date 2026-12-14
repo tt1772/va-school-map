@@ -25,6 +25,67 @@
  window.claude={use:async n=>({db,assets,downloads})[n]||null};
 })();
 </script>
+<script>
+/* Standalone copy only: drop-down lists are drawn in the page, because the browser's own pop-up lists were closing before a choice could be made. */
+(function(){
+ let box=null,sel=null,touch=null;
+ const css=document.createElement('style');
+ css.textContent='.hd-menu{position:fixed;z-index:1000;overflow-y:auto;overscroll-behavior:contain;background:var(--field,#fff);color:var(--fg,#111);border:1px solid var(--line,#ccc);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:4px;font:13px Inter,system-ui,sans-serif;box-sizing:border-box}'
+  +'.hd-menu div{padding:7px 10px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+  +'.hd-menu .hd-group{font-weight:600;opacity:.65;cursor:default}'
+  +'.hd-menu .hd-on{font-weight:600;text-decoration:underline}'
+  +'.hd-menu .hd-off{opacity:.45;cursor:default}'
+  +'.hd-menu [role=option]:not(.hd-off):hover,.hd-menu [role=option]:focus{background:var(--accent,#b4232a);color:var(--accent-fg,#fff);outline:none}';
+ function close(back){if(!box)return;box.remove();box=null;if(back&&sel)sel.focus({preventScroll:true});sel=null}
+ function place(){
+  if(!box)return;const r=sel.getBoundingClientRect();if(!r.width){close();return}
+  const w=Math.min(Math.max(r.width,230),innerWidth-16),below=innerHeight-r.bottom-12,above=r.top-12,up=below<220&&above>below;
+  box.style.width=w+'px';box.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';box.style.maxHeight=Math.max(120,Math.min(380,up?above:below))+'px';
+  box.style.top=up?'auto':(r.bottom+4)+'px';box.style.bottom=up?(innerHeight-r.top+4)+'px':'auto';
+ }
+ function pick(o){const s=sel;close(true);if(s.value===o.value)return;s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}
+ function row(o){
+  const d=document.createElement('div');d.textContent=o.textContent;d.title=o.textContent;d.setAttribute('role','option');d.tabIndex=-1;
+  if(o.selected){d.className='hd-on';d.setAttribute('aria-selected','true')}
+  if(o.disabled)d.className='hd-off';else d.addEventListener('click',()=>pick(o));
+  return d;
+ }
+ function open(s){
+  if(s.disabled)return;const again=sel===s;close();if(again)return;
+  if(!css.isConnected)document.head.appendChild(css);
+  sel=s;box=document.createElement('div');box.className='hd-menu';box.setAttribute('role','listbox');
+  for(const c of s.children){
+   if(c.tagName==='OPTGROUP'){const h=document.createElement('div');h.className='hd-group';h.textContent=c.label;box.appendChild(h);for(const o of c.children)box.appendChild(row(o))}
+   else box.appendChild(row(c));
+  }
+  document.body.appendChild(box);place();
+  const on=box.querySelector('.hd-on')||box.querySelector('[role=option]');if(on){box.scrollTop=on.offsetTop-box.clientHeight/2;on.focus({preventScroll:true})}
+ }
+ const selOf=t=>t&&t.closest?t.closest('select:not([multiple])'):null;
+ addEventListener('mousedown',e=>{
+  const s=selOf(e.target);
+  if(s&&e.button===0){e.preventDefault();s.focus({preventScroll:true});open(s)}
+  else if(box&&!box.contains(e.target))close();
+ },true);
+ addEventListener('touchstart',e=>{const s=selOf(e.target),t=e.touches[0];touch=s?{s,x:t.clientX,y:t.clientY}:null;if(!s&&box&&!box.contains(e.target))close()},{capture:true,passive:true});
+ addEventListener('touchend',e=>{
+  if(!touch)return;const t=e.changedTouches[0],tap=Math.hypot(t.clientX-touch.x,t.clientY-touch.y)<10;
+  if(tap){e.preventDefault();open(touch.s)}touch=null;
+ },{capture:true,passive:false});
+ addEventListener('keydown',e=>{
+  if(box){
+   const rows=[...box.querySelectorAll('[role=option]:not(.hd-off)')],i=rows.indexOf(document.activeElement);
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}
+   else if(e.key==='Tab')close(true);
+   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n)n.focus()}
+   else if((e.key==='Enter'||e.key===' ')&&i>=0){e.preventDefault();rows[i].click()}
+   return;
+  }
+  const s=selOf(e.target);if(s&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();open(s)}
+ },true);
+ addEventListener('resize',place);addEventListener('scroll',e=>{if(box&&e.target!==box)place()},true);
+})();
+</script>
 <title>Helmet Designer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Archivo+Black&family=Teko:wght@600&family=Graduate&family=Black+Ops+One&family=Russo+One&family=Alfa+Slab+One&family=Bungee&family=Staatliches&family=Big+Shoulders+Display:wght@800&family=Squada+One&display=swap">
