@@ -84,6 +84,11 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 .hint{font-size:12px;color:var(--muted)}
 .eye{padding:5px 7px;line-height:0;flex:none}
 .eye svg{width:18px;height:18px;display:block}
+#cropBg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
+#cropBox{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:14px;width:min(600px,100%);max-height:100%;overflow:auto;display:grid;gap:10px}
+#cropBox h2{font:600 16px "Space Grotesk",Inter,sans-serif;margin:0}
+#cropCv{justify-self:center;max-width:100%;max-height:56vh;cursor:crosshair;touch-action:none;display:block}
+.cropBtns{display:flex;flex-wrap:wrap;gap:8px}
 #eyeBg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
 #eyeBox{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:14px;width:min(440px,100%);max-height:100%;overflow:auto;display:grid;gap:10px}
 #eyeBox h2{font:600 16px "Space Grotesk",Inter,sans-serif;margin:0}
@@ -266,6 +271,7 @@ function sideBlock(k,title){
  return `<fieldset id="side${k}"><legend>${title}</legend>
  <div class="r"><label>Artwork</label><div class="v"><select data-p="${k}.src"><option value="none">None</option><option value="image">Upload a logo</option><option value="paw">Tiger paw (built in)</option><option value="gee">Letter G (built in)</option><option value="ovalg">Oval G (built in)</option><option value="spear">Spear (built in)</option><option value="wing">Wing (built in)</option><option value="text">Text or number</option></select></div></div>
  <div class="r img-${k}"><label>Logo file</label><div class="v"><input type="file" accept="image/*" id="file${k}"></div></div>
+ <div class="r img-${k}"><label>Crop</label><div class="v"><button type="button" data-crop="${k}">Crop this logo</button></div></div>
  <div class="r img-${k}"><label>Saved logos</label><div class="v"><select id="mlSel${k}" aria-label="My saved logos"><option value="">No saved logos yet</option></select></div></div>
  <div class="bar img-${k}" style="margin:0 0 4px"><button type="button" id="mlUse${k}" disabled>Use this saved logo</button><button type="button" id="mlDel${k}" disabled>Delete</button></div>
  <div class="r img-${k}"><label>Save this logo as</label><div class="v"><input type="text" id="mlName${k}" maxlength="40" placeholder="Oval G"></div></div>
@@ -280,7 +286,7 @@ function sideBlock(k,title){
  ${colorRow(k+'.fill2','Light part color','frm-'+k)}
  ${chkRow(k+'.hole','Light part see-through (helmet shows through)','frm-'+k)}
  <div class="r frm-${k}"><label>Frame</label><div class="v"><select data-p="${k}.fr"><option value="none">None</option><option value="oval">In a filled oval</option><option value="ring">In a ring (no fill)</option><option value="double">In a double ring</option></select></div></div>
- <div class="img-${k}">${sliderRow(k+'.trim','Trim logo edge',0,10,1,' px')}</div>
+ <div class="img-${k}">${sliderRow(k+'.trim','Trim logo edge',0,40,1,' px')}</div>
  <div class="hint img-${k}">A logo with a see-through background (PNG) works best. Trim logo edge shaves off a thin dark or light line around the logo.</div>
  <div class="r txt-${k}"><label>Text</label><div class="v"><input type="text" data-p="${k}.text" maxlength="12"></div></div>
  <div class="r txt-${k}"><label>Font</label><div class="v"><select data-p="${k}.font">${fo}</select></div></div>
@@ -894,6 +900,68 @@ function loadFile(k,file){
  im.onerror=()=>{$('#note').textContent='I could not read that picture. Try a PNG.';URL.revokeObjectURL(url)};
  im.src=url;
 }
+
+/* ---------- crop an uploaded logo ---------- */
+// Drag a box over the original picture. The original is kept, so the box can be widened again. The logo keeps its size on the helmet.
+function cropLogo(k){
+ const cur=imgs[k];if(!cur){$('#note').textContent='Upload a logo on this side first, then crop it.';return}
+ const src=cur.orig||cur.c,W=src.width,H=src.height,MIN=Math.min(8,W,H);
+ let r=Object.assign({},cur.rect||{x:0,y:0,w:W,h:H}),drag=null;
+ const sc=800/Math.max(W,H),bg=document.createElement('div');bg.id='cropBg';
+ bg.innerHTML='<div id="cropBox" role="dialog" aria-modal="true" aria-label="Crop logo"><h2>Crop logo</h2><div class="hint">Drag the corners or edges to cut the picture down, drag inside the box to move it, or drag outside it to draw a new box.</div><canvas id="cropCv"></canvas><div class="hint" id="cropRead"></div><div class="cropBtns"><button type="button" class="pri" id="cropOk">Use this crop</button><button type="button" id="cropAll">Whole picture</button><button type="button" id="cropNo">Cancel</button></div></div>';
+ document.body.appendChild(bg);
+ const cvs=bg.querySelector('#cropCv'),x=cvs.getContext('2d');cvs.width=Math.max(1,Math.round(W*sc));cvs.height=Math.max(1,Math.round(H*sc));
+ const paint=()=>{
+  const u=cvs.width/(cvs.getBoundingClientRect().width||cvs.width),X=r.x*sc,Y=r.y*sc,w=r.w*sc,h=r.h*sc;
+  x.clearRect(0,0,cvs.width,cvs.height);
+  for(let j=0;j*16<cvs.height;j++)for(let i=0;i*16<cvs.width;i++){x.fillStyle=(i+j)%2?'#8f8f8f':'#c4c4c4';x.fillRect(i*16,j*16,16,16)}
+  x.drawImage(src,0,0,cvs.width,cvs.height);
+  x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.rect(0,0,cvs.width,cvs.height);x.rect(X,Y,w,h);x.fill('evenodd');
+  x.lineWidth=3*u;x.strokeStyle='#000';x.strokeRect(X,Y,w,h);x.lineWidth=1.5*u;x.strokeStyle='#fff';x.strokeRect(X,Y,w,h);
+  const d=11*u;x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=u;
+  for(const [a,b] of [[0,0],[.5,0],[1,0],[0,.5],[1,.5],[0,1],[.5,1],[1,1]]){const px=Math.max(d/2,Math.min(cvs.width-d/2,X+a*w)),py=Math.max(d/2,Math.min(cvs.height-d/2,Y+b*h));x.fillRect(px-d/2,py-d/2,d,d);x.strokeRect(px-d/2,py-d/2,d,d)}
+  bg.querySelector('#cropRead').textContent='Keeping '+Math.round(r.w)+' × '+Math.round(r.h)+' of '+W+' × '+H+' pixels';
+ };
+ const at=e=>{const b=cvs.getBoundingClientRect();return{x:Math.max(0,Math.min(W,(e.clientX-b.left)/b.width*W)),y:Math.max(0,Math.min(H,(e.clientY-b.top)/b.height*H)),px:W/b.width}};
+ cvs.onpointerdown=e=>{
+  e.preventDefault();cvs.setPointerCapture(e.pointerId);
+  const p=at(e),t=22*p.px,near=(a,b)=>Math.abs(a-b)<=t,inX=p.x>r.x-t&&p.x<r.x+r.w+t,inY=p.y>r.y-t&&p.y<r.y+r.h+t;
+  let l=inY&&near(p.x,r.x),rt=inY&&near(p.x,r.x+r.w),tp=inX&&near(p.y,r.y),bt=inX&&near(p.y,r.y+r.h);
+  if(l&&rt){l=p.x<r.x+r.w/2;rt=!l}if(tp&&bt){tp=p.y<r.y+r.h/2;bt=!tp}
+  const whole=r.w>=W&&r.h>=H,inside=p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h;
+  drag={mode:l||rt||tp||bt?'edge':(inside&&!whole?'move':'new'),l,rt,tp,bt,p,r:Object.assign({},r)};
+ };
+ cvs.onpointermove=e=>{
+  if(!drag)return;const p=at(e),o=drag.r;
+  if(drag.mode==='move'){r.x=Math.max(0,Math.min(W-o.w,o.x+p.x-drag.p.x));r.y=Math.max(0,Math.min(H-o.h,o.y+p.y-drag.p.y))}
+  else if(drag.mode==='new'){const w=Math.abs(p.x-drag.p.x),h=Math.abs(p.y-drag.p.y);if(w>=MIN&&h>=MIN)r={x:Math.min(p.x,drag.p.x),y:Math.min(p.y,drag.p.y),w,h}}
+  else{
+   let x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h,dx=p.x-drag.p.x,dy=p.y-drag.p.y;
+   if(drag.l)x0=Math.max(0,Math.min(x1-MIN,x0+dx));if(drag.rt)x1=Math.min(W,Math.max(x0+MIN,x1+dx));
+   if(drag.tp)y0=Math.max(0,Math.min(y1-MIN,y0+dy));if(drag.bt)y1=Math.min(H,Math.max(y0+MIN,y1+dy));
+   r={x:x0,y:y0,w:x1-x0,h:y1-y0};
+  }
+  paint();
+ };
+ cvs.onpointerup=cvs.onpointercancel=()=>{drag=null};
+ const close=()=>{bg.remove();removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
+ addEventListener('keydown',esc);
+ bg.querySelector('#cropNo').onclick=close;
+ bg.querySelector('#cropAll').onclick=()=>{r={x:0,y:0,w:W,h:H};paint()};
+ bg.querySelector('#cropOk').onclick=()=>{
+  const X=Math.round(r.x),Y=Math.round(r.y),w=Math.max(1,Math.min(W-X,Math.round(r.w))),h=Math.max(1,Math.min(H-Y,Math.round(r.h)));
+  close();
+  const was=cur.rect||{x:0,y:0,w:W,h:H};if(imgs[k]!==cur||(was.x===X&&was.y===Y&&was.w===w&&was.h===h))return;
+  const before=artFor(k);
+  if(X===0&&Y===0&&w===W&&h===H)imgs[k]={c:src,id:++imgId};
+  else{const c=mk(w,h);c.getContext('2d').drawImage(src,X,Y,w,h,0,0,w,h);imgs[k]={c,id:++imgId,orig:src,rect:{x:X,y:Y,w,h}}}
+  const after=artFor(k);
+  if(before&&after&&before.width!==after.width)S[k].size=Math.round(Math.max(.08,Math.min(1.6,S[k].size*after.width/before.width))*1000)/1000;
+  lastKey[k]='';hasArt[k]=false;syncUI();changed();
+ };
+ paint();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crop]');if(b)cropLogo(b.dataset.crop)});
 
 /* ---------- drawing / UI ---------- */
 let ctxR,ctxL,pend=false,ready=false;

@@ -8,6 +8,7 @@
 <meta content="no-referrer" name="referrer"/>
 <meta content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src 'self' data: blob: https:; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/>
 <title>Virginia Schools - Current and Historical</title>
+<meta content="An interactive map of Virginia high schools, present and former. Visitors browse schools by county, see football seasons and records, and view each school's helmets year by year on a timeline." name="claude:search"/>
 <style>:root {
   color-scheme: light dark;
   background-color: var(
@@ -4074,6 +4075,154 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const nav=histBody.querySelector('[data-helmet-nav]');if(!nav)return;
       const to=e.key==='ArrowLeft'?nav.dataset.goPrev:nav.dataset.goNext;if(to){e.preventDefault();openHelmetTimeline(to);}
     });
+    /* Helmet edit mode. The owner can change a helmet's seasons, certainty and note, or remove it. Changes are stored per school in shared storage (helmetEdits/<school id>) and applied over the published lists, keyed by the helmet's published picture and first season, so helmets added later are unaffected. Without that storage (signed out, or a plain web copy) the page shows the published lists. */
+    const helmetOrig={},helmetOrigUndated={};
+    let helmetEdits={},helmetDb=null,helmetOwner=false,helmetEditMode=false,helmetOpen='',helmetArmed='',helmetEditMsg='',helmetLoaded=false;
+    const helmetYearOk=v=>Number.isInteger(v)&&v>=1880&&v<=2100;
+    function helmetClean(doc){
+      const out={};
+      for(const c of (doc&&Array.isArray(doc.edits)?doc.edits:[])){
+        if(!c||typeof c.key!=='string')continue;const o={};
+        if(c.removed===true)o.removed=true;
+        if(helmetYearOk(c.year))o.year=c.year;
+        if(c.until===0||helmetYearOk(c.until))o.until=c.until;
+        if(c.flag===''||c.flag==='c'||c.flag==='s')o.flag=c.flag;
+        if(typeof c.note==='string'&&c.note.trim())o.note=c.note.trim().slice(0,120);
+        if(Object.keys(o).length)out[c.key]=o;
+      }
+      return out;
+    }
+    function helmetRemember(id){
+      if(!(id in helmetOrig)){helmetOrig[id]=(HELMET_MANIFEST[id]||[]).map(e=>e.slice());helmetOrigUndated[id]=(HELMET_UNDATED[id]||[]).slice();}
+    }
+    function helmetApplyEdits(id){
+      helmetRemember(id);
+      const ch=helmetEdits[id]||{},list=[],undated=[];
+      const push=(key,b,c)=>{const e=[c.year===undefined?b[0]:c.year,b[1],c.flag===undefined?b[2]:c.flag,c.until===undefined?b[3]:c.until];
+        if(e[3]&&e[3]<e[0])e[3]=0;e.key=key;e.note=c.note||'';list.push(e);};
+      for(const b of helmetOrig[id]){const key=b[1]+'@'+b[0],c=ch[key]||{};if(!c.removed)push(key,b,c);}
+      for(const sfx of helmetOrigUndated[id]){const key=sfx+'@?',c=ch[key]||{};if(c.removed)continue;if(c.year)push(key,[c.year,sfx,'',0],c);else undated.push(sfx);}
+      list.sort((a,b)=>a[0]-b[0]);
+      HELMET_MANIFEST[id]=list;
+      if(undated.length)HELMET_UNDATED[id]=undated;else delete HELMET_UNDATED[id];
+    }
+    async function helmetRedraw(){
+      if(typeof refreshHelmetYear==='function')refreshHelmetYear();
+      if(!helmetTlId||histPanel.hidden||!histBody.querySelector('[data-helmet-nav]'))return;
+      const scrollers=[histPanel,histBody,document.scrollingElement].filter(Boolean),at=scrollers.map(n=>n.scrollTop);
+      await openHelmetTimeline(helmetTlId);
+      scrollers.forEach((n,i)=>{n.scrollTop=at[i];});
+    }
+    async function helmetSaveEdit(id,key,change){   // change: the helmet's full override, or null to put it back as published
+      const next={...(helmetEdits[id]||{})};
+      if(change&&Object.keys(change).length)next[key]=change;else delete next[key];
+      try{await helmetDb.doc('helmetEdits/'+id).set({edits:Object.entries(next).map(([k,c])=>({key:k,...c}))});
+        helmetEdits[id]=next;helmetApplyEdits(id);helmetOpen='';helmetEditMsg='Saved.';}
+      catch(e){helmetEditMsg='That change could not be saved'+(e&&e.code?' ('+e.code+')':'')+'. Nothing was changed.';}
+      helmetArmed='';await helmetRedraw();
+    }
+    function helmetButton(text,fn,cls){const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'btn-ghost');b.textContent=text;b.addEventListener('click',e=>{e.stopPropagation();fn();});return b;}
+    function helmetForm(id,key){
+      const e=(HELMET_MANIFEST[id]||[]).find(x=>(x.key||x[1]+'@'+x[0])===key)||null,cur=(helmetEdits[id]||{})[key]||{};
+      const form=document.createElement('form');form.className='he-form';form.noValidate=true;
+      const field=(label,input)=>{const l=document.createElement('label');const s=document.createElement('span');s.textContent=label;input.className=input.tagName==='SELECT'?'form-select':'form-control';l.append(s,input);form.append(l);return input;};
+      const num=v=>{const i=document.createElement('input');i.type='number';i.min='1880';i.max='2100';i.inputMode='numeric';i.value=v||'';return i;};
+      const first=field('First season',num(e?e[0]:'')),last=field('Last season (blank = until the next helmet)',num(e?e[3]:''));
+      const sure=document.createElement('select');[['','Exact year'],['c','About that year (c.)'],['s','That year or earlier']].forEach(([v,t])=>sure.add(new Option(t,v)));
+      const shown=e&&(e[2]==='c'||e[2]==='s')?e[2]:'';sure.value=shown;field('How sure is the first season?',sure);
+      const note=document.createElement('input');note.type='text';note.maxLength=120;note.value=cur.note||'';field('Note shown under the helmet',note);
+      const err=document.createElement('p');err.className='he-err';err.setAttribute('role','alert');
+      const row=document.createElement('div');row.className='he-row';
+      const save=document.createElement('button');save.type='submit';save.className='btn btn-primary';save.textContent='Save';
+      row.append(save,helmetButton('Cancel',()=>{helmetOpen='';helmetRedraw();}));
+      if(Object.keys(cur).length)row.append(helmetButton('Reset to published',()=>helmetSaveEdit(id,key,null)));
+      form.append(err,row);
+      form.addEventListener('submit',ev=>{
+        ev.preventDefault();
+        const y=first.value.trim()?+first.value:null,u=last.value.trim()?+last.value:0;
+        if(y===null&&e){err.textContent='Enter the first season.';return;}
+        if((y!==null&&!helmetYearOk(y))||(u&&!helmetYearOk(u))){err.textContent='Seasons must be years from 1880 to 2100.';return;}
+        if(u&&(y===null||u<y)){err.textContent=y===null?'Enter the first season too.':'The last season cannot be before the first.';return;}
+        const c={...cur};
+        if(y!==null){
+          if(!e||y!==e[0])c.year=y;
+          if(u!==(e?e[3]:0))c.until=u;
+          if(sure.value!==shown)c.flag=sure.value;
+        }
+        const n=note.value.trim();if(n)c.note=n;else delete c.note;
+        save.disabled=true;helmetSaveEdit(id,key,c);
+      });
+      return form;
+    }
+    function helmetEditStyles(){
+      if(document.getElementById('he-styles'))return;
+      const s=document.createElement('style');s.id='he-styles';
+      s.textContent='#swva-schools-map .he-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:6px 0}'
+        +'#swva-schools-map .he-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}'
+        +'#swva-schools-map .helmet-card.he-open{grid-column:1/-1}'
+        +'#swva-schools-map .he-form{display:grid;gap:8px;width:100%;max-width:340px;margin-top:8px;text-align:left}'
+        +'#swva-schools-map .he-form label{display:grid;gap:3px;font-size:.85em}'
+        +'#swva-schools-map .he-err{color:#b4232a;margin:0;font-size:.85em}'
+        +'#swva-schools-map .hc-note{font-size:.85em;opacity:.8;overflow-wrap:anywhere}';
+      document.head.append(s);
+    }
+    function helmetNote(card,text){if(!text)return;const n=document.createElement('span');n.className='hc-note';n.textContent=text;card.append(n);}
+    function helmetEditDecorate(id,grid){
+      helmetEditStyles();
+      if(!helmetOwner||!helmetDb||!helmetLoaded)return;   // never offer edits before the stored ones have been read
+      helmetRemember(id);
+      const bar=document.createElement('div');bar.className='he-bar';
+      bar.append(helmetButton(helmetEditMode?'Done editing':'Edit helmets',()=>{helmetEditMode=!helmetEditMode;helmetOpen=helmetArmed=helmetEditMsg='';helmetRedraw();},helmetEditMode?'btn-primary':'btn-ghost'));
+      if(helmetEditMode&&helmetEditMsg){const m=document.createElement('span');m.setAttribute('role','status');m.textContent=helmetEditMsg;bar.append(m);}
+      if(grid&&grid.parentNode===histBody)histBody.insertBefore(bar,grid);else histBody.append(bar);
+      if(!helmetEditMode)return;
+      const ch=helmetEdits[id]||{};
+      histBody.querySelectorAll('.helmet-card[data-hk]').forEach(card=>{
+        const key=card.dataset.hk;
+        if(helmetOpen===key){card.classList.add('he-open');card.append(helmetForm(id,key));return;}
+        const row=document.createElement('div');row.className='he-row';
+        row.append(helmetButton('Edit',()=>{helmetOpen=key;helmetArmed=helmetEditMsg='';helmetRedraw();}),
+          helmetButton(helmetArmed===key?'Tap again to remove':'Remove',()=>{
+            if(helmetArmed!==key){helmetArmed=key;helmetRedraw();return;}
+            helmetSaveEdit(id,key,{...(ch[key]||{}),removed:true});},helmetArmed===key?'btn-primary':'btn-ghost'));
+        card.append(row);
+      });
+      const gone=Object.keys(ch).filter(k=>ch[k].removed);
+      if(!gone.length)return;
+      const head=document.createElement('p');head.className='scl-about';head.textContent='Removed helmets (hidden from everyone who sees your edits):';
+      const box=document.createElement('div');box.className='helmet-grid';
+      for(const key of gone){
+        const at=key.lastIndexOf('@'),sfx=key.slice(0,at),year=key.slice(at+1);
+        const known=year==='?'?helmetOrigUndated[id].includes(sfx):helmetOrig[id].some(b=>b[1]===sfx&&String(b[0])===year);
+        if(!known)continue;
+        const card=document.createElement('div');card.className='helmet-card';
+        const h={year:year==='?'?null:+year,suffix:sfx};
+        if(helmetSides(id,h))card.classList.add('pair');
+        const st=document.createElement('strong');st.textContent=year==='?'?'Years not known':year;
+        const {removed,...rest}=ch[key];
+        card.append(helmetPics(id,h,'','Removed helmet'),st,helmetButton('Restore',()=>helmetSaveEdit(id,key,rest)));
+        box.append(card);
+      }
+      histBody.append(head,box);
+    }
+    (async()=>{
+      if(!window.claude||!window.claude.use)return;
+      const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+      if(!db)return;
+      helmetDb=db;
+      db.collection('helmetEdits').onSnapshot(snap=>{
+        const seen={};for(const d of snap.docs)seen[d.id]=helmetClean(d.data());
+        let changed=false;
+        for(const id of new Set([...Object.keys(helmetEdits),...Object.keys(seen)])){
+          if(JSON.stringify(helmetEdits[id]||{})===JSON.stringify(seen[id]||{}))continue;
+          helmetEdits[id]=seen[id]||{};helmetApplyEdits(id);changed=true;
+        }
+        const first=!helmetLoaded&&!(snap.metadata&&snap.metadata.fromCache);if(first)helmetLoaded=true;
+        if((changed||first)&&!helmetOpen)helmetRedraw();
+      },()=>{});
+      helmetOwner=!!(user&&await user.isOwner());
+      if(helmetOwner)helmetRedraw();
+    })();
     async function openHelmetTimeline(id){
       helmetTlId=id;
       histPanel.hidden=false;closeConflictLog();histTitle.textContent=scheduleName(id)+' · helmet timeline';histStripeFor([id]);histBody.textContent='Loading…';
@@ -4081,31 +4230,33 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const man=(HELMET_MANIFEST[id]||[]).slice().sort((a,b)=>a[0]-b[0]);
       histBody.replaceChildren(histTabs(id,'helmets'));
       histBody.append(helmetNav(id));
-      if(!man.length){const p=document.createElement('p');p.className='scl-about';p.textContent='No helmets are on file for '+scheduleName(id)+'.';histBody.append(p);return;}
+      if(!man.length&&!(HELMET_UNDATED[id]||[]).length){const p=document.createElement('p');p.className='scl-about';p.textContent='No helmets are on file for '+scheduleName(id)+'.';histBody.append(p);helmetEditDecorate(id,null);return;}
       const rows=data&&data.teams[id]?data.teams[id].map(r=>({y:parseInt(data.seasons[r[0]][0],10),w:r[1]+r[4],l:r[2]+r[5],t:r[3]+r[6]})):[];
       const grid=document.createElement('div');grid.className='helmet-grid';
       man.forEach((e,i)=>{
         const h={year:e[0],suffix:e[1],circa:e[2]==='c',pulled:e[2]==='p',seen:e[2]==='s',carried:false},end=e[3]||(i+1<man.length?man[i+1][0]-1:null);
-        const y=h.circa?'c. '+h.year:String(h.year),card=document.createElement('div');card.className='helmet-card';card.title=helmetLabel(h,null);if(helmetSides(id,h))card.classList.add('pair');
+        const y=h.circa?'c. '+h.year:String(h.year),card=document.createElement('div');card.className='helmet-card';card.title=helmetLabel(h,null);card.dataset.hk=e.key||e[1]+'@'+e[0];if(helmetSides(id,h))card.classList.add('pair');
         const im=helmetPics(id,h,'',helmetLabel(h,null));
         const y0=h.seen?y+' or earlier':y,st=document.createElement('strong');st.textContent=end===null?y0+' \u2013 ?':end<=h.year?y0:y0+'\u2013'+end;
         const meta=document.createElement('div');meta.className='hc-meta';meta.append(st);card.append(im,meta);
         if(end===null){const n=document.createElement('span');n.textContent='last year worn not known';meta.append(n);}
         else{const rs=rows.filter(r=>r.y>=h.year&&r.y<=end);
           if(rs.length){const w=rs.reduce((a,r)=>a+r.w,0),l=rs.reduce((a,r)=>a+r.l,0),t=rs.reduce((a,r)=>a+r.t,0),n=document.createElement('span');n.className='hc-rec';n.textContent=recText(w,l,t);const m=document.createElement('span');m.textContent=rs.length+(rs.length===1?' season':' seasons');meta.append(n,m);}}
+        helmetNote(card,e.note);
         grid.prepend(card);
       });
       (HELMET_UNDATED[id]||[]).forEach(sfx=>{
         const h={year:null,suffix:sfx,circa:false,pulled:false,seen:false,carried:false};
-        const card=document.createElement('div');card.className='helmet-card';const src=/_fs$/.test(sfx)?'FourSeasons':/_dbx$/.test(sfx)?'an old network share':/_hogo$/.test(sfx)?'an old helmet site':'your own helmet files';card.title='Helmet on file; the years it was worn are not known';if(helmetSides(id,h))card.classList.add('pair');
+        const card=document.createElement('div');card.className='helmet-card';card.dataset.hk=sfx+'@?';const src=/_fs$/.test(sfx)?'FourSeasons':/_dbx$/.test(sfx)?'an old network share':/_hogo$/.test(sfx)?'an old helmet site':'your own helmet files';card.title='Helmet on file; the years it was worn are not known';card.dataset.hkNote=((helmetEdits[id]||{})[sfx+'@?']||{}).note||'';if(helmetSides(id,h))card.classList.add('pair');
         const im=helmetPics(id,h,'','Helmet on file (years not known)');
         const st=document.createElement('strong');st.textContent='?';
         const meta=document.createElement('div');meta.className='hc-meta';meta.append(st);card.append(im,meta);
-        const n=document.createElement('span');n.textContent='years not known \u00b7 from '+src;meta.append(n);
+        const n=document.createElement('span');n.textContent='years not known \u00b7 from '+src;meta.append(n);helmetNote(card,card.dataset.hkNote);
         grid.append(card);
       });
       histBody.append(grid);
       const note=document.createElement('p');note.className='scl-about';note.textContent='Newest first. A helmet is dated by the first season it appears on file (\u201cor earlier\u201d = the helmet was already being worn that year, but the first season it was worn is not known; \u201cc.\u201d = circa). Unless a last season is known, it is assumed worn until the next helmet appears (an inference); the newest helmet on file is not assumed to be worn after that, so its last year is unknown. Where a last season is known, the years after it are left blank until the next helmet on file. The record is overall (playoffs included) for the seasons on file in that span. Images come from FourSeasons pages, the Helmet History blog and old helmet sites.';histBody.append(note);
+      helmetEditDecorate(id,grid);
     }
     async function openSchoolHistory(id){
       histPanel.hidden=false;closeConflictLog();
