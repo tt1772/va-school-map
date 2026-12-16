@@ -2890,12 +2890,23 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // 3D-render helmets are kept as two separate pictures (player's right side faces right, left side faces left; shown facing one another). Any helmet picture can be clicked to enlarge.
     // Helmets on file whose years are not known: shown in the helmet timeline as "year not known" cards, after the dated ones. Kept out of HELMET_MANIFEST so the dated timeline is unaffected.
     const HELMET_UNDATED={"roanoke-county-glenvar-high-school":["undated_fs"],"henry-bassett-high-school":["undated_fs"],"montgomery-eastern-montgomery-high-school":["undated_fs"],"montgomery-shawsville-high-school":["undated_fs","undated_dbx"],"dickenson-ridgeview-high-school":["undated-ridgeview_hogo"],"floyd-floyd-county-high-school":["undated-FloydCountyp_local","undated-floydcountyg_local"],"wythe-fort-chiswell-high-school":["undated-fortchiswell_local"]};
+    /* Helmets that are the same design under different picture names (a design that was worn, skipped a year and came back, or carried from the older helmet style to the Victor). Used only by the "By helmet" and "By wins" sorts of the helmet timeline, which show each design once. Found by comparing the pictures; correct any wrong pairing here. */
+    const HELMET_SAME={"bristol-virginia-high-school":[["2008_3d","2010_3d"]],"buchanan-garden-high-school":[["1980_dbx","1985_rep"]],"montgomery-shawsville-high-school":[["1989_hh","1991_hh"]],"pulaski-pulaski-county-high-school":[["1993_3d","2012_3d","2015_3d"]],"radford-radford-high-school":[["1955_hh","1958_hh"],["1957_hh","1959_hh"]],"smyth-chilhowie-high-school":[["1997_3d","2002_3d"]],"smyth-marion-senior-high-school":[["1997_3d","2011_3d"]],"wise-coeburn-high-school":[["1997_3d","2002_3d"]],"wythe-rural-retreat-high-school":[["2025_3d","2026_3d"],["2012_3d","2015_3d"]],"washington-abingdon-high-school":[["1983","1989_2"]],"buchanan-twin-valley-high-school":[["2012_3d","2016_3d"]],"campbell-brookville-high-school":[["2008_3d","2026_3d"]],"norton-j-i-burton-high-school":[["2008_3d","2018_3d"]],"bedford-jefferson-forest-high-school":[["2008_3d","2015_3d"]],"salem-salem-high-school":[["1993_3d","2015_3d"]],"augusta-riverheads-high-school":[["2008_3d","2015_3d"]],"washington-john-s-battle-high-school":[["2012_v2","2016_v2"]]};
+    const HELMET_SAME_MAP={};for(const sid of Object.keys(HELMET_SAME)){const m=HELMET_SAME_MAP[sid]={};HELMET_SAME[sid].forEach(g=>g.forEach(x=>{m[x]=g[0];}));}
+    let helmetTlSort='year';try{const sv=localStorage.getItem('helmetTlSort');if(sv==='helmet'||sv==='wins')helmetTlSort=sv;}catch(e){}
     function helmetSides(id,h){const k=id+'_'+h.suffix,B=HELMET_BUNDLE;return B&&B[k+'R']&&B[k+'L']?[B[k+'R'],B[k+'L']]:null;}
     function helmetPics(id,h,cls,label,only){   // only = 0 (right-side render, faces right) or 1 (left-side render, faces left): show just that picture, enlarge still shows both
       const sides=helmetSides(id,h),srcs=sides||[helmetSrc(id,h)],box=document.createElement('span');box.className='helmet-pics';
       (sides&&(only===0||only===1)?[srcs[only]]:srcs).forEach(u=>{const im=document.createElement('img');im.src=u;im.alt='';im.decoding='async';im.loading='lazy';if(cls)im.className=cls;box.append(im);});
       if(!sides)return box;   // only the modern 3D helmets are big enough to be worth enlarging
       box.classList.add('helmet-zoomable');box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Enlarge helmet'+(label?': '+label:''));box.title=(label?label+' \u00b7 ':'')+'click to enlarge';
+      const go=e=>{e.stopPropagation();e.preventDefault();enlargeHelmet(srcs,label);};box.addEventListener('click',go);box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e);});
+      return box;
+    }
+    function helmetPicsMixed(id,hNew,hOld,label){   // one design shown in two helmet styles: the newer style facing right, the older style facing left
+      const a=helmetSides(id,hNew),b=helmetSides(id,hOld),srcs=[a[0],b[1]],box=document.createElement('span');box.className='helmet-pics helmet-zoomable';
+      srcs.forEach(u=>{const im=document.createElement('img');im.src=u;im.alt='';im.decoding='async';im.loading='lazy';box.append(im);});
+      box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Enlarge helmet'+(label?': '+label:''));box.title=(label?label+' \u00b7 ':'')+'click to enlarge';
       const go=e=>{e.stopPropagation();e.preventDefault();enlargeHelmet(srcs,label);};box.addEventListener('click',go);box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e);});
       return box;
     }
@@ -4304,6 +4315,40 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       helmetOwner=!!(user&&await user.isOwner());
       if(helmetOwner){editorView=true;root.classList.add('editor-view');try{renderSchedulePanel();}catch(e){}helmetRedraw();}
     })();
+    /* "By helmet" / "By wins": each distinct design once, with every season it was worn (across skipped years and helmet styles) and its combined record. */
+    function helmetDesignGrid(id,man,rows,mode){
+      const sm=HELMET_SAME_MAP[id]||{},by=new Map();
+      man.forEach((e,i)=>{
+        const end=e[3]||(i+1<man.length?man[i+1][0]-1:null),canon=sm[e[1]]||e[1];
+        let d=by.get(canon);if(!d){d={entries:[],years:new Set(),open:false};by.set(canon,d);}
+        d.entries.push({e,h:{year:e[0],suffix:e[1],circa:e[2]==='c',pulled:e[2]==='p',seen:e[2]==='s',carried:false}});
+        if(end===null){d.years.add(e[0]);d.open=true;}else for(let y=e[0];y<=Math.max(end,e[0]);y++)d.years.add(y);
+      });
+      const list=[...by.values()].map(d=>{
+        const rs=rows.filter(r=>d.years.has(r.y)),w=rs.reduce((a,r)=>a+r.w,0),l=rs.reduce((a,r)=>a+r.l,0),t=rs.reduce((a,r)=>a+r.t,0),g=w+l+t;
+        d.rs=rs;d.w=w;d.l=l;d.t=t;d.pct=g?(w+t/2)/g:-1;d.n=d.years.size;d.last=Math.max(...d.years);return d;
+      });
+      list.sort(mode==='wins'?(a,b)=>b.pct-a.pct||b.w-a.w||b.n-a.n||b.last-a.last:(a,b)=>b.n-a.n||b.w-a.w||b.last-a.last);
+      const grid=document.createElement('div');grid.className='helmet-grid';
+      list.forEach(d=>{
+        const ys=[...d.years].sort((a,b)=>a-b),parts=[];
+        for(let i=0;i<ys.length;){let j=i;while(j+1<ys.length&&ys[j+1]===ys[j]+1)j++;parts.push(j>i?ys[i]+'\u2013'+ys[j]:String(ys[i]));i=j+1;}
+        const byYear=d.entries.slice().sort((a,b)=>b.e[0]-a.e[0]),latest=byYear[0];
+        const vic=byYear.find(x=>x.e[0]>=2015&&helmetSides(id,x.h)),old=byYear.find(x=>x.e[0]<2015&&helmetSides(id,x.h));
+        const card=document.createElement('div');card.className='helmet-card';
+        const label='Helmet worn '+parts.join(', ');card.title=label;
+        let im;
+        if(vic&&old){im=helmetPicsMixed(id,vic.h,old.h,label);card.classList.add('pair');card.title=label+' (the newer helmet style facing right, the older style facing left)';}
+        else{const pick=byYear.find(x=>helmetSides(id,x.h))||latest;im=helmetPics(id,pick.h,'',label);if(helmetSides(id,pick.h))card.classList.add('pair');}
+        const st=document.createElement('strong');st.textContent=parts.join(', ')+(d.open&&parts.length?' \u2013 ?':'');
+        const meta=document.createElement('div');meta.className='hc-meta';meta.append(st);card.append(im,meta);
+        const m=document.createElement('span');m.textContent=d.n+(d.n===1?' season':' seasons')+(d.entries.length>1?' \u00b7 '+d.entries.length+' listings combined':'');
+        if(d.rs.length){const n=document.createElement('span');n.className='hc-rec';n.textContent=recText(d.w,d.l,d.t);meta.append(n);}
+        meta.append(m);
+        grid.append(card);
+      });
+      return grid;
+    }
     async function openHelmetTimeline(id){
       helmetTlId=id;
       histPanel.hidden=false;closeConflictLog();histTitle.textContent=scheduleName(id)+' · helmet timeline';histStripeFor([id]);histBody.textContent='Loading…';
@@ -4311,6 +4356,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const man=(HELMET_MANIFEST[id]||[]).slice().sort((a,b)=>a[0]-b[0]);
       histBody.replaceChildren(histTabs(id,'helmets'));
       histBody.append(helmetNav(id));
+      if(man.length>1)histBody.append(hyRow('Sort',[['year','By year'],['helmet','By helmet','Most seasons first; identical helmets combined'],['wins','By wins','Best win percentage first; identical helmets combined']],helmetTlSort,k=>{if(k===helmetTlSort)return;helmetTlSort=k;try{localStorage.setItem('helmetTlSort',k);}catch(e){}openHelmetTimeline(id);},'Sort this school\u2019s helmets'));
       if(!man.length&&!(HELMET_UNDATED[id]||[]).length){const p=document.createElement('p');p.className='scl-about';p.textContent='No helmets are on file for '+scheduleName(id)+'.';histBody.append(p);helmetEditDecorate(id,null);return;}
       const rows=data&&data.teams[id]?data.teams[id].map(r=>({y:parseInt(data.seasons[r[0]][0],10),w:r[1]+r[4],l:r[2]+r[5],t:r[3]+r[6]})):[];
       const grid=document.createElement('div');grid.className='helmet-grid';
@@ -4335,6 +4381,10 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         const n=document.createElement('span');n.textContent='years not known \u00b7 from '+src;meta.append(n);helmetNote(card,card.dataset.hkNote);
         grid.append(card);
       });
+      if(helmetTlSort!=='year'&&man.length>1){
+        const g2=helmetDesignGrid(id,man,rows,helmetTlSort);grid.querySelectorAll('.helmet-card[data-hk$="@?"]').forEach(c=>g2.append(c));
+        histBody.append(g2);return;
+      }
       histBody.append(grid);
       const note=document.createElement('details');note.className='hist-about';const nsum=document.createElement('summary');nsum.textContent='About these dates';const np=document.createElement('p');np.textContent='Newest first. A helmet is dated by the first season it appears on file (\u201cor earlier\u201d = the helmet was already being worn that year, but the first season it was worn is not known; \u201cc.\u201d = circa). Unless a last season is known, it is assumed worn until the next helmet appears (an inference); the newest helmet on file is not assumed to be worn after that, so its last year is unknown. Where a last season is known, the years after it are left blank until the next helmet on file. The record is overall (playoffs included) for the seasons on file in that span. Images come from FourSeasons pages, the Helmet History blog and old helmet sites.';note.append(nsum,np);histBody.append(note);
       helmetEditDecorate(id,grid);
@@ -4523,6 +4573,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       if(keepScroll)histBody.scrollTop=keepScroll;
     }
     window.swvaOpenTracker=()=>openHelmetTracker();
+    window.swvaOpenHelmetTimeline=id=>openHelmetTimeline(id);
     const trackerBtn=document.createElement('button');trackerBtn.type='button';trackerBtn.className='icon-btn editor-only';trackerBtn.append(ico('checklist'));trackerBtn.title='Helmet tracker: which seasons have a helmet and which are still needed';trackerBtn.setAttribute('aria-label','Helmet tracker');
     trackerBtn.addEventListener('click',()=>openHelmetTracker());
     function refreshHelmetYear(){if(!histPanel.hidden&&histBody.querySelector('[data-helmet-year]'))renderHelmetYear();}
