@@ -3642,6 +3642,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         +R+'.sched-view-row .hy-seg button[aria-pressed="true"]{background:#1d6fd8;color:#fff}'
         +R+'.hs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:4px;margin:0 0 10px}'
         +R+'.hs-game{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:12px;padding:2px 4px 2px 8px;min-width:0}'
+        +R+'.hs-game.hs-playoff{background:light-dark(#fcefc0,#3d3413);border-color:light-dark(#dcbf5e,#7d6a22)}'
         +R+'.hs-top{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-size:11px;line-height:1.25;text-align:left;min-width:0;overflow-wrap:anywhere}'
         +R+'.hs-top .hs-dim{opacity:.7}'
         +R+'.hs-opp{font:inherit;font-weight:600;font-size:12.5px;line-height:1.25;text-align:left;color:inherit;background:none;border:0;padding:4px 0;min-height:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);cursor:pointer}'
@@ -3687,7 +3688,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         top.append(el('span','hs-dim',[g.date,g.where==='Home'?'vs':g.where==='Away'?'at':g.where==='Neutral'?'neutral site vs':''].filter(Boolean).join(' \u00b7 ')));
         if(known){const b=el('button','hs-opp',scheduleShort(g.opponent_id));b.type='button';b.dataset.scheduleOpponent=g.opponent_id;b.title='Go to '+scheduleName(g.opponent_id);b.addEventListener('click',()=>choose(g.opponent_id,true));top.append(b);}
         else top.append(el('strong','',g.opponent||'Opponent not listed'));
-        if(g.note&&/playoff/i.test(g.note))top.append(el('span','hs-dim','Playoff'));
+        if(g.note&&/playoff/i.test(g.note)){card.classList.add('hs-playoff');top.append(el('span','hs-dim','Playoff'));}
         const m=el('div','hs-match'),sc=el('div','hs-score'+(g.result==='W'?' hs-w':g.result==='L'?' hs-l':''));
         if(g.result)sc.append(el('b','',g.result),el('span','',g.us+'\u2013'+g.them));else sc.append(el('span','','No score'));
         m.append(side(scheduleTeam,0),sc,side(known?g.opponent_id:null,1));
