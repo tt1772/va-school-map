@@ -3601,6 +3601,61 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       b.append(ico('back'),Object.assign(document.createElement('span'),{textContent:'Back to '+scheduleShort(id)}));
       b.title='Go back to '+scheduleName(id);b.setAttribute('aria-label',b.title);b.addEventListener('click',navGoBack);return b;
     }
+    /* Schedule as helmets: each game with the team's helmet against the opponent's, both as worn that season (same rule as the helmet in the schedule header). Modern two-sided helmets face each other; older single pictures are never mirrored, so their lettering stays readable. */
+    var schedViewPick;
+    function schedViewNow(){if(schedViewPick===undefined){schedViewPick='list';try{if(localStorage.getItem('schedView')==='helmets')schedViewPick='helmets';}catch(e){}}return schedViewPick;}
+    function schedHelmetStyles(){
+      if(document.getElementById('hs-styles'))return;
+      const R='#swva-schools-map ',s=document.createElement('style');s.id='hs-styles';
+      s.textContent=R+'.sched-view-row{display:flex;align-items:center;gap:10px;margin:10px 0}'
+        +R+'.sched-view-row .hy-cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.6}'
+        +R+'.sched-view-row .hy-seg{display:flex;flex:1;max-width:320px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:10px;overflow:hidden}'
+        +R+'.sched-view-row .hy-seg button{flex:1;min-height:38px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}'
+        +R+'.sched-view-row .hy-seg button+button{border-left:1px solid color-mix(in srgb,currentColor 45%,transparent)}'
+        +R+'.sched-view-row .hy-seg button[aria-pressed="true"]{background:#1d6fd8;color:#fff}'
+        +R+'.hs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px;margin:0 0 10px}'
+        +R+'.hs-game{border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:14px;padding:6px 6px 5px;min-width:0}'
+        +R+'.hs-top{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 5px;font-size:12px;line-height:1.3;text-align:center}'
+        +R+'.hs-top .hs-dim{opacity:.7}'
+        +R+'.hs-opp{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:6px 2px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);cursor:pointer}'
+        +R+'.hs-match{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center}'
+        +R+'.hs-side{display:grid;justify-items:center;gap:1px;min-width:0}'
+        +R+'.hs-side .helmet-pics{display:block;width:100%;max-width:160px;margin:0}'
+        +R+'.hs-side .helmet-pics img{display:block;width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;aspect-ratio:4/3;object-fit:contain;margin:0}'
+        +R+'.hs-from{font-size:10px;line-height:1.2;opacity:.6}'
+        +R+'.hs-none{display:grid;place-items:center;width:100%;aspect-ratio:4/3;max-width:160px;font-size:11px;opacity:.55;text-align:center}'
+        +R+'.hs-score{display:grid;justify-items:center;border-radius:10px;padding:6px 2px;background:color-mix(in srgb,currentColor 7%,transparent);font-variant-numeric:tabular-nums;line-height:1.25}'
+        +R+'.hs-score b{font-size:17px}'+R+'.hs-score span{font-size:13px}'
+        +R+'.hs-score.hs-w{background:light-dark(#e3f3e6,#1c3a24);color:light-dark(#1d6b30,#8ed99e)}'
+        +R+'.hs-score.hs-l{background:light-dark(#fbe6e6,#43201f);color:light-dark(#9b2226,#f0a3a3)}';
+      document.head.append(s);
+    }
+    function helmetScheduleGrid(team){
+      const grid=document.createElement('div');grid.className='hs-grid';grid.dataset.helmetSchedule='';
+      const yr=currentSeasonKey==='2021s'?SCHEDULES.season-1:SCHEDULES.season;
+      const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
+      const side=(id,facing)=>{
+        const h=id?helmetAt(HELMET_MANIFEST[id],yr):null;
+        if(!h)return el('div','hs-none','No helmet on file');
+        const box=el('div','hs-side'),label=helmetLabel(h,yr);box.title=label;
+        box.append(helmetPics(id,h,'',label,facing));
+        if(h.carried)box.append(el('span','hs-from',h.pulled?'latest on file':'helmet from '+h.year));
+        return box;
+      };
+      for(const g of team.games){
+        const card=el('div','hs-game'),top=el('div','hs-top');
+        const known=g.opponent_id&&byId.has(g.opponent_id);
+        top.append(el('span','hs-dim',[g.date,g.where==='Home'?'vs':g.where==='Away'?'at':g.where==='Neutral'?'neutral site vs':''].filter(Boolean).join(' \u00b7 ')));
+        if(known){const b=el('button','hs-opp',scheduleShort(g.opponent_id));b.type='button';b.dataset.scheduleOpponent=g.opponent_id;b.title='Go to '+scheduleName(g.opponent_id);b.addEventListener('click',()=>choose(g.opponent_id,true));top.append(b);}
+        else top.append(el('strong','',g.opponent||'Opponent not listed'));
+        if(g.note&&/playoff/i.test(g.note))top.append(el('span','hs-dim','\u00b7 Playoff'));
+        const m=el('div','hs-match'),sc=el('div','hs-score'+(g.result==='W'?' hs-w':g.result==='L'?' hs-l':''));
+        if(g.result)sc.append(el('b','',g.result),el('span','',g.us+'\u2013'+g.them));else sc.append(el('span','','No score'));
+        m.append(side(scheduleTeam,0),sc,side(known?g.opponent_id:null,1));
+        card.append(top,m);grid.append(card);
+      }
+      return grid;
+    }
     function renderSchedulePanel(){
       if(appMode!=='football'){schedulePanel.hidden=true;root.querySelector('.school-workspace')?.classList.remove('has-schedule');return;}   // Explore mode: no schedules
       try{buildSeasonOptions();}catch(e){}
@@ -3738,7 +3793,12 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       }
       table.append(tbody);
       if(distCount){const key=document.createElement('p');key.className='sched-dist-key';const kb=document.createElement('span');kb.className='sched-dist-swatch';kb.setAttribute('aria-hidden','true');key.append(kb,'Shaded rows are district games (against a school in the '+team.district+' roster, counted from the games on file).');scroll.append(key);}
-      scroll.prepend(table);schedulePanel.append(scroll);
+      schedHelmetStyles();
+      const view=schedViewNow();
+      const viewRow=hyRow('View',[['list','List'],['helmets','Helmets','Each game with both teams in the helmets of that season']],view,k=>{if(k===schedViewNow())return;schedViewPick=k;try{localStorage.setItem('schedView',k);}catch(e){}renderSchedulePanel();},'Schedule view style');
+      viewRow.classList.add('sched-view-row');schedulePanel.append(viewRow);
+      if(view==='helmets')schedulePanel.append(helmetScheduleGrid(team));
+      else{scroll.prepend(table);schedulePanel.append(scroll);}
       if(team.reconstructed){const src=document.createElement('p');src.className='school-schedule-source';
         src.append('Reconstructed: this school has no page of its own for this season, so every game is copied, with the score and home/away reversed, from the page of the school it played. Not an official VHSL record.');schedulePanel.append(src);}
       const logBtn0=document.createElement('button');logBtn0.type='button';logBtn0.className='icon-btn sched-act school-conflict-open';logBtn0.append(ico('alert'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Conflicts'}));logBtn0.title='Conflict log: games where the two schools\u2019 pages disagree';logBtn0.setAttribute('aria-label',logBtn0.title);
