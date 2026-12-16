@@ -1826,6 +1826,7 @@ html>body{padding:0}</style>
     #swva-schools-map .trk-n{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#2f8f5b}
     #swva-schools-map .trk-n.trk-nz{color:#c2412d}
     #swva-schools-map .trk-note{margin:8px 0 0;font-size:11.5px;color:var(--muted-foreground)}
+    @media (max-width:640px){#swva-schools-map th.trk-name,#swva-schools-map td.trk-name{min-width:120px;max-width:120px}#swva-schools-map .trk-co{display:none}#swva-schools-map .trk-link{font-size:12px}}
     #swva-schools-map .trk-back{margin:0 0 8px;font-size:12.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
     #swva-schools-map .sched-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px 5px 8px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.2;cursor:pointer}
     #swva-schools-map .sched-back:hover{background:var(--muted)}
@@ -4471,6 +4472,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       histBody.replaceChildren(wrap);
       if(keepScroll)histBody.scrollTop=keepScroll;
     }
+    window.swvaOpenTracker=()=>openHelmetTracker();
     const trackerBtn=document.createElement('button');trackerBtn.type='button';trackerBtn.className='icon-btn editor-only';trackerBtn.append(ico('checklist'));trackerBtn.title='Helmet tracker: which seasons have a helmet and which are still needed';trackerBtn.setAttribute('aria-label','Helmet tracker');
     trackerBtn.addEventListener('click',()=>openHelmetTracker());
     function refreshHelmetYear(){if(!histPanel.hidden&&histBody.querySelector('[data-helmet-year]'))renderHelmetYear();}
@@ -4649,6 +4651,9 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         a.addEventListener('click',e=>{e.preventDefault();if(menu)menu.open=false;open(menu&&a.closest('.site-mobile-menu')?menu.querySelector('summary'):a);});
         const recent=box.querySelector('.school-updates-open');
         if(recent)recent.after(a);else box.insertBefore(a,box===nav?menu:null);
+        const t=el('a','Helmet tracker','school-tracker-open');t.href='#helmet-tracker';
+        t.addEventListener('click',e=>{e.preventDefault();if(menu)menu.open=false;window.swvaOpenTracker&&window.swvaOpenTracker();});
+        a.after(t);
       }
     })();
     // Icons for the static menu titles (added by script because the hosted page only swaps script and style blocks).
