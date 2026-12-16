@@ -177,7 +177,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 110</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 111</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -544,7 +544,7 @@ $('#ctl').innerHTML=`
  <div class="bar hide" style="margin:0" id="undoBar"><button type="button" id="undoLoad">Undo load</button></div>
 </div></details>
 <details open><summary>Helmet colors</summary><div class="in">
- <div class="r"><label>Helmet model</label><div class="v"><select data-p="model"><option value="victor">Victor, 2015 to now</option><option value="vsr4">VSR-4, 1993 to 2014</option><option value="vsr80">80s cage, 1978 to 1992</option><option value="vsr70">Two-bar, 1964 to 1977</option></select></div></div>
+ <div class="r"><label>Helmet model</label><div class="v"><select data-p="model"><option value="victor">Victor, 2015 to now</option><option value="vsr4">VSR-4, 1993 to 2014</option><option value="vsr80">80s cage, 1978 to 1992</option><option value="vsr70">Two-bar, 1960 to 1977</option></select></div></div>
  <div class="hide" id="twoRow"><div class="hint" id="twoMsg"></div><button type="button" id="twoBtn">Load a facemask</button><input type="file" id="twoFile" accept=".json,application/json" hidden></div>
  <div class="hint" id="modelHint">On the VSR-4, "Front bracket" also colors the back bumper and the face-mask clips.</div>
  ${chkRow('seam','Center seam (a raised line over the top)','seamRow')}
@@ -1336,13 +1336,13 @@ const SCHOOL_LIST=[["washington-abingdon-high-school","Abingdon High School","Wa
  function ready(){const s=pick(),f=+$('#subFrom').value,t=$('#subTo').value.trim()?+$('#subTo').value:f;return !!s&&f>=1900&&f<=2035&&t>=f&&t<=2035}
  const upd=()=>{$('#subMake').disabled=!ready();$('#subText').disabled=!ready();$('#subSend').disabled=!ready()};
  for(const id of ['#subSchool','#subFrom','#subTo'])$(id).addEventListener('input',upd);
- // Typing a first year picks the two-bar (1964-77) or the 80s cage (1978-92). Leaving those years puts the earlier helmet back, unless another one was chosen by hand.
+ // Typing a first year picks the two-bar (1960-77) or the 80s cage (1978-92). Leaving those years puts the earlier helmet back, unless another one was chosen by hand.
  let beforeEra=null,eraSet=null;
  const ERA_NAME={vsr70:'the two-bar',vsr80:'the 80s cage'};
  function setEraModel(m){S.model=m;modelStraps();syncUI();changed()}
  $('#subFrom').addEventListener('input',()=>{
   const v=$('#subFrom').value.trim();if(!/^\d{4}$/.test(v))return;
-  const y=+v,era=y>=1964&&y<=1977?'vsr70':y>=1978&&y<=1992?'vsr80':null;
+  const y=+v,era=y>=1960&&y<=1977?'vsr70':y>=1978&&y<=1992?'vsr80':null;
   if(era){if(S.model!==era&&(beforeEra===null||S.model===eraSet)){if(beforeEra===null)beforeEra=S.model;eraSet=era;setEraModel(era);msg('I switched to '+ERA_NAME[era]+' for '+y+'. You can change it under Helmet model.')}}
   else if(beforeEra!==null){const m=beforeEra,was=eraSet;beforeEra=eraSet=null;if(S.model===was){setEraModel(m);msg('')}}
  });
