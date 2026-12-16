@@ -3630,21 +3630,28 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         +R+'.hs-score.hs-l{background:light-dark(#fbe6e6,#43201f);color:light-dark(#9b2226,#f0a3a3)}';
       document.head.append(s);
     }
+    function helmetNearest(list,yr){   // the helmet worn in yr, else the one on file closest to yr, earlier or later (a tie goes to the earlier one)
+      const h=helmetAt(list,yr);if(h||!list||!list.length)return h?{h,off:''}:null;
+      let past=null,next=null;
+      for(const e of list){
+        if(e[0]<=yr){if(!past||e[0]>past[0])past=e;}
+        else if(!next||e[0]<next[0])next=e;
+      }
+      const e=past&&(!next||yr-(past[3]||past[0])<=next[0]-yr)?past:next;
+      if(!e)return null;
+      return {h:helmetAt([[e[0],e[1],e[2],0]]),off:e===past?'earlier':'later',years:e[3]>e[0]?e[0]+'\u2013'+e[3]:String(e[0])};
+    }
     function helmetScheduleGrid(team){
       const grid=document.createElement('div');grid.className='hs-grid';grid.dataset.helmetSchedule='';
       const yr=currentSeasonKey==='2021s'?SCHEDULES.season-1:SCHEDULES.season;
       const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
       const side=(id,facing)=>{
-        const list=id?HELMET_MANIFEST[id]:null;
-        let h=helmetAt(list,yr),ended=0;
-        if(!h&&list){   // the last helmet's final season is known and this season is later: still show the last one on file before it
-          h=helmetAt(list.map(e=>[e[0],e[1],e[2],0]),yr);
-          if(h)ended=list.reduce((a,e)=>e[0]===h.year&&e[1]===h.suffix?e[3]:a,0);
-        }
-        if(!h)return el('div','hs-none','No helmet on file');
-        const box=el('div','hs-side'),label=ended?'Last helmet on file before '+yr+' (worn '+(ended>h.year?h.year+'\u2013'+ended:h.year)+')':helmetLabel(h,yr);box.title=label;
+        const pick=id?helmetNearest(HELMET_MANIFEST[id],yr):null;
+        if(!pick)return el('div','hs-none','No helmet on file');
+        const h=pick.h,box=el('div','hs-side'),label=pick.off?'No helmet on file for '+yr+'. Closest one is from '+pick.years:helmetLabel(h,yr);box.title=label;
         box.append(helmetPics(id,h,'',label,facing));
-        if(h.carried)box.append(el('span','hs-from',h.pulled?'latest on file':'helmet from '+h.year+(ended>h.year?'\u2013'+ended:'')));
+        if(pick.off)box.append(el('span','hs-from',(pick.off==='later'?'later helmet, ':'helmet from ')+pick.years));
+        else if(h.carried)box.append(el('span','hs-from',h.pulled?'latest on file':'helmet from '+h.year));
         return box;
       };
       for(const g of team.games){
