@@ -4171,6 +4171,45 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     const helmetOrig={},helmetOrigUndated={};
     let helmetEdits={},helmetDb=null,helmetOwner=false,helmetEditMode=false,helmetOpen='',helmetArmed='',helmetEditMsg='',helmetLoaded=false;
     const helmetYearOk=v=>Number.isInteger(v)&&v>=1880&&v<=2100;
+    /* Notes for Claude: owner-only requests about one helmet (claudeNotes/<school>~<helmet key>), read and acted on by a nightly job. status is 'open', or 'asked' when the job left a question. */
+    let helmetNotes={},helmetNotesLoaded=false,helmetNoteOpen='',helmetNoteArmed='';
+    const helmetNoteId=(id,key)=>(id+'~'+key).replace(/[^A-Za-z0-9_\-.~:@+]/g,'u');
+    function helmetNoteBox(id,key,card){
+      const d=helmetNotes[helmetNoteId(id,key)];if(!d)return;
+      const box=document.createElement('div');box.className='he-ask';
+      const t=document.createElement('p');const b=document.createElement('strong');b.textContent='Your note for Claude: ';t.append(b,document.createTextNode(String(d.text||'')));box.append(t);
+      if(d.status==='asked'&&d.question){const q=document.createElement('p');const qb=document.createElement('strong');qb.textContent='Claude asks: ';q.append(qb,document.createTextNode(String(d.question)));box.append(q);}
+      card.append(box);
+    }
+    function helmetNoteForm(id,key){
+      const docId=helmetNoteId(id,key),d=helmetNotes[docId]||null,asked=!!(d&&d.status==='asked'&&d.question);
+      const form=document.createElement('form');form.className='he-form';form.noValidate=true;
+      if(asked){const q=document.createElement('p');q.className='he-q';q.textContent='Claude asks: '+d.question+' Add your answer to the note and save.';form.append(q);}
+      const l=document.createElement('label');const sp=document.createElement('span');sp.textContent='Note for Claude (only you see this; it\u2019s read at midnight)';
+      const ta=document.createElement('textarea');ta.className='form-control';ta.maxLength=2000;ta.rows=4;ta.placeholder='Example: left side needs to mirror the right side';ta.value=d?String(d.text||''):'';
+      l.append(sp,ta);form.append(l);
+      const err=document.createElement('p');err.className='he-err';err.setAttribute('role','alert');
+      const row=document.createElement('div');row.className='he-row';
+      const save=document.createElement('button');save.type='submit';save.className='btn btn-primary';save.textContent='Save note';
+      row.append(save,helmetButton('Cancel',()=>{helmetNoteOpen=helmetNoteArmed='';helmetRedraw();}));
+      if(d){const del=helmetButton('Delete note',async()=>{
+        if(helmetNoteArmed!==docId){helmetNoteArmed=docId;del.textContent='Tap again to delete';return;}
+        del.disabled=true;
+        try{await helmetDb.doc('claudeNotes/'+docId).delete();delete helmetNotes[docId];helmetNoteOpen=helmetNoteArmed='';helmetEditMsg='Note deleted.';await helmetRedraw();}
+        catch(e){del.disabled=false;err.textContent='The note could not be deleted'+(e&&e.code?' ('+e.code+')':'')+'.';}
+      });row.append(del);}
+      form.append(err,row);
+      form.addEventListener('submit',async ev=>{
+        ev.preventDefault();
+        const text=ta.value.trim();if(!text){err.textContent='Type the note first.';return;}
+        const e=(HELMET_MANIFEST[id]||[]).find(x=>(x.key||x[1]+'@'+x[0])===key)||null;
+        const doc={school:id,key,suffix:key.slice(0,key.lastIndexOf('@')),firstSeason:e?e[0]:0,lastSeason:e&&e[3]?e[3]:0,text,status:'open',question:'',savedAt:new Date().toISOString()};
+        save.disabled=true;err.textContent='';
+        try{await helmetDb.doc('claudeNotes/'+docId).set(doc);helmetNotes[docId]=doc;helmetNoteOpen=helmetNoteArmed='';helmetEditMsg='Note saved. I\u2019ll look at it at midnight.';await helmetRedraw();}
+        catch(x){save.disabled=false;err.textContent='The note could not be saved'+(x&&x.code?' ('+x.code+')':'')+'. Your text is still here.';}
+      });
+      return form;
+    }
     function helmetClean(doc){
       const out={};
       for(const c of (doc&&Array.isArray(doc.edits)?doc.edits:[])){
@@ -4255,7 +4294,9 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         +'#swva-schools-map .he-form{display:grid;gap:8px;width:100%;max-width:340px;margin-top:8px;text-align:left}'
         +'#swva-schools-map .he-form label{display:grid;gap:3px;font-size:.85em}'
         +'#swva-schools-map .he-err{color:#b4232a;margin:0;font-size:.85em}'
-        +'#swva-schools-map .hc-note{font-size:.85em;opacity:.8;overflow-wrap:anywhere}';
+        +'#swva-schools-map .hc-note{font-size:.85em;opacity:.8;overflow-wrap:anywhere}'
+        +'#swva-schools-map .he-ask{display:grid;gap:4px;margin-top:6px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,currentColor 7%,transparent);font-size:.8em;line-height:1.35;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}'
+        +'#swva-schools-map .he-q{margin:0;font-size:.85em}';
       document.head.append(s);
     }
     function helmetNote(card,text){if(!text)return;const n=document.createElement('span');n.className='hc-note';n.textContent=text;card.append(n);}
@@ -4264,7 +4305,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       if(!helmetOwner||!helmetDb||!helmetLoaded)return;   // never offer edits before the stored ones have been read
       helmetRemember(id);
       const bar=document.createElement('div');bar.className='he-bar';
-      bar.append(helmetButton(helmetEditMode?'Done editing':'Edit helmets',()=>{helmetEditMode=!helmetEditMode;helmetOpen=helmetArmed=helmetEditMsg='';helmetRedraw();},helmetEditMode?'btn-primary':'btn-ghost'));
+      bar.append(helmetButton(helmetEditMode?'Done editing':'Edit helmets',()=>{helmetEditMode=!helmetEditMode;helmetOpen=helmetArmed=helmetEditMsg=helmetNoteOpen=helmetNoteArmed='';helmetRedraw();},helmetEditMode?'btn-primary':'btn-ghost'));
       if(helmetEditMode&&helmetEditMsg){const m=document.createElement('span');m.setAttribute('role','status');m.textContent=helmetEditMsg;bar.append(m);}
       if(grid&&grid.parentNode===histBody)histBody.insertBefore(bar,grid);else histBody.append(bar);
       if(!helmetEditMode)return;
@@ -4272,8 +4313,11 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       histBody.querySelectorAll('.helmet-card[data-hk]').forEach(card=>{
         const key=card.dataset.hk;
         if(helmetOpen===key){card.classList.add('he-open');card.append(helmetForm(id,key));return;}
+        if(helmetNoteOpen===id+'|'+key){card.classList.add('he-open');card.append(helmetNoteForm(id,key));return;}
+        helmetNoteBox(id,key,card);
         const row=document.createElement('div');row.className='he-row';
-        row.append(helmetButton('Edit',()=>{helmetOpen=key;helmetArmed=helmetEditMsg='';helmetRedraw();}),
+        if(helmetNotesLoaded)row.append(helmetButton(helmetNotes[helmetNoteId(id,key)]?'Change note':'Note for Claude',()=>{helmetNoteOpen=id+'|'+key;helmetOpen=helmetArmed=helmetEditMsg='';helmetRedraw();}));
+        row.append(helmetButton('Edit',()=>{helmetOpen=key;helmetNoteOpen=helmetArmed=helmetEditMsg='';helmetRedraw();}),
           helmetButton(helmetArmed===key?'Tap again to remove':'Remove',()=>{
             if(helmetArmed!==key){helmetArmed=key;helmetRedraw();return;}
             helmetSaveEdit(id,key,{...(ch[key]||{}),removed:true});},helmetArmed===key?'btn-primary':'btn-ghost'));
@@ -4310,9 +4354,15 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
           helmetEdits[id]=seen[id]||{};helmetApplyEdits(id);changed=true;
         }
         const first=!helmetLoaded&&!(snap.metadata&&snap.metadata.fromCache);if(first)helmetLoaded=true;
-        if((changed||first)&&!helmetOpen)helmetRedraw();
+        if((changed||first)&&!helmetOpen&&!helmetNoteOpen)helmetRedraw();
       },()=>{});
       helmetOwner=!!(user&&await user.isOwner());
+      if(helmetOwner)db.collection('claudeNotes').onSnapshot(snap=>{
+        const seen={};for(const d of snap.docs)seen[d.id]=d.data();
+        const changed=!helmetNotesLoaded||JSON.stringify(seen)!==JSON.stringify(helmetNotes);
+        helmetNotes=seen;helmetNotesLoaded=true;
+        if(changed&&helmetEditMode&&!helmetOpen&&!helmetNoteOpen)helmetRedraw();
+      },()=>{});
       if(helmetOwner){editorView=true;root.classList.add('editor-view');try{renderSchedulePanel();}catch(e){}helmetRedraw();}
     })();
     /* "By helmet" / "By wins": each distinct design once, with every season it was worn (across skipped years and helmet styles) and its combined record. */
