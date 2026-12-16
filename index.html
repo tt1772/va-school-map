@@ -4703,6 +4703,9 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         const t=el('a','Helmet tracker','school-tracker-open');t.href='#helmet-tracker';
         t.addEventListener('click',e=>{e.preventDefault();if(menu)menu.open=false;window.swvaOpenTracker&&window.swvaOpenTracker();});
         a.after(t);
+        const rf=el('a','↻ Reload','school-reload-open');rf.href='#reload';rf.title='Reload this page to get the latest version';
+        rf.addEventListener('click',e=>{e.preventDefault();try{location.reload();}catch(err){}});
+        t.after(rf);
       }
     })();
     // Icons for the static menu titles (added by script because the hosted page only swaps script and style blocks).
