@@ -3635,11 +3635,16 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const yr=currentSeasonKey==='2021s'?SCHEDULES.season-1:SCHEDULES.season;
       const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
       const side=(id,facing)=>{
-        const h=id?helmetAt(HELMET_MANIFEST[id],yr):null;
+        const list=id?HELMET_MANIFEST[id]:null;
+        let h=helmetAt(list,yr),ended=0;
+        if(!h&&list){   // the last helmet's final season is known and this season is later: still show the last one on file before it
+          h=helmetAt(list.map(e=>[e[0],e[1],e[2],0]),yr);
+          if(h)ended=list.reduce((a,e)=>e[0]===h.year&&e[1]===h.suffix?e[3]:a,0);
+        }
         if(!h)return el('div','hs-none','No helmet on file');
-        const box=el('div','hs-side'),label=helmetLabel(h,yr);box.title=label;
+        const box=el('div','hs-side'),label=ended?'Last helmet on file before '+yr+' (worn '+(ended>h.year?h.year+'\u2013'+ended:h.year)+')':helmetLabel(h,yr);box.title=label;
         box.append(helmetPics(id,h,'',label,facing));
-        if(h.carried)box.append(el('span','hs-from',h.pulled?'latest on file':'helmet from '+h.year));
+        if(h.carried)box.append(el('span','hs-from',h.pulled?'latest on file':'helmet from '+h.year+(ended>h.year?'\u2013'+ended:'')));
         return box;
       };
       for(const g of team.games){
