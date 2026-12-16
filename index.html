@@ -4328,7 +4328,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         const rs=rows.filter(r=>d.years.has(r.y)),w=rs.reduce((a,r)=>a+r.w,0),l=rs.reduce((a,r)=>a+r.l,0),t=rs.reduce((a,r)=>a+r.t,0),g=w+l+t;
         d.rs=rs;d.w=w;d.l=l;d.t=t;d.pct=g?(w+t/2)/g:-1;d.n=d.years.size;d.last=Math.max(...d.years);return d;
       });
-      list.sort(mode==='wins'?(a,b)=>b.pct-a.pct||b.w-a.w||b.n-a.n||b.last-a.last:(a,b)=>b.n-a.n||b.w-a.w||b.last-a.last);
+      list.sort(mode==='wins'?(a,b)=>b.w-a.w||b.pct-a.pct||b.n-a.n||b.last-a.last:(a,b)=>b.n-a.n||b.w-a.w||b.last-a.last);
       const grid=document.createElement('div');grid.className='helmet-grid';
       list.forEach(d=>{
         const ys=[...d.years].sort((a,b)=>a-b),parts=[];
@@ -4356,7 +4356,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const man=(HELMET_MANIFEST[id]||[]).slice().sort((a,b)=>a[0]-b[0]);
       histBody.replaceChildren(histTabs(id,'helmets'));
       histBody.append(helmetNav(id));
-      if(man.length>1)histBody.append(hyRow('Sort',[['year','By year'],['helmet','By helmet','Most seasons first; identical helmets combined'],['wins','By wins','Best win percentage first; identical helmets combined']],helmetTlSort,k=>{if(k===helmetTlSort)return;helmetTlSort=k;try{localStorage.setItem('helmetTlSort',k);}catch(e){}openHelmetTimeline(id);},'Sort this school\u2019s helmets'));
+      if(man.length>1)histBody.append(hyRow('Sort',[['year','By year'],['helmet','By helmet','Most seasons first; identical helmets combined'],['wins','By wins','Most total wins first; identical helmets combined']],helmetTlSort,k=>{if(k===helmetTlSort)return;helmetTlSort=k;try{localStorage.setItem('helmetTlSort',k);}catch(e){}openHelmetTimeline(id);},'Sort this school\u2019s helmets'));
       if(!man.length&&!(HELMET_UNDATED[id]||[]).length){const p=document.createElement('p');p.className='scl-about';p.textContent='No helmets are on file for '+scheduleName(id)+'.';histBody.append(p);helmetEditDecorate(id,null);return;}
       const rows=data&&data.teams[id]?data.teams[id].map(r=>({y:parseInt(data.seasons[r[0]][0],10),w:r[1]+r[4],l:r[2]+r[5],t:r[3]+r[6]})):[];
       const grid=document.createElement('div');grid.className='helmet-grid';
