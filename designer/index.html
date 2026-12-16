@@ -177,7 +177,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 109</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 110</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -318,9 +318,9 @@ function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.is
 let autoStraps=false,autoMask=false;
 const OLD_MASK_GRAY='#9ea3a7';
 function modelStraps(){
- if(S.model==='vsr80'){if(S.mask.toLowerCase()==='#0c0c0e'){S.mask=OLD_MASK_GRAY;autoMask=true}}
+ if(S.model==='vsr80'||S.model==='vsr70'){if(S.mask.toLowerCase()==='#0c0c0e'){S.mask=OLD_MASK_GRAY;autoMask=true}}
  else if(autoMask){if(S.mask.toLowerCase()===OLD_MASK_GRAY)S.mask='#0c0c0e';autoMask=false}
- if(S.model==='vsr4'||S.model==='vsr80'){if(S.straps.toLowerCase()==='#0e0e10'){S.straps='#ffffff';autoStraps=true}}
+ if(S.model==='vsr4'||S.model==='vsr80'||S.model==='vsr70'){if(S.straps.toLowerCase()==='#0e0e10'){S.straps='#ffffff';autoStraps=true}}
  else if(autoStraps){if(S.straps.toLowerCase()==='#ffffff')S.straps='#0e0e10';autoStraps=false}
 }
 const getP=(o,p)=>p.split('.').reduce((x,k)=>x[k],o);
@@ -544,7 +544,8 @@ $('#ctl').innerHTML=`
  <div class="bar hide" style="margin:0" id="undoBar"><button type="button" id="undoLoad">Undo load</button></div>
 </div></details>
 <details open><summary>Helmet colors</summary><div class="in">
- <div class="r"><label>Helmet model</label><div class="v"><select data-p="model"><option value="victor">Victor, 2015 to now</option><option value="vsr4">VSR-4, 1993 to 2014</option><option value="vsr80">80s cage, 1978 to 1992</option></select></div></div>
+ <div class="r"><label>Helmet model</label><div class="v"><select data-p="model"><option value="victor">Victor, 2015 to now</option><option value="vsr4">VSR-4, 1993 to 2014</option><option value="vsr80">80s cage, 1978 to 1992</option><option value="vsr70">Two-bar, 1964 to 1977</option></select></div></div>
+ <div class="hide" id="twoRow"><div class="hint" id="twoMsg"></div><button type="button" id="twoBtn">Load a facemask</button><input type="file" id="twoFile" accept=".json,application/json" hidden></div>
  <div class="hint" id="modelHint">On the VSR-4, "Front bracket" also colors the back bumper and the face-mask clips.</div>
  ${chkRow('seam','Center seam (a raised line over the top)','seamRow')}
  ${colorRow('shell','Shell')}
@@ -642,13 +643,27 @@ async function initGL(){
  for(const k of ['R','L']){tex[k]=gl.createTexture();tex2[k]=gl.createTexture()}
 }
 const MODELS={},loading={};
-const modelId=()=>(S.model==='vsr4'||S.model==='vsr80')?'vsr4':'victor';
-const FILES={victor:'model.json',vsr4:'model-vsr4.json',vsr4s:'model-vsr4-seam.json',vsr4e:'model-vsr4-80s.json'};
-const meshId=()=>S.model==='vsr80'?'vsr4e':(modelId()==='vsr4'&&S.seam?'vsr4s':modelId());   // the center seam is its own copy of the VSR-4 shape
+const modelId=()=>(S.model==='vsr4'||S.model==='vsr80'||S.model==='vsr70')?'vsr4':'victor';
+// The two-bar mask comes from a model file that may not be published with the page. Where it is missing, the file can be loaded from the device and is kept in this browser.
+let twoSrc=null,twoLook=null;
+const okTwo=m=>!!m&&Number.isInteger(m.nv)&&m.nv>0&&Number.isInteger(m.ni)&&m.ni>0&&typeof m.b64==='string'&&Array.isArray(m.let)&&Array.isArray(m.seg)&&m.seg.some(g=>Array.isArray(g)&&g[0]==='mask');
+function twoStore(put){return new Promise((res,rej)=>{const o=indexedDB.open('helmet-designer',1);
+ o.onupgradeneeded=()=>o.result.createObjectStore('files');o.onerror=()=>rej(o.error);
+ o.onsuccess=()=>{const d=o.result,t=d.transaction('files',put?'readwrite':'readonly'),st=t.objectStore('files'),q=put?st.put(put,'twobar'):st.get('twobar');
+  t.oncomplete=()=>{d.close();res(q.result)};t.onerror=()=>{d.close();rej(t.error)}}})}
+function findTwo(){return twoLook||(twoLook=(async()=>{
+ try{const r=await fetch(FILES.vsr4t);if(r.ok){const m=await r.json();if(okTwo(m)){twoSrc=m;return}}}catch(e){}
+ try{const m=await twoStore();if(okTwo(m))twoSrc=m}catch(e){}
+})())}
+const twoMissing=()=>S.model==='vsr70'&&!twoSrc;
+const FILES={victor:'model.json',vsr4:'model-vsr4.json',vsr4s:'model-vsr4-seam.json',vsr4e:'model-vsr4-80s.json',vsr4t:'model-vsr4-twobar.json'};
+const meshId=()=>S.model==='vsr70'?(twoSrc?'vsr4t':'vsr4'):S.model==='vsr80'?'vsr4e':(modelId()==='vsr4'&&S.seam?'vsr4s':modelId());   // the center seam is its own copy of the VSR-4 shape
 function loadModel(id){return loading[id]||(loading[id]=readModel(id).catch(e=>{delete loading[id];throw e}))}
 async function readModel(id){
- const res=await fetch(FILES[id]);if(!res.ok)throw new Error('model file missing');
- const m=await res.json(),ab=await gunzip(m.b64),seg=m.let?m.seg:SEG;
+ let m;
+ if(id==='vsr4t'){m=twoSrc;if(!m)throw new Error('model file missing')}
+ else{const res=await fetch(FILES[id]);if(!res.ok)throw new Error('model file missing');m=await res.json()}
+ const ab=await gunzip(m.b64),seg=m.let?m.seg:SEG;
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(ab,0,m.nv*6),gl.STATIC_DRAW);
  [['aP',0],['aN',12]].forEach(([n,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)});
@@ -691,7 +706,7 @@ function render(cfg){
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
  gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform1f(U('uWS'),cfg.wingEase||0);gl.uniform1f(U('uWH'),cfg.wingLift||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
-  gl.uniform1f(U('uLetOn'),lt?1:0);gl.uniform1f(U('uFar'),(cfg.model==='vsr4e'&&name==='mask')?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
+  gl.uniform1f(U('uLetOn'),lt?1:0);gl.uniform1f(U('uFar'),((cfg.model==='vsr4e'||cfg.model==='vsr4t')&&name==='mask')?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
   gl.uniform3f(U('uCol'),c[0],c[1],c[2]);gl.uniform1f(U('uGloss'),c[3]);gl.uniform1f(U('uMetal'),c[4]);gl.uniform1f(U('uClipY'),(cfg.model==='victor'&&i===17)?-.296:-9);gl.uniform1f(U('uFoldR'),cfg.foldR||.30);
   gl.uniform4f(U('uWing'),0,0,0,0);
@@ -1078,7 +1093,12 @@ function syncUI(){
  $('#fadeRows').classList.toggle('hide',!S.shell2.on);
  $('#flakeRows').classList.toggle('hide',S.finish!=='flake');
  $('#modelHint').classList.toggle('hide',modelId()!=='vsr4');
- document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4'||S.model==='vsr80');
+ document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4'||S.model==='vsr80'||S.model==='vsr70');
+ if(S.model==='vsr70'&&!twoLook)findTwo().then(()=>{syncUI();changed()});
+ $('#twoRow').classList.toggle('hide',S.model!=='vsr70');
+ $('#twoBtn').textContent=twoSrc?'Load a different facemask':'Load a facemask';
+ $('#twoBtn').classList.toggle('hide',!twoLook);
+ if(S.model==='vsr70'&&!$('#twoMsg').dataset.err)$('#twoMsg').textContent=twoSrc?'':'The two-bar facemask is not stored on this site. Load your facemask file once and this browser will remember it. Until then you will see the regular VSR-4 mask.';
  if(MODELS[meshId()])Object.assign(SIL,MODELS[meshId()].sil);
  $('#stripeBox').classList.toggle('hide',!S.stripe.on);
  for(const n of [1,2,3]){const e=document.querySelector('.sb'+n);if(e)e.classList.toggle('hide',!stEn(S.stripe,n))}
@@ -1251,10 +1271,26 @@ $('#eyeScreen').onclick=async()=>{
  catch(e){$('#eyeSub').textContent='The screen eyedropper is not available here. Use a logo or add a picture instead.'}
 };
 
+/* ---------- two-bar facemask file ---------- */
+$('#twoBtn').onclick=()=>$('#twoFile').click();
+$('#twoFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const say=(t,err)=>{const el=$('#twoMsg');el.textContent=t;if(err)el.dataset.err='1';else delete el.dataset.err};
+ let m=null;try{m=JSON.parse(await f.text())}catch(x){}
+ if(!okTwo(m)){say('That is not a facemask file for this designer. Pick the file named two-bar-facemask.json.',1);return}
+ const old=twoSrc;twoSrc=m;delete MODELS.vsr4t;delete loading.vsr4t;
+ try{await loadModel('vsr4t')}catch(x){twoSrc=old;delete MODELS.vsr4t;delete loading.vsr4t;say('That facemask file could not be read.',1);syncUI();changed();return}
+ twoLook=twoLook||Promise.resolve();
+ let kept=true;try{await twoStore(m)}catch(x){kept=false}
+ say(kept?'':'Loaded. This browser would not save it, so you will need to load it again next time.',!kept);
+ syncUI();changed();
+};
+
 /* ---------- save picture ---------- */
 async function savePic(){
  const dl=await claude.use('downloads');if(!dl){$('#note').textContent='Saving is not available in this view.';return}
  const W=1920,H=1440,parts=[];
+ if(S.model==='vsr70'){await findTwo();if(twoMissing()){$('#note').textContent='Load the two-bar facemask first. The button is under Helmet model.';return}}
  await loadModel(meshId());
  for(const k of ['R','L']){
   render(cfgFor(k,W,H));const c=mk(W,H);c.getContext('2d').drawImage(cv,0,0);
@@ -1300,14 +1336,15 @@ const SCHOOL_LIST=[["washington-abingdon-high-school","Abingdon High School","Wa
  function ready(){const s=pick(),f=+$('#subFrom').value,t=$('#subTo').value.trim()?+$('#subTo').value:f;return !!s&&f>=1900&&f<=2035&&t>=f&&t<=2035}
  const upd=()=>{$('#subMake').disabled=!ready();$('#subText').disabled=!ready();$('#subSend').disabled=!ready()};
  for(const id of ['#subSchool','#subFrom','#subTo'])$(id).addEventListener('input',upd);
- // Typing a first year from 1978 to 1992 picks the 80s cage. Leaving that range puts the earlier helmet back, unless another one was chosen by hand.
- let beforeEra=null;
+ // Typing a first year picks the two-bar (1964-77) or the 80s cage (1978-92). Leaving those years puts the earlier helmet back, unless another one was chosen by hand.
+ let beforeEra=null,eraSet=null;
+ const ERA_NAME={vsr70:'the two-bar',vsr80:'the 80s cage'};
  function setEraModel(m){S.model=m;modelStraps();syncUI();changed()}
  $('#subFrom').addEventListener('input',()=>{
   const v=$('#subFrom').value.trim();if(!/^\d{4}$/.test(v))return;
-  const y=+v,in80=y>=1978&&y<=1992;
-  if(in80){if(S.model!=='vsr80'&&beforeEra===null){beforeEra=S.model;setEraModel('vsr80');msg('I switched to the 80s cage for '+y+'. You can change it under Helmet model.')}}
-  else if(beforeEra!==null){const m=beforeEra;beforeEra=null;if(S.model==='vsr80'){setEraModel(m);msg('')}}
+  const y=+v,era=y>=1964&&y<=1977?'vsr70':y>=1978&&y<=1992?'vsr80':null;
+  if(era){if(S.model!==era&&(beforeEra===null||S.model===eraSet)){if(beforeEra===null)beforeEra=S.model;eraSet=era;setEraModel(era);msg('I switched to '+ERA_NAME[era]+' for '+y+'. You can change it under Helmet model.')}}
+  else if(beforeEra!==null){const m=beforeEra,was=eraSet;beforeEra=eraSet=null;if(S.model===was){setEraModel(m);msg('')}}
  });
  function subText(){
   const sc=pick(),from=+$('#subFrom').value,to=$('#subTo').value.trim()?+$('#subTo').value:from,note=$('#subNote').value.trim();
@@ -1340,6 +1377,7 @@ const SCHOOL_LIST=[["washington-abingdon-high-school","Abingdon High School","Wa
   const sc=pick(),from=+$('#subFrom').value,to=$('#subTo').value.trim()?+$('#subTo').value:from;
   let dlc;try{dlc=await claude.use('downloads')}catch(e){}
   if(!dlc){await showText('Zip files cannot be saved in this view.');return}
+  if(S.model==='vsr70'){await findTwo();if(twoMissing()){msg('Load the two-bar facemask first. The button is under Helmet model.');return}}
   $('#subMake').disabled=true;msg('Making the zip…');
   try{
    await loadModel(meshId());
