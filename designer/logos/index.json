@@ -866,5 +866,39 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "holston-cavs-white-1996",
+  "name": "Holston CAVS with mountain, white letters",
+  "school": "Holston",
+  "years": "1996-1997",
+  "file": "logos/holston-cavs-white-1996.png",
+  "note": "Sent from the chat 2026-12-17 (transparent PNG, white letters with black outline). Used at x -0.16, y 0.09, size 0.455, tilt 13.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "holston-cavs-red-1993",
+  "name": "Holston CAVS with mountain, red letters",
+  "school": "Holston",
+  "years": "1993-1995",
+  "file": "logos/holston-cavs-red-1993.png",
+  "note": "Sent from the chat 2026-12-17 (transparent PNG, red letters with black outline). Used at x -0.16, y 0.09, size 0.455, tilt 13.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
