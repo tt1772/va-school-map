@@ -56,9 +56,34 @@
    }
   }
  },
+ "montgomery-eastern-montgomery-high-school": {
+  "asked": {},
+  "done": {
+   "2010_3d@2010": {
+    "key": "2010_3d@2010",
+    "year": 2008
+   },
+   "c2008_mg@2008": {
+    "key": "c2008_mg@2008",
+    "removed": true
+   },
+   "undated_fs@?": {
+    "key": "undated_fs@?",
+    "removed": true
+   }
+  }
+ },
  "scott-gate-city-high-school": {
   "asked": {},
   "done": {
+   "1974@1974": {
+    "key": "1974@1974",
+    "until": 1975
+   },
+   "1980@1980": {
+    "key": "1980@1980",
+    "year": 1978
+   },
    "1997_v2@1997": {
     "key": "1997_v2@1997",
     "note": "Powder Blue variant"
@@ -128,6 +153,17 @@
    "undated_dbx@?": {
     "key": "undated_dbx@?",
     "removed": true
+   }
+  }
+ },
+ "wise-central-high-school": {
+  "asked": {},
+  "done": {
+   "c2008_mg@2008": {
+    "flag": "",
+    "key": "c2008_mg@2008",
+    "until": 0,
+    "year": 2011
    }
   }
  },
