@@ -174,10 +174,33 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 .pal .psw.cur{outline:2px solid var(--fg);outline-offset:1px}
 .pal .pmore{width:100%;margin-top:10px;padding:7px;font-size:12px}
 .pal .pnone{font-size:12px;color:var(--muted)}
+
+.tabs{display:flex;gap:6px;margin:0 0 10px}
+.tabs button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:13px}
+.tabs button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+details.tabp{display:none;border:0;background:none;margin:0}
+details.tabp.on{display:block}
+details.tabp>summary{display:none}
+details.tabp>.in{padding:0}
+fieldset.stp{background:var(--panel)}
+details.sub.sub{color:inherit;max-width:none;margin:0}
+.pal.fine{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto!important;max-height:78vh;overflow-x:hidden;overflow-y:auto}
+.pf{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
+.pf button{flex:none;padding:8px 10px}
+.pfrow{display:flex;gap:8px;align-items:center}
+.pfsw{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);flex:none}
+.pfrow input.pfhex{flex:1 1 0;min-width:0;width:0;font:15px ui-monospace,Menlo,monospace;padding:8px}
+.pfsv{width:100%;height:auto;aspect-ratio:8/5;display:block;border-radius:10px;touch-action:none;border:1px solid var(--line)}
+.pfl{display:grid;grid-template-columns:74px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.pfl input[type=range]{min-width:0;width:100%;height:28px;accent-color:var(--accent)}
+.pfl input.pfn{width:52px;padding:5px 4px;text-align:right;font:13px ui-monospace,Menlo,monospace}
+.pfl input.pfH{-webkit-appearance:none;appearance:none;height:16px;border-radius:8px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.pfl input.pfH::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #222}
+.pfl input.pfH::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #222}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 112</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 113</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -214,7 +237,7 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
  {float dy=(uRearY.y-uRearY.x)/127.;for(int k=0;k<127;k++){vec2 A=vec2(uRear[k],uRearY.x+float(k)*dy);vec2 B=vec2(uRear[k+1],A.y+dy);vec2 e=B-A;float t=clamp(dot(p-A,e)/dot(e,e),0.,1.);best=min(best,length(p-A-e*t));}}   // the back of the outline (rearmost point at each height), so the stripe runs on down the back of the shell
  return best;}
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
-uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
+uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec4 uO1;uniform vec4 uO2;uniform vec4 uO3;uniform vec4 uOpS;uniform vec4 uOpO;uniform vec2 uDOp;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
 uniform float uFar;uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
 vec3 hash33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -245,7 +268,7 @@ void main(){
   if(d<.5)u=(uFR.w-vO.y)/(uFR.w-uFR.z);else if(d<1.5)u=(vO.y-uFR.z)/(uFR.w-uFR.z);else if(d<2.5)u=(uFR.y-vO.x)/(uFR.y-uFR.x);else u=(vO.x-uFR.x)/(uFR.y-uFR.x);
   baseF=mix(uCol,uCol2,smoothstep(uFadeP.z,uFadeP.w,clamp(u,0.,1.)));}
  vec3 base=baseF;float alpha=0.;float sm=0.;
- if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);if(az<t1){base=uStripeCol;sm=uSM.x;}else if(az>=t1&&az<t1+t2){base=uStripe2Col;sm=uSM.y;}else if(uStripe3.x>0.&&az>=t1+t2&&az<t1+t2+t3){base=uStripe3.yzw;sm=uSM.z;}if(uSO.x>0.){float tt=t1+t2+(uStripe3.x>0.?t3:0.);if(az>=tt){float w=uSO.x;float Tm=0.;for(int i=-10;i<=10;i++){float dx=w*float(i)/10.;float T2=stripeT(vO.x+dx);if(T2>0.)Tm=max(Tm,T2+sqrt(max(w*w-dx*dx,0.)));}if(az<Tm){base=uSO.yzw;sm=uSM.w;}}}}else{if(az<uStripe.x){base=uStripeCol;sm=uSM.x;}else if(az<uStripe.x+uStripe.y){base=uStripe2Col;sm=uSM.y;}else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.)){base=uStripe3.yzw;sm=uSM.z;}}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
+ if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);float p1=(uO1.x>0.&&t1>0.)?uO1.x*bandT(uB1,1.):0.,p2=(uO2.x>0.&&t2>0.)?uO2.x*bandT(uB2,1.):0.,p3=(uO3.x>0.&&t3>0.)?uO3.x*bandT(uB3,1.):0.;float c1=t1,c2=c1+p1,c3=c2+t2,c4=c3+p2,c5=c4+t3,c6=c5+p3;if(az<c1){base=mix(base0,uStripeCol,uOpS.x);sm=uSM.x;}else if(az<c2){base=mix(base0,uO1.yzw,uOpO.x);sm=uSM.x;}else if(az<c3){base=mix(base0,uStripe2Col,uOpS.y);sm=uSM.y;}else if(az<c4){base=mix(base0,uO2.yzw,uOpO.y);sm=uSM.y;}else if(uStripe3.x>0.&&az<c5){base=mix(base0,uStripe3.yzw,uOpS.z);sm=uSM.z;}else if(az<c6){base=mix(base0,uO3.yzw,uOpO.z);sm=uSM.z;}if(uSO.x>0.){float tt=t1+t2+(uStripe3.x>0.?t3:0.);if(az>=tt){float w=uSO.x;float Tm=0.;for(int i=-10;i<=10;i++){float dx=w*float(i)/10.;float T2=stripeT(vO.x+dx);if(T2>0.)Tm=max(Tm,T2+sqrt(max(w*w-dx*dx,0.)));}if(az<Tm){base=uSO.yzw;sm=uSM.w;}}}}else{if(az<uStripe.x){base=uStripeCol;sm=uSM.x;}else if(az<uStripe.x+uStripe.y){base=uStripe2Col;sm=uSM.y;}else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.)){base=uStripe3.yzw;sm=uSM.z;}}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
  float onS=(uStripe.z>1.5&&!(uStripe.z>3.5&&uStripe.z<3.8)&&distance(base,baseF)>.001)?1.:0.;   // stripeGloss: painted stripes reflect like clear-coat (untinted), not like tinted metal
  if(uWing.x>.5){float azw=abs(vO.z);float ph=degrees(atan(azw,vO.y));float t=clamp((.30-vO.x)/.75,0.,1.);
    bool w1=ph>30.+20.*t&&ph<68.-30.*t&&vO.x<.30&&t<.95;
@@ -255,9 +278,9 @@ void main(){
    vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
    vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.25+uWP*.6,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;if(uWS>0.)dl*=smoothstep(0.,uWS*.8,dd);{float lu=clamp(dd/.7,0.,1.3);dl.y-=uWH*.3*lu*lu;}float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
    float su=max(.36-t.x,0.);float sx=(uWE>0.&&t.x<.36)?.36-(su-(uWE/(1.+uWE))*(su-.14*(1.-exp(-su/.14)))):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
-   if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade;base=mix(base,L.rgb,alpha);}
+   if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade*uDOp.x;base=mix(base,L.rgb,alpha);}
  }
- if(uUse2==1 && vO.z*uSide>0.){vec2 p2=DPOS(uDecal2,uRot2);vec2 t2=vec2(uFlip2*p2.x/uDecal2.z+.5,.5-p2.y/uDecal2.w);if(t2.x>0.&&t2.x<1.&&t2.y>0.&&t2.y<1.){vec4 L2=texture(uLogo2,t2);float a2=L2.a*smoothstep(.15,.45,abs(normalize(vec3(vO)).z));base=mix(base,L2.rgb,a2);alpha=max(alpha,a2);}}   // numbers / text printed on top of the first artwork
+ if(uUse2==1 && vO.z*uSide>0.){vec2 p2=DPOS(uDecal2,uRot2);vec2 t2=vec2(uFlip2*p2.x/uDecal2.z+.5,.5-p2.y/uDecal2.w);if(t2.x>0.&&t2.x<1.&&t2.y>0.&&t2.y<1.){vec4 L2=texture(uLogo2,t2);float a2=L2.a*smoothstep(.15,.45,abs(normalize(vec3(vO)).z))*uDOp.y;base=mix(base,L2.rgb,a2);alpha=max(alpha,a2);}}   // numbers / text printed on top of the first artwork
  if(uLetOn>.5){float la=texture(uLet,vec2(vU.x,1.-vU.y)).r;base=mix(base,uLetCol,smoothstep(.3,.7,la));}
  onS*=(1.-clamp(alpha*1.5,0.,1.));   // a logo printed over a stripe must not pick up the stripe's reflection (that made a shadow)
  vec3 L1=normalize(vec3(-.15,1.0,.55));vec3 L2=normalize(vec3(.8,.2,.4));
@@ -295,14 +318,14 @@ const SEG=[["Matte", 0, 24602], ["Foam", 24602, 1600], ["Matte", 26202, 351], ["
 const KEY='helmet-designer-v1';
 const FONTS={'Jersey M54':'400','Superstar M54':'400','High School USA Sans':'400','Sablon Up':'400','Poppins SemiBold':'400','Sablon Up College':'400','Sablon Up Outline':'400','Anton':'400','Bebas Neue':'400','Oswald':'700','Archivo Black':'400','Teko':'600','Graduate':'400','Black Ops One':'400','Russo One':'400','Alfa Slab One':'400','Bungee':'400','Staatliches':'400','Big Shoulders Display':'800','Squada One':'400','Richardson Brand Lightning Bolt':'400','Richardson Brand Lightning Bolt Filled':'400','Richardson Brand Lightning Bolt Open':'400'};
 const FONT_GROUPS=[['From your other helmets',[['Jersey M54','Jersey M54 (Lee, Northwood 2015)'],['Superstar M54','Superstar M54 (Northwood 2026)'],['High School USA Sans','High School USA Sans (Patrick Henry)'],['Poppins SemiBold','Poppins SemiBold'],['Sablon Up','Sablon Up (J.I. Burton)'],['Sablon Up College','Sablon Up College (outlined style)'],['Sablon Up Outline','Sablon Up Outline (hollow)'],['Richardson Brand Lightning Bolt Open','Richardson Brand Lightning Bolt (fill and outline, open centers, no numbers)'],['Richardson Brand Lightning Bolt Filled','Richardson Brand Lightning Bolt Filled (solid letters, centers filled in, no numbers)'],['Richardson Brand Lightning Bolt','Richardson Brand Lightning Bolt (hollow outline letters, no numbers)']]],['More fonts',[['Anton','Anton'],['Bebas Neue','Bebas Neue'],['Oswald','Oswald'],['Archivo Black','Archivo Black'],['Teko','Teko'],['Graduate','Graduate (college)'],['Black Ops One','Black Ops One'],['Russo One','Russo One'],['Alfa Slab One','Alfa Slab One'],['Bungee','Bungee'],['Staatliches','Staatliches'],['Big Shoulders Display','Big Shoulders Display'],['Squada One','Squada One']]]];
-const PARTS=[['shell','Shell'],['shell2.c','Shell second color'],['mask','Face mask'],['straps','Chinstraps'],['cup','Chin cup'],['bracket','Front bracket'],['snaps','Chin snaps'],['riddell','Riddell lettering'],['stripe.c1','Center stripe'],['stripe.oc','Stripe outline'],['stripe.c2','Next stripe'],['stripe.c3','Outer stripe'],['R.fill','Right logo fill'],['R.outline','Right logo outline'],['L.fill','Left logo fill'],['L.outline','Left logo outline']];
+const PARTS=[['shell','Shell'],['shell2.c','Shell second color'],['mask','Face mask'],['straps','Chinstraps'],['cup','Chin cup'],['bracket','Front bracket'],['snaps','Chin snaps'],['riddell','Riddell lettering'],['stripe.c1','Center stripe'],['stripe.o1.c','Center stripe outline'],['stripe.o2.c','Next stripe outline'],['stripe.o3.c','Outer stripe outline'],['stripe.c2','Next stripe'],['stripe.c3','Outer stripe'],['R.fill','Right logo fill'],['R.outline','Right logo outline'],['L.fill','Left logo fill'],['L.outline','Left logo outline']];
 const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',flake:{c:'#fff1b8',size:25,amt:50,spark:30},shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
- stripe:{on:false,oc:'#ffffff',ow:0,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
+ stripe:{on:false,oc:'#ffffff',ow:0,a1:100,a2:100,a3:100,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',tiltV:2,
- R:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:4,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
- L:{nm:{on:false,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:4,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
+ R:{op:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:4,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
+ L:{op:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:4,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),migTilt(JSON.parse(t)))}catch(e){}
@@ -371,6 +394,7 @@ function sideBlock(k,title){
  <div class="place-${k}">
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="${k}.foil"><option value="none">Plain print</option><option value="chrome">Chrome</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
  ${sliderRow(k+'.shine','Shine strength',0,100,1,'%')}
+ ${sliderRow(k+'.op','Logo opacity',0,100,1,'%')}
  ${sliderRow(k+'.x','Back ◂ ▸ front',-.45,.30,.005)}
  ${sliderRow(k+'.y','Down ◂ ▸ up',-.20,.40,.005)}
  ${sliderRow(k+'.size','Size',.08,1.6,.005)}
@@ -385,6 +409,7 @@ function sideBlock(k,title){
  ${colorRow(k+'.nm.fill','Number fill color')}
  ${colorRow(k+'.nm.outline','Number outline color')}
  ${sliderRow(k+'.nm.ow','Number outline width',0,.3,.01)}
+ ${sliderRow(k+'.nm.op','Number opacity',0,100,1,'%')}
  ${sliderRow(k+'.nm.x','Number back ◂ ▸ front',-.45,.30,.005)}
  ${sliderRow(k+'.nm.y','Number down ◂ ▸ up',-.20,.40,.005)}
  ${sliderRow(k+'.nm.size','Number size',.04,.8,.005)}
@@ -414,7 +439,16 @@ function spText(p,v){
  return v<=.1?'Square end':Math.round(v)+'%';
 }
 const stEn=(st,n)=>st['e'+n]===undefined?(n===1||+st['w'+n]>0):!!st['e'+n];
-function normStripe(){const st=S.stripe;for(const n of [1,2,3])if(st['e'+n]===undefined)st['e'+n]=stEn(st,n)}
+const pctOf=v=>v==null||v===''||!isFinite(+v)?1:Math.max(0,Math.min(1,+v/100));
+/* Each stripe has its own outline: st.o1 / o2 / o3 = {on, c, w, a}. Older settings had one outline for the whole group (st.oc, st.ow); it moves onto the outermost stripe. */
+function outlineOf(st,n){
+ if(st.o1!==undefined||st.o2!==undefined||st.o3!==undefined){const o=st['o'+n]||{};return {on:!!o.on,c:o.c||'#ffffff',w:+o.w||0,a:o.a}}
+ const top=(stEn(st,3)&&+st.w3>0)?3:((stEn(st,2)&&+st.w2>0)?2:1);
+ return n===top?{on:+st.ow>0,c:st.oc||'#ffffff',w:+st.ow||0,a:100}:{on:false,c:'#ffffff',w:0,a:100}}
+function normStripe(){const st=S.stripe;for(const n of [1,2,3])if(st['e'+n]===undefined)st['e'+n]=stEn(st,n);
+ if(st.o1===undefined&&st.o2===undefined&&st.o3===undefined){const leg=+st.ow>0,os=[1,2,3].map(n=>outlineOf(st,n));os.forEach((o,i)=>{st['o'+(i+1)]={on:o.on,c:o.c||'#ffffff',w:o.w>0?o.w:.012,a:100}});if(leg)st.ow=0}
+ for(const n of [1,2,3]){const o=st['o'+n];if(!o||typeof o!=='object')st['o'+n]={on:false,c:'#ffffff',w:.012,a:100};else{if(o.w==null||!isFinite(+o.w)||+o.w<=0)o.w=.012;if(o.a==null)o.a=100;if(!o.c)o.c='#ffffff'}
+  if(st['a'+n]==null)st['a'+n]=100}}
 function spFix(){const st=S.stripe;
  for(const [key] of BANDS){const b=st[key];b.f=Math.max(3,Math.min(100,+b.f));b.r=Math.max(0,Math.min(97,+b.r));
   if(b.f-b.r<3){if(b.f<100)b.r=Math.max(0,b.f-3);else b.f=b.r+3}
@@ -526,6 +560,27 @@ function svPointer(canvas,type){
 }
 
 
+const STRIPE_NAMES=['Center stripe','Next stripe (one on each side of the center)','Outer stripe (one on each side)'],STRIPE_W=[[.01,.2],[.002,.2],[.002,.3]];
+const stripeCard=n=>{const key='b'+n;return `<fieldset class="stp"><legend>${STRIPE_NAMES[n-1]}</legend>
+ ${chkRow('stripe.e'+n,'Show this stripe')}
+ <div class="sb${n}" style="display:grid;gap:9px">
+  ${colorRow('stripe.c'+n,'Color')}
+  ${sliderRow('stripe.w'+n,'Width',STRIPE_W[n-1][0],STRIPE_W[n-1][1],.001)}
+  ${sliderRow('stripe.a'+n,'Opacity',0,100,1,'%')}
+  ${chkRow('stripe.m'+n,'Metallic look on this stripe')}
+  <details class="sub" id="outBox${n}"><summary>Outline</summary><div class="in">
+   ${chkRow('stripe.o'+n+'.on','Outline this stripe')}
+   <div class="ol${n}" style="display:grid;gap:9px">${colorRow('stripe.o'+n+'.c','Outline color')}${sliderRow('stripe.o'+n+'.w','Outline width',.002,.03,.001)}${sliderRow('stripe.o'+n+'.a','Outline opacity',0,100,1,'%')}
+   <div class="hint">The outline runs along this stripe's outer edge and narrows with the stripe when you taper it.</div></div>
+  </div></details>
+  <details class="sub"><summary>Length and taper</summary><div class="in">
+   ${spRow(key+'.f','Front end',3,100,1)}${spRow(key+'.r','Back end',0,97,1)}
+   ${spRow(key+'.tf','Taper at the front',0,70,1)}${spRow(key+'.tr','Taper at the back',0,70,1)}
+   <div class="bar2"><button type="button" data-bandact="point:${key}">Taper to a point at the back</button><button type="button" data-bandact="pointf:${key}">Point at the front</button><button type="button" data-bandact="square:${key}">Square ends</button><button type="button" data-bandact="full:${key}">Full length</button></div>
+   <div class="hint">Positions are percentages of the helmet's length, from the back (0%) to the front (100%). A taper is how much of the stripe, measured in from its end, narrows down to a point.</div>
+  </div></details>
+ </div>
+</fieldset>`};
 $('#ctl').innerHTML=`
 <details id="libBox"><summary>Past and saved helmets</summary><div class="in">
  <fieldset><legend>My saved helmets</legend>
@@ -571,32 +626,20 @@ $('#ctl').innerHTML=`
 <details><summary>Stripes</summary><div class="in">
  ${chkRow('stripe.on','Use stripes')}
  <div id="stripeBox" style="display:grid;gap:9px">
- ${chkRow('stripe.e1','Center stripe')}
- <div class="sb1" style="display:grid;gap:9px">${colorRow('stripe.c1','Center stripe color')}${sliderRow('stripe.w1','Center width',.01,.2,.001)}</div>
- ${chkRow('stripe.e2','Next stripe (one on each side of the center)')}
- <div class="sb2" style="display:grid;gap:9px">${colorRow('stripe.c2','Next stripe color')}${sliderRow('stripe.w2','Next width',.002,.2,.001)}</div>
- ${chkRow('stripe.e3','Outer stripe (one on each side)')}
- <div class="sb3" style="display:grid;gap:9px">${colorRow('stripe.c3','Outer stripe color')}${sliderRow('stripe.w3','Outer width',.002,.3,.001)}</div>
- ${colorRow('stripe.oc','Stripe outline color')}${sliderRow('stripe.ow','Stripe outline width (0 = none)',0,.03,.001)}
+ <details class="sub" id="shapeBox"><summary>Move and reshape by dragging</summary><div class="in">
+  <div class="sv"><div><canvas id="svTop" aria-label="Top view of the helmet with the stripes"></canvas><div class="hint">Top view</div></div>
+  <div><canvas id="svFront" aria-label="Front view of the helmet with the stripes"></canvas><div class="hint">Front view</div></div></div>
+  <div class="hint">Drag a stripe sideways to move it. Drag a round dot at a stripe's end in the top view to make it longer or shorter. Drag a dot in the front view to change a stripe's width. The sliders in each stripe's panel do the same, more exactly.</div>
+  ${spRow('off','Shift stripes left ◂ ▸ right',-.2,.2,.005)}
+ </div></details>
+ ${[1,2,3].map(stripeCard).join('')}
+ <fieldset class="stp"><legend>Finish (all stripes)</legend>
  ${chkRow('stripe.gloss','Glossy stripes')}
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="stripe.metal"><option value="none">Plain paint</option><option value="chrome">Chrome (same as the logo)</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
  ${sliderRow('stripe.shine','Shine strength',0,100,1,'%')}
- ${chkRow('stripe.m1','Center stripe gets the metallic look')}${chkRow('stripe.m2','Next stripe gets the metallic look')}${chkRow('stripe.m3','Outer stripe gets the metallic look')}
  ${chkRow('stripe.fade','Stop the stripe at the bottom edge of the back (recommended)')}
- <div class="hint">Widths are measured the same way on every helmet I make, so the same numbers give the same look. A width of 0 turns that stripe off.</div>
-
- <details class="sub" id="shapeBox"><summary>Stripe length, taper and position</summary><div class="in">
-  <div class="sv"><div><canvas id="svTop" aria-label="Top view of the helmet with the stripes"></canvas><div class="hint">Top view</div></div>
-  <div><canvas id="svFront" aria-label="Front view of the helmet with the stripes"></canvas><div class="hint">Front view</div></div></div>
-  <div class="hint">Drag a stripe sideways to move it. Drag a round dot at a stripe's end in the top view to make it longer or shorter. Drag a dot in the front view to change a stripe's width. The sliders below do the same, more exactly.</div>
-  ${spRow('off','Shift stripes left ◂ ▸ right',-.2,.2,.005)}
-  ${BANDS.map(([key,label])=>`<fieldset class="bandf" data-band="${key}"><legend>${label}</legend>
-   ${spRow(key+'.f','Front end',3,100,1)}${spRow(key+'.r','Back end',0,97,1)}
-   ${spRow(key+'.tf','Taper at the front',0,70,1)}${spRow(key+'.tr','Taper at the back',0,70,1)}
-   <div class="bar2"><button type="button" data-bandact="point:${key}">Taper to a point at the back</button><button type="button" data-bandact="pointf:${key}">Point at the front</button><button type="button" data-bandact="square:${key}">Square ends</button><button type="button" data-bandact="full:${key}">Full length</button></div>
-  </fieldset>`).join('')}
-  <div class="hint">Positions are percentages of the helmet's length, from the back (0%) to the front (100%). A taper is how much of the stripe, measured in from its end, narrows down to a point.</div>
- </div></details>
+ <div class="hint">Widths are measured the same way on every helmet I make, so the same numbers give the same look. A width of 0 turns that stripe off. The metallic look applies to the stripes ticked "Metallic look on this stripe".</div>
+ </fieldset>
  </div>
 </div></details>
 <details open><summary>Logos and numbers</summary><div class="in">
@@ -621,6 +664,24 @@ $('#ctl').innerHTML=`
  <textarea id="json" spellcheck="false"></textarea>
  <div class="bar"><button id="load">Load pasted settings</button></div>
 </div></details>`;
+
+/* ---------- menu tabs: one group of controls at a time ---------- */
+(function(){
+ const ctl=$('#ctl'),ds=[...ctl.children].filter(x=>x.tagName==='DETAILS');
+ const find=s=>ds.find(d=>d.firstElementChild&&d.firstElementChild.textContent.trim().startsWith(s));
+ const TABS=[['helmet','Helmet',['Helmet colors']],['stripes','Stripes',['Stripes']],['logos','Logos',['Logos and numbers']],['saved','Saved',['Past and saved helmets']],['share','Share',['Send this helmet','Settings (copy']]];
+ const bar=document.createElement('div');bar.className='tabs';bar.setAttribute('role','tablist');
+ const groups={};
+ for(const [id,label,names] of TABS){groups[id]=names.map(find).filter(Boolean);groups[id].forEach(d=>{d.classList.add('tabp');d.open=true});
+  const b=document.createElement('button');b.type='button';b.id='tab-'+id;b.dataset.tab=id;b.setAttribute('role','tab');b.textContent=label;bar.appendChild(b)}
+ ctl.insertBefore(bar,ctl.firstChild);
+ function show(id){if(!groups[id])id='helmet';for(const k in groups)groups[k].forEach(d=>d.classList.toggle('on',k===id));
+  bar.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
+  try{localStorage.setItem('helmet-designer-tab',id)}catch(e){}if(typeof spSync==='function'&&id==='stripes'){try{spSync()}catch(e){}}}
+ bar.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)show(b.dataset.tab)});
+ let first='helmet';try{first=localStorage.getItem('helmet-designer-tab')||'helmet'}catch(e){}
+ show(first);window.showTab=show;
+})();
 
 /* ---------- GL ---------- */
 let cv,gl,pr,locs={},whiteTex;
@@ -700,7 +761,7 @@ function render(cfg){
   const SP=cfg.stripe||[0,0];gl.uniform3f(U('uStripe'),SP[0],SP[1],(i===0&&cfg.stripe)?(cfg.stripeGloss?2:1):0);
   const sc=cfg.stripeCol||[.045,.045,.05];gl.uniform3f(U('uStripeCol'),sc[0],sc[1],sc[2]);
   const s2=cfg.stripe2Col||[.93,.93,.95];gl.uniform3f(U('uStripe2Col'),s2[0],s2[1],s2[2]);
-  const s3=cfg.stripe3||[0,0,0,0];gl.uniform4f(U('uStripe3'),s3[0],s3[1],s3[2],s3[3]);{const so=cfg.stripeOutline||[0,0,0,0];gl.uniform4f(U('uSO'),so[0],so[1],so[2],so[3])}
+  const s3=cfg.stripe3||[0,0,0,0];gl.uniform4f(U('uStripe3'),s3[0],s3[1],s3[2],s3[3]);{const so=cfg.stripeOutline||[0,0,0,0];gl.uniform4f(U('uSO'),so[0],so[1],so[2],so[3])}{const O=cfg.stripeOutlines||[[0,0,0,0],[0,0,0,0],[0,0,0,0]];for(let q=0;q<3;q++)gl.uniform4f(U('uO'+(q+1)),O[q][0],O[q][1],O[q][2],O[q][3]);const a1=cfg.stripeOp||[1,1,1],a2=cfg.stripeOpO||[1,1,1];gl.uniform4f(U('uOpS'),a1[0],a1[1],a1[2],1);gl.uniform4f(U('uOpO'),a2[0],a2[1],a2[2],1);gl.uniform2f(U('uDOp'),cfg.logoOp==null?1:cfg.logoOp,cfg.numOp==null?1:cfg.numOp)}
   gl.uniform2f(U('uTap'),0,0);gl.uniform2f(U('uStripeX'),-9,9);{const B=cfg.stripeBands;gl.uniform1f(U('uNewS'),B?1:0);gl.uniform2f(U('uOff'),cfg.stripeOff||0,0);for(let q=0;q<3;q++){const b=B?B[q]:[9,-9,0,0];gl.uniform4f(U('uB'+(q+1)),b[0],b[1],b[2],b[3])}}gl.uniform1f(U('uRF'),cfg.stripeRearFade?1:0);
   gl.uniform1i(U('uUseDecal'),(i===0&&cfg.decal)?1:0);gl.uniform1i(U('uUse2'),(i===0&&cfg.decal2)?1:0);
   gl.drawElements(gl.TRIANGLES,b*3,gl.UNSIGNED_INT,a*3*4);
@@ -736,13 +797,14 @@ function cfgFor(k,W,H){
  {const f2=S.shell2,sl=MODELS[meshId()]&&MODELS[meshId()].sil;if(f2&&f2.on&&sl){const a=Math.max(0,Math.min(100,+f2.from))/100,b=Math.max(a+.01,Math.min(100,+f2.to)/100);cfg.fade={col:rgb(f2.c).map(x=>x/255),dir:({down:0,up:1,back:2,front:3})[f2.dir]||0,a,b,fr:[sl.x0,sl.x1,sl.y0,sl.y1]}}}
 
  if(S.finish==='flake'&&S.flake){const fk=S.flake;cfg.flake=[1400/(1+Math.max(0,Math.min(100,+fk.size))*.1),Math.max(0,Math.min(100,+fk.amt))/100,Math.max(0,Math.min(100,+fk.spark))/100,rgb(fk.c).map(x=>x/255)]}
- const st=S.stripe;
+ normStripe();const st=S.stripe;
  const W1=stEn(st,1)?+st.w1:0,W2=stEn(st,2)?+st.w2:0,W3=stEn(st,3)?+st.w3:0;
  if(st.on&&(W1>0||W2>0||W3>0)){cfg.stripe=[W1,W2];cfg.stripeCol=rgb(st.c1).map(x=>x/255);cfg.stripe2Col=rgb(st.c2).map(x=>x/255);
   if(W3>0)cfg.stripe3=[W3,...rgb(st.c3).map(x=>x/255)];
   if(st.gloss)cfg.stripeGloss=1;if(st.metal&&st.metal!=='none'){const f1=st.m1!==false?1:0,f2=st.m2!==false?1:0,f3=st.m3!==false?1:0,out=(W3>0?f3:(W2>0?f2:f1));if(f1||f2||f3)cfg.sfoil=[Math.max(0,Math.min(100,+(st.shine==null?60:st.shine)))/100,st.metal==='foil'?2:1,f1,f2,f3,out]}if(st.fade)cfg.stripeRearFade=1;
-  cfg.stripeOutline=(+st.ow>0)?[+st.ow,...rgb(st.oc||'#ffffff').map(x=>x/255)]:null;cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
+  cfg.stripeOutline=null;cfg.stripeOutlines=[1,2,3].map(n=>{const o=outlineOf(st,n),Wn=[W1,W2,W3][n-1];return (o.on&&+o.w>0&&Wn>0)?[+o.w,...rgb(o.c||'#ffffff').map(x=>x/255)]:[0,0,0,0]});cfg.stripeOp=[pctOf(st.a1),pctOf(st.a2),pctOf(st.a3)];cfg.stripeOpO=[1,2,3].map(n=>pctOf(outlineOf(st,n).a));cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
+ {const pl=placement(k);cfg.logoOp=pctOf(pl.op);cfg.numOp=pctOf(pl.nm&&pl.nm.op)}
  if(S[ak]&&S[ak].src==='abwing')cfg.noFade=1;
  if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100;cfg.wingEase=(+placement(k).ws||0)/100;cfg.wingLift=(+placement(k).wh||0)/100}
  if(hasArt[ak]){const p=placement(k);if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x,p.y,p.size,p.size*arOf[ak]];cfg.rot=(negTilt(k)?-p.tilt:p.tilt)/57.29578;cfg.tex=tex[ak]}
@@ -1081,7 +1143,7 @@ function syncUI(){
  document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4'||S.model==='vsr80'||S.model==='vsr70');
  if(MODELS[meshId()])Object.assign(SIL,MODELS[meshId()].sil);
  $('#stripeBox').classList.toggle('hide',!S.stripe.on);
- for(const n of [1,2,3]){const e=document.querySelector('.sb'+n);if(e)e.classList.toggle('hide',!stEn(S.stripe,n))}
+ for(const n of [1,2,3]){const e=document.querySelector('.sb'+n);if(e)e.classList.toggle('hide',!stEn(S.stripe,n));const ol=document.querySelector('.ol'+n);if(ol&&S.stripe['o'+n])ol.classList.toggle('hide',!S.stripe['o'+n].on)}
  if(typeof spSync==='function')spSync();
  $('#leftBlock').classList.toggle('hide',S.link);
  const ar=$('#angleRow');if(ar)ar.classList.toggle('hide',!S.link);
@@ -1121,9 +1183,62 @@ function palOpen(inp){
  d.addEventListener('click',e=>{
   const b=e.target.closest('.psw');
   if(b){const c=b.dataset.c,p=palFor.dataset.p;setP(S,p,c);palRec(c);palClose();syncUI();changed();return}
-  if(e.target.closest('.pmore')){const el=palFor;palClose();try{el.showPicker()}catch(err){el.dataset.native='1';el.click();delete el.dataset.native}}
+  if(e.target.closest('.pmore')){if(TOUCH_PICK){palFine();return}const el=palFor;palClose();try{el.showPicker()}catch(err){el.dataset.native='1';el.click();delete el.dataset.native}}
  });
  const f=d.querySelector('.psw.cur')||d.querySelector('.psw');if(f)f.focus({preventScroll:true});
+}
+
+/* ---------- fine color picker for touch screens: color square, hue / saturation / brightness sliders, red / green / blue, hex ---------- */
+const TOUCH_PICK=matchMedia('(pointer:coarse)').matches||/[?&#]fine/.test(location.search+location.hash);
+const hex2rgb=h=>{h=String(h||'').trim();if(!/^#[0-9a-fA-F]{6}$/.test(h))return [0,0,0];return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]};
+const rgb2hex=(r,g,b)=>'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+ if(d>0){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
+ return [h,mx?d/mx:0,mx]}
+function hsv2rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;
+ if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
+ return [(r+m)*255,(g+m)*255,(b+m)*255]}
+function palFine(){
+ const inp=palFor;if(!inp||!palEl)return;const path=inp.dataset.p;
+ let [r,g,b]=hex2rgb(getP(S,path));let [h,s,v]=rgb2hsv(r,g,b);
+ const d=palEl;d.classList.add('fine');
+ const row=(cls,label,max)=>`<label class="pfl">${label}<input type="range" class="${cls}" min="0" max="${max}" step="1"><input type="number" class="pfn ${cls}n" min="0" max="${max}" inputmode="numeric"></label>`;
+ d.innerHTML=`<div class="pf"><div class="pfrow"><div class="pfsw"></div><input type="text" class="pfhex" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Hex color"><button type="button" class="pfback">Swatches</button><button type="button" class="pri pfdone">Done</button></div>
+ <canvas class="pfsv" width="320" height="200" aria-label="Color square: across is saturation, down is brightness"></canvas>
+ ${row('pfH','Hue',360)}${row('pfS','Saturation',100)}${row('pfB','Brightness',100)}${row('pfR','Red',255)}${row('pfG','Green',255)}${row('pfBl','Blue',255)}</div>`;
+ const q=c=>d.querySelector('.'+c),cvs=q('pfsv'),cx=cvs.getContext('2d');
+ function paint(){
+  const W=cvs.width,H=cvs.height;cx.clearRect(0,0,W,H);
+  cx.fillStyle='hsl('+h+',100%,50%)';cx.fillRect(0,0,W,H);
+  let gr=cx.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#fff');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'#000');cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  const X=s*W,Y=(1-v)*H;cx.lineWidth=3;cx.strokeStyle='#000';cx.beginPath();cx.arc(X,Y,11,0,7);cx.stroke();cx.lineWidth=2;cx.strokeStyle='#fff';cx.beginPath();cx.arc(X,Y,11,0,7);cx.stroke();
+ }
+ function show(skip){
+  const hx=rgb2hex(r,g,b);paint();q('pfsw').style.background=hx;
+  if(skip!=='hex'&&document.activeElement!==q('pfhex'))q('pfhex').value=hx;
+  const set=(c,val)=>{if(skip!==c){q(c).value=Math.round(val);q(c+'n').value=Math.round(val)}};
+  set('pfH',h);set('pfS',s*100);set('pfB',v*100);set('pfR',r);set('pfG',g);set('pfBl',b);
+ }
+ function apply(skip){setP(S,path,rgb2hex(r,g,b));syncUI();changed();show(skip)}
+ const fromHSV=skip=>{[r,g,b]=hsv2rgb(h,s,v);apply(skip)},fromRGB=skip=>{[h,s,v]=rgb2hsv(r,g,b);if(r===g&&g===b){/* gray: keep the hue the person chose */}apply(skip)};
+ let keepH=h;
+ const pickSV=e=>{const bb=cvs.getBoundingClientRect();s=Math.max(0,Math.min(1,(e.clientX-bb.left)/bb.width));v=1-Math.max(0,Math.min(1,(e.clientY-bb.top)/bb.height));fromHSV()};
+ let dragging=false;
+ cvs.addEventListener('pointerdown',e=>{dragging=true;cvs.setPointerCapture(e.pointerId);e.preventDefault();pickSV(e)});
+ cvs.addEventListener('pointermove',e=>{if(dragging)pickSV(e)});
+ const stop=()=>{dragging=false};cvs.addEventListener('pointerup',stop);cvs.addEventListener('pointercancel',stop);
+ const bindNum=(c,fn)=>{const on=e=>{const x=parseFloat(e.target.value);if(!isFinite(x))return;fn(x,c)};q(c).addEventListener('input',on);q(c+'n').addEventListener('input',on)};
+ bindNum('pfH',x=>{h=Math.max(0,Math.min(360,x));fromHSV('pfH')});
+ bindNum('pfS',x=>{s=Math.max(0,Math.min(100,x))/100;fromHSV('pfS')});
+ bindNum('pfB',x=>{v=Math.max(0,Math.min(100,x))/100;fromHSV('pfB')});
+ bindNum('pfR',x=>{r=Math.max(0,Math.min(255,x));const hh=h;fromRGB('pfR');if(r===g&&g===b)h=hh;show()});
+ bindNum('pfG',x=>{g=Math.max(0,Math.min(255,x));const hh=h;fromRGB('pfG');if(r===g&&g===b)h=hh;show()});
+ bindNum('pfBl',x=>{b=Math.max(0,Math.min(255,x));const hh=h;fromRGB('pfBl');if(r===g&&g===b)h=hh;show()});
+ q('pfhex').addEventListener('input',e=>{let x=e.target.value.trim();if(x&&x[0]!=='#')x='#'+x;if(/^#[0-9a-fA-F]{6}$/.test(x)){[r,g,b]=hex2rgb(x);[h,s,v]=rgb2hsv(r,g,b);apply('hex')}});
+ q('pfback').addEventListener('click',()=>{palClose();palOpen(inp)});
+ q('pfdone').addEventListener('click',()=>{palRec(rgb2hex(r,g,b));palClose()});
+ show();
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest&&e.target.closest('input[type=color]');
@@ -1132,7 +1247,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('pointerdown',e=>{if(palEl&&!palEl.contains(e.target)&&!(e.target.closest&&e.target.closest('input[type=color]')))palClose()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&palEl){const f=palFor;palClose();if(f)f.focus()}});
-window.addEventListener('resize',palClose);
+window.addEventListener('resize',()=>{if(palEl&&palEl.classList.contains('fine'))return;palClose()});
 document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset)return;if(el.type==='color'&&el.dataset.p)palRec(el.value);else if(el.dataset.hex){let t=el.value.trim();if(t&&t[0]!=='#')t='#'+t;palRec(t)}},true);
 document.addEventListener('input',e=>{
  const el=e.target;
