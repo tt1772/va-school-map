@@ -200,7 +200,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 115</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 116</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -1505,7 +1505,9 @@ async function loadBases(){
  try{
   const r=await fetch('bases.json');if(!r.ok)throw 0;BASES=await r.json();
   sel.innerHTML='';sel.add(new Option('Choose a helmet…',''));
-  let g=null;for(const b of BASES){if(!g||g.label!==b.school){g=document.createElement('optgroup');g.label=b.school;sel.appendChild(g)}g.appendChild(new Option(b.school+' '+b.years,b.id))}
+  const nat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
+  const sorted=BASES.slice().sort((a,b)=>nat(a.school,b.school)||nat(a.years,b.years));
+  let g=null;for(const b of sorted){if(!g||g.label!==b.school){g=document.createElement('optgroup');g.label=b.school;sel.appendChild(g)}g.appendChild(new Option(b.school+' '+b.years,b.id))}
   sel.disabled=false;
  }catch(e){sel.innerHTML='';sel.add(new Option('Past helmets could not load',''))}
 }
@@ -1522,7 +1524,13 @@ $('#saveName').addEventListener('input',()=>{disarm()});
 function fillSaved(){
  const sel=$('#savedSel'),was=sel.value;sel.innerHTML='';
  sel.add(new Option(SAVED.length?'Choose a saved helmet…':'Nothing saved yet',''));
- for(const d of SAVED)sel.add(new Option(d.name,d.id));
+ {const nat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
+  const school=n=>{const m=/^(.*?)[\s,(-]*(?:\d|'\d|\u2019\d)/.exec(n.trim());const t=m?m[1].trim():'';return t||'Other'};
+  const groups=new Map();
+  for(const d of SAVED){const sc=school(d.name),k=sc.toLowerCase();if(!groups.has(k))groups.set(k,{label:sc,items:[]});const gr=groups.get(k);if(gr.label[0]!==gr.label[0].toUpperCase()&&sc[0]===sc[0].toUpperCase())gr.label=sc;gr.items.push(d)}
+  const list=[...groups.values()].sort((a,b)=>(a.label==='Other')-(b.label==='Other')||nat(a.label,b.label));
+  for(const grp of list){const og=document.createElement('optgroup');og.label=grp.label;
+   for(const d of grp.items.sort((a,b)=>nat(a.name,b.name)))og.appendChild(new Option(d.name,d.id));sel.appendChild(og)}}
  sel.value=SAVED.some(d=>d.id===was)?was:'';sel.disabled=!SAVED.length;
  $('#savedLoad').disabled=$('#savedDel').disabled=!sel.value;
 }

@@ -900,5 +900,39 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "holston-h-diamond-1990",
+  "name": "Holston H diamond, red with white outline",
+  "school": "Holston",
+  "years": "1990",
+  "file": "logos/holston-h-diamond-1990.png",
+  "note": "Sent from the chat 2026-12-17 (transparent PNG, red diamond with white H). Used at x -0.145, y 0.1, size 0.4, tilt 19.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "patrick-henry-ph-football-blue",
+  "name": "Patrick Henry PH football, blue",
+  "school": "Patrick Henry (Glade Spring)",
+  "years": "1981-1986",
+  "file": "logos/patrick-henry-ph-football-blue.png",
+  "note": "Sent from the chat 2026-12-17 (transparent PNG, blue football shape with white PH). Used at x -0.18, y 0.105, size 0.44, tilt 13.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
