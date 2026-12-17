@@ -3083,7 +3083,13 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     function enrollmentIncluded(d){return schoolMatchesEnrollment(d,{...enrollmentRange,year:yearEnabled?selectedYear:null});}
     function statusIncluded(d){return currentSchool(d)?openTodayFilter?.checked!==false:formerFilter?.checked!==false;}
     function scheduleIncluded(d){if(scheduleMode&&scheduleIds)return scheduleIds.has(d.id);return !districtFilter||!districtIds||districtIds.has(d.id);}
-    function included(d){return statusIncluded(d)&&profiles.included(d)&&enrollmentIncluded(d)&&scheduleIncluded(d)&&(!yearEnabled||['dated','uncertain'].includes(timeStatus(d)));}
+    function syncFootballCount(){   // header line in Football mode: how many of the mapped locations have football data
+      if(!hasHistory)return;const el=root.querySelector('[data-counts]');if(!el)return;
+      if(appMode==='football'&&histCache['history-records.json']&&/awaiting a location/.test(el.textContent))el.textContent=visibleMapped().length+' of '+mapped.length+' mapped locations · with football data';
+      else if(appMode!=='football'&&/with football data/.test(el.textContent))el.textContent=mapped.length+' mapped locations · '+(schools.length-mapped.length)+' awaiting a location';
+    }
+    function footballDataOk(d){if(appMode!=='football')return true;const r=histCache['history-records.json'];if(!r)return true;return Boolean((r.teams[d.id]||[]).length||(r.teams[d.institution_id]||[]).length);}   // Football mode: a school with no football records of its own (and none under its parent school) is left off the map. Shown until the records file has loaded.
+    function included(d){return footballDataOk(d)&&statusIncluded(d)&&profiles.included(d)&&enrollmentIncluded(d)&&scheduleIncluded(d)&&(!yearEnabled||['dated','uncertain'].includes(timeStatus(d)));}
     function startDate(d){return schoolTimelineStart(d,reviewYear);}
     function visibleMapped(){return mapped.filter(included);}
     function selectMapSchool(school){
@@ -3171,6 +3177,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const statusFiltered=openTodayFilter?.checked===false||formerFilter?.checked===false;
       if(hasHistory)root.querySelector('[data-counts]').textContent=activeRange||statusFiltered?shown.length+' of '+mapped.length+' mapped locations · '+(activeRange&&statusFiltered?'filtered':activeRange?'enrollment filtered':openTodayFilter.checked?'open today':formerFilter.checked?'former schools':'no school types selected'):mapped.length+' mapped locations · '+(schools.length-mapped.length)+' awaiting a location';
       if(hasHistory&&districtFilter)root.querySelector('[data-counts]').textContent=shown.length+' of '+mapped.length+' mapped locations · '+districtFilter+' district (VHSL)';
+      syncFootballCount();
       root.querySelector('[data-enrollment-context]').textContent=yearEnabled?'Uses the latest recorded count at or before '+selectedYear+'. No earlier count means enrollment is unknown.':'Uses each school’s latest recorded enrollment. Counts may cover different years and grades.';
       root.querySelector('[data-enrollment-results]').textContent=shown.length+' mapped school'+(shown.length===1?'':'s')+(yearEnabled?' in '+timeLabel():'');
       root.querySelector('[data-time-summary]').textContent=`${shown.length} schools on map in ${timeLabel()}`;
@@ -3581,7 +3588,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     }
     function ensureRecords(){
       if(recordsAsked||histCache['history-records.json'])return;recordsAsked=true;
-      histLoad('history-records.json').then(()=>{seasonSig='';renderSchedulePanel();if(heatView){heatInit();renderPoints();updateHeatHint();}}).catch(()=>{recordsAsked=false;});
+      histLoad('history-records.json').then(()=>{seasonSig='';renderSchedulePanel();if(heatView){heatInit();renderPoints();updateHeatHint();}else if(appMode==='football'){renderPoints();syncFootballCount();}}).catch(()=>{recordsAsked=false;});
     }
     function buildSeasonOptions(){
       if(!seasonList.length)return;
@@ -3804,7 +3811,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       }
       {const hr=histCache['history-records.json'],rows=hr?hr.teams[scheduleTeam]:null;
         if(rows&&rows.length){const w=rows.reduce((a,r)=>a+r[1]+r[4],0),l=rows.reduce((a,r)=>a+r[2]+r[5],0),t=rows.reduce((a,r)=>a+r[3]+r[6],0);
-          tile('All-time',recText(w,l,t),rows.length+(rows.length===1?' season':' seasons')+' on file','Total record over every season on this school’s FourSeasons page, playoffs included (early seasons are incomplete).','rec-'+recKind(w,l,t));}}
+          const gpAll=w+l+t;tile('All-time',recText(w,l,t),(gpAll?((w+t/2)/gpAll*100).toFixed(1)+'% wins · ':'')+rows.length+(rows.length===1?' season':' seasons')+' on file','Total record over every season on this school’s FourSeasons page, playoffs included (early seasons are incomplete). Win percentage counts a tie as half a win.','rec-'+recKind(w,l,t));}}
       schedulePanel.append(stats);
       const histBtn=document.createElement('button');histBtn.type='button';histBtn.className='icon-btn sched-act school-history-open';histBtn.append(ico('table'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Records'}));histBtn.title='Season-by-season records and helmets';histBtn.setAttribute('aria-label',histBtn.title);histBtn.addEventListener('click',()=>openSchoolHistory(scheduleTeam));actions.append(histBtn);
       if((HELMET_MANIFEST[scheduleTeam]||[]).length){const hb=document.createElement('button');hb.type='button';hb.className='icon-btn sched-act';hb.append(ico('helmet'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Helmets'}));hb.title='Helmet timeline';hb.setAttribute('aria-label',hb.title);hb.addEventListener('click',()=>openHelmetTimeline(scheduleTeam));actions.append(hb);}
@@ -4821,6 +4828,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     const SITE_UPDATES=[
       ['December 16, 2026',[
         ['Easier to get around',['School names now appear under the pins once you zoom in to about county level, for every school the current filters show (names that would overlap are left off until you zoom in further)']],
+        ['Football mode',['Schools with no football data are now left off the map in Football mode (switch back to Explore schools to see every school)','A team\u2019s All-time card now shows its winning percentage next to the record']],
         ['Helmets added or updated',['Appalachia 1988\u20131992','Bristol Virginia High 1975\u20131980 and 1988','Castlewood 1987, 2011 and 2013','Chilhowie 1963, 1967 and 1971\u20131972','Christiansburg 2005\u20132010, 2012\u20132015 and 2026','Clintwood 1980\u20131986, 1989 and 1991','Eastern Montgomery 2010, 2018 and 2021','Giles 1993\u20132026','Haysi 1979 and 1990\u20131992','Parry McCluer 2018\u20132021','Rural Retreat 1960\u20131962, 1964\u20131970 and 1973']]
       ]],
       ['December 15, 2026',[
@@ -4980,7 +4988,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         if(winLossView){wlToggle.checked=false;wlToggle.dispatchEvent(new Event('change'));}
         if(heatView)setHeat(false);
       }else{ensureRecords();followTimeline();}
-      hideScoreTip();syncExplore();renderPoints();seasonSig='';renderSchedulePanel();
+      hideScoreTip();syncExplore();renderPoints();syncFootballCount();seasonSig='';renderSchedulePanel();
       try{localStorage.setItem('swva-map-mode',appMode);}catch(e){}
     }
     root.dataset.mode='explore';modeBtns.explore.setAttribute('aria-pressed','true');modeBtns.football.setAttribute('aria-pressed','false');
