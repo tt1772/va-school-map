@@ -10,6 +10,19 @@
    }
   }
  },
+ "carroll-carroll-county-high-school": {
+  "asked": {},
+  "done": {
+   "1979_3d@1979": {
+    "key": "1979_3d@1979",
+    "year": 1978
+   },
+   "2000_3d@2000": {
+    "key": "2000_3d@2000",
+    "until": 2001
+   }
+  }
+ },
  "dickenson-clintwood-high-school": {
   "asked": {},
   "done": {
@@ -133,6 +146,10 @@
     "key": "1994@1994",
     "until": 1996
    },
+   "2000_3d@2000": {
+    "key": "2000_3d@2000",
+    "until": 2001
+   },
    "2007@2007": {
     "key": "2007@2007",
     "until": 2008
@@ -211,6 +228,15 @@
    },
    "undated_dbx@?": {
     "key": "undated_dbx@?",
+    "removed": true
+   }
+  }
+ },
+ "wythe-fort-chiswell-high-school": {
+  "asked": {},
+  "done": {
+   "undated-fortchiswell_local@?": {
+    "key": "undated-fortchiswell_local@?",
     "removed": true
    }
   }
