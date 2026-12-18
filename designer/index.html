@@ -200,7 +200,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 117</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 118</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -232,11 +232,12 @@ const FS=`#version 300 es
 precision highp float;
 in vec3 vN;in vec3 vP;in vec2 vU;in vec3 vO;in vec3 vON;uniform float uRF;
 uniform sampler2D uLogo;uniform sampler2D uLogo2;uniform vec4 uDecal2;uniform float uRot2;uniform float uFlip2;uniform int uUse2;uniform sampler2D uTab;uniform mat4 uM;uniform vec4 uDecal;uniform float uRot;uniform int uUseDecal;uniform float uSide;uniform float uArc;uniform float uFlip;uniform vec3 uBg;
-uniform float uTop[128];uniform vec2 uTopX;uniform float uRear[128];uniform vec2 uRearY;
-float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int k=0;k<127;k++){vec2 A=vec2(uTopX.x+float(k)*dx,uTop[k]);vec2 B=vec2(A.x+dx,uTop[k+1]);vec2 e=B-A;float t=clamp(dot(p-A,e)/dot(e,e),0.,1.);best=min(best,length(p-A-e*t));}
- {float dy=(uRearY.y-uRearY.x)/127.;for(int k=0;k<127;k++){vec2 A=vec2(uRear[k],uRearY.x+float(k)*dy);vec2 B=vec2(uRear[k+1],A.y+dy);vec2 e=B-A;float t=clamp(dot(p-A,e)/dot(e,e),0.,1.);best=min(best,length(p-A-e*t));}}   // the back of the outline (rearmost point at each height), so the stripe runs on down the back of the shell
+uniform vec4 uTop[32];uniform vec2 uTopX;uniform vec4 uRear[32];uniform vec2 uRearY;
+float topAt(int k){return uTop[k>>2][k&3];}float rearAt(int k){return uRear[k>>2][k&3];}
+float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int k=0;k<127;k++){vec2 A=vec2(uTopX.x+float(k)*dx,topAt(k));vec2 B=vec2(A.x+dx,topAt(k+1));vec2 e=B-A;float t=clamp(dot(p-A,e)/dot(e,e),0.,1.);best=min(best,length(p-A-e*t));}
+ {float dy=(uRearY.y-uRearY.x)/127.;for(int k=0;k<127;k++){vec2 A=vec2(rearAt(k),uRearY.x+float(k)*dy);vec2 B=vec2(rearAt(k+1),A.y+dy);vec2 e=B-A;float t=clamp(dot(p-A,e)/dot(e,e),0.,1.);best=min(best,length(p-A-e*t));}}   // the back of the outline (rearmost point at each height), so the stripe runs on down the back of the shell
  return best;}
-float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(uTop[i0],uTop[i0+1],t-float(i0));}
+float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(topAt(i0),topAt(i0+1),t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec4 uO1;uniform vec4 uO2;uniform vec4 uO3;uniform vec4 uOpS;uniform vec4 uOpO;uniform vec2 uDOp;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
 uniform float uFar;uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
