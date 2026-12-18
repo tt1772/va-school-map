@@ -1070,5 +1070,39 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "lee-l-sabers",
+  "name": "Lee L and sabers (red, gold outline)",
+  "school": "Lee",
+  "years": "2024, 2026",
+  "file": "logos/lee-l-sabers.png",
+  "note": "From the map logo lee.png (300x239) enlarged for the Designer. Used on Lee 2024 at x -0.1, y 0.13, size 0.3, both sides.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "lee-horseman",
+  "name": "Lee horseman (red, white outline)",
+  "school": "Lee",
+  "years": "2025",
+  "file": "logos/lee-horseman.png",
+  "note": "Sent from the chat 2026-12-18 (6717.png, transparent). Used on the Lee 2025 helmet (settings of that helmet were never saved).",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
