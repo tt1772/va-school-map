@@ -1019,5 +1019,56 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "tazewell-diamond-t-2008",
+  "name": "Tazewell diamond T, white",
+  "school": "Tazewell",
+  "years": "2008",
+  "file": "logos/tazewell-diamond-t-2008.png",
+  "note": "Sent from the chat 2026-12-18 (white on transparent PNG). Used at x -0.17, y 0.085, size 0.485, rotated -10.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "abingdon-falcon-white-1968",
+  "name": "Abingdon falcon, white outline",
+  "school": "Abingdon",
+  "years": "1968",
+  "file": "logos/abingdon-falcon-white-1968.png",
+  "note": "Sent from the chat 2026-12-18 (6987.png, white on transparent). Used on Abingdon 1968 at x -0.18, y 0.13, size 0.285, tilt 7.5.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "abingdon-falcon-navy-1971",
+  "name": "Abingdon falcon, navy",
+  "school": "Abingdon",
+  "years": "1971",
+  "file": "logos/abingdon-falcon-navy-1971.png",
+  "note": "Sent from the chat 2026-12-18 (6988.png, navy with transparent feather lines). Used on Abingdon 1971 at x -0.18, y 0.13, size 0.285, tilt 7.5.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
