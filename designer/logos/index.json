@@ -934,5 +934,90 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "powell-valley-viking",
+  "name": "Powell Valley Vikings (viking head)",
+  "school": "Powell Valley",
+  "years": "1988-2010",
+  "file": "logos/powell-valley-viking.png",
+  "note": "Sent from the chat 2026-12-18 (powellvalleyviking.png). Used on Powell Valley 1988, 1989-1991 and 2008-2010.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "coeburn-knights-script",
+  "name": "Coeburn Knights script",
+  "school": "Coeburn",
+  "years": "1988-1990, 2010",
+  "file": "logos/coeburn-knights-script.png",
+  "note": "Sent from the chat 2026-12-18 (coeburn_knights_script.png). Also used on Thomas Dale 2008.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "ji-burton-b-1997",
+  "name": "J.I. Burton orange B",
+  "school": "J.I. Burton",
+  "years": "1990, 1997",
+  "file": "logos/ji-burton-b-1997.png",
+  "note": "Sent from the chat 2026-12-18 (ji_burton_1997.png). Used on J.I. Burton 1990 and 1997.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "jj-kelly-k-white",
+  "name": "J.J. Kelly white K",
+  "school": "J.J. Kelly",
+  "years": "1990",
+  "file": "logos/jj-kelly-k-white.png",
+  "note": "Sent from the chat 2026-12-18 (jjkelly_white_K). Used on J.J. Kelly 1990.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "jj-kelly-k-red",
+  "name": "J.J. Kelly red K",
+  "school": "J.J. Kelly",
+  "years": "1987",
+  "file": "logos/jj-kelly-k-red.png",
+  "note": "Sent from the chat 2026-12-18 (jjkelly_red_k2). Used on J.J. Kelly 1987 and Kecoughtan 2008.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
