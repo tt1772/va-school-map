@@ -1104,5 +1104,22 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "tazewell-dawgs-script",
+  "name": "Tazewell Dawgs script (white)",
+  "school": "Tazewell",
+  "years": "1998-2002",
+  "file": "logos/tazewell-dawgs-script.png",
+  "note": "Sent from the chat 2026-12-19 (6992.png, transparent, white). Used on the Tazewell 1998-2002 helmet, both sides.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
