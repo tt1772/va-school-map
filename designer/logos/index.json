@@ -1121,5 +1121,39 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "lee-l-sabers-outlined",
+  "name": "Lee L and sabers, white outline",
+  "school": "Lee",
+  "years": "2024",
+  "file": "logos/lee-l-sabers-outlined.png",
+  "note": "lee-l-sabers with the tan border turned white and a white outline added around the L and sabers, to match the Lee 2026 helmet logo (2026-12-19).",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "lebanon-l-spear",
+  "name": "Lebanon L (red, white and black)",
+  "school": "Lebanon",
+  "years": "2023-2026",
+  "file": "logos/lebanon-l-spear.png",
+  "note": "The map logo lebanon.png enlarged 4x (2026-12-19). Used on Lebanon 2023, 2024, 2025-26.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
