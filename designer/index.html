@@ -201,7 +201,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 121</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 122</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -326,8 +326,8 @@ const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',flake:{c:'#fff1b8',size:25,amt:50,spark:30},shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',
  stripe:{on:false,oc:'#ffffff',ow:0,a1:100,a2:100,a3:100,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,link:true,sideAngle:'identical',tiltV:2,lAdj:{tilt:0,size:100,x:0,y:0},
- R:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012},
- L:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012}
+ R:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0},
+ L:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#c69b3c',ow:.12,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),migTilt(JSON.parse(t)))}catch(e){}
@@ -384,6 +384,8 @@ function sideBlock(k,title){
  ${colorRow(k+'.fill','Fill color','col-'+k)}
  ${colorRow(k+'.outline','Outline color','oln-'+k)}
  <div class="oln-${k}">${sliderRow(k+'.ow','Outline width',0,.3,.01)}</div>
+ ${colorRow(k+'.outline2','Second outline color (double outline)','oln2-'+k)}
+ <div class="oln2-${k}">${sliderRow(k+'.ow2','Second outline width (0 = single outline)',0,.3,.01)}</div>
  <div class="r gee-${k}"><label>G style</label><div class="v"><select data-p="${k}.gv"><option value="oval">G in a filled oval</option><option value="ring">G in a ring (no fill)</option><option value="double">G in a double ring</option><option value="bare">G only</option><option value="hollow">G only, hollow outline</option></select></div></div>
  <div class="gee-${k}">${sliderRow(k+'.gWt','G stroke thickness',.12,.3,.005)}</div>
  ${colorRow(k+'.gOval','Oval fill','geef-'+k)}
@@ -922,8 +924,9 @@ function outlineImg(b,s){
  x.drawImage(m,0,0);return c;
 }
 function monoArt(s,src){
- const base=monoMask(src),lw=Math.round(Math.max(base.width,base.height)*s.ow*.25),pad=lw+4;
+ const base=monoMask(src),lw=Math.round(Math.max(base.width,base.height)*s.ow*.25),lw2=Math.round(Math.max(base.width,base.height)*(+s.ow2||0)*.25),pad=lw+lw2+4;
  const m=rotCv(base,s.rot||0,pad),c=mk(m.width,m.height),x=c.getContext('2d');
+ if(lw2>0){const r=lw+lw2,o=tintCv(m,s.outline2),n=Math.max(24,Math.min(96,r*3));for(const f of [1,.5]){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;x.drawImage(o,Math.cos(a)*r*f,Math.sin(a)*r*f)}}}
  if(lw>0){const o=tintCv(m,s.outline),n=Math.max(16,Math.min(48,lw*4));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;x.drawImage(o,Math.cos(a)*lw,Math.sin(a)*lw)}}
  x.drawImage(tintCv(m,s.fill),0,0);return c;
 }
@@ -1021,7 +1024,7 @@ function artFor(k){
 }
 function refreshArt(k){
  if(k==='L'&&S.link){hasArt.L=false;return}
- const s=S[k],key=JSON.stringify([s.src,s.text,s.font,s.fill,s.outline,s.ow,s.bend,s.rmw,s.trim,s.mono,s.ol,s.rot,s.fr,s.two,s.fill2,s.hole,s.line,s.lw,!!ovalgCv,!!ovalcCv,!!spearCv,!!wingCv,!!abwingCv,s.gv,s.gOval,s.gRing,s.gRw,s.gRing2,s.gRw2,s.gAsp,s.gWt,!!pawCv,imgs[k]&&imgs[k].id]);
+ const s=S[k],key=JSON.stringify([s.src,s.text,s.font,s.fill,s.outline,s.ow,s.bend,s.rmw,s.trim,s.mono,s.ol,s.rot,s.fr,s.two,s.fill2,s.hole,s.line,s.lw,!!ovalgCv,!!ovalcCv,!!spearCv,!!wingCv,!!abwingCv,s.gv,s.gOval,s.gRing,s.gRw,s.gRing2,s.gRw2,s.gAsp,s.gWt,s.outline2,s.ow2,!!pawCv,imgs[k]&&imgs[k].id]);
  if(key===lastKey[k])return;lastKey[k]=key;
  let c;
  try{
@@ -1150,6 +1153,7 @@ function syncUI(){
   document.querySelectorAll('.txt-'+k).forEach(e=>e.classList.toggle('hide',src!=='text'));
   document.querySelectorAll('.col-'+k).forEach(e=>e.classList.toggle('hide',!(src==='text'||src==='paw'||src==='gee'||src==='ovalg'||src==='ovalc'||src==='spear'||src==='wing'||src==='abwing'||(src==='image'&&S[k].mono))));
   document.querySelectorAll('.oln-'+k).forEach(e=>e.classList.toggle('hide',!(src==='text'||src==='paw'||src==='gee'||src==='ovalg'||src==='ovalc'||src==='spear'||src==='wing'||src==='abwing'||(src==='image'&&(S[k].mono||S[k].ol)))));
+  document.querySelectorAll('.oln2-'+k).forEach(e=>e.classList.toggle('hide',!(src==='paw'||src==='ovalg'||src==='ovalc'||src==='spear'||src==='wing'||src==='abwing'||(src==='image'&&S[k].mono&&!S[k].line&&!S[k].two&&(!S[k].fr||S[k].fr==='none')))));
   document.querySelectorAll('.imgc-'+k).forEach(e=>e.classList.toggle('hide',!(src==='image'&&!S[k].mono)));
   document.querySelectorAll('.wc-'+k).forEach(e=>e.classList.toggle('hide',src!=='wing'));document.querySelectorAll('.bend-'+k).forEach(e=>e.classList.toggle('hide',src!=='text'));
   document.querySelectorAll('.rot-'+k).forEach(e=>e.classList.toggle('hide',!(src==='paw'||src==='gee'||src==='ovalg'||src==='ovalc'||src==='spear'||src==='wing'||src==='abwing'||src==='image')));
