@@ -201,7 +201,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 122</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 123</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -361,6 +361,7 @@ function sideBlock(k,title){
  const fo=FONT_GROUPS.map(([g,l])=>`<optgroup label="${g}">${l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</optgroup>`).join('');
  return `<fieldset id="side${k}"><legend>${title}</legend>
  <div class="r"><label>Artwork</label><div class="v"><select data-p="${k}.src"><option value="none">None</option><option value="image">Upload a logo</option><option value="paw">Tiger paw (built in)</option><option value="ovalg">Oval G (built in)</option><option value="ovalc">Oval C (built in)</option><option value="spear">Spear (built in)</option><option value="wing">Wing (built in)</option><option value="abwing">Abingdon wing (built in)</option><option value="text">Text or number</option></select></div></div>
+ <div class="bar" style="margin:0 0 4px"><button type="button" id="wbBtn${k}">Use the wishbone C (from your logo library)</button></div>
  <div class="r img-${k}"><label>Logo file</label><div class="v"><input type="file" accept="image/*" id="file${k}"></div></div>
  <div class="r img-${k}"><label>Crop</label><div class="v"><button type="button" data-crop="${k}">Crop this logo</button></div></div>
  <div class="r img-${k}"><label>Saved logos</label><div class="v"><select id="mlSel${k}" aria-label="My saved logos"><option value="">No saved logos yet</option></select></div></div>
@@ -1683,6 +1684,11 @@ async function mlDelete(k){
  busy=false;armMl=null;
 }
 for(const k of ['R','L']){$('#mlSel'+k).onchange=()=>mlBtns(k);$('#mlSave'+k).onclick=()=>mlSave(k);$('#mlUse'+k).onclick=()=>mlUse(k);$('#mlDel'+k).onclick=()=>mlDelete(k)}
+for(const k of ['R','L']){$('#wbBtn'+k).onclick=()=>{
+ if(k==='L'&&S.link){$('#note').textContent='Turn off "Left side uses the right side\'s artwork" first, then use the wishbone C on the left.';return}
+ const sel=$('#mlSel'+k);
+ if(![...sel.options].some(o=>o.value==='lib:wishbone-c-white')){$('#note').textContent='The wishbone C is not loaded from the logo library yet. Wait a moment and tap again.';return}
+ sel.value='lib:wishbone-c-white';mlBtns(k);mlUse(k)}}
 rebuildMl();
 (async()=>{try{const r=await fetch('logos/index.json');if(!r.ok)throw 0;const a=await r.json();LIB=a.filter(x=>x&&x.id&&x.file&&x.name).map(x=>({id:'lib:'+x.id,name:x.name,lib:true,url:x.file,opts:x.opts||{},school:x.school||'',years:x.years||''}));rebuildMl()}catch(e){}})();
 loadBases();startSaved();
