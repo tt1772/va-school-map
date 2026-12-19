@@ -1155,5 +1155,39 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "marion-m-white-1966",
+  "name": "Marion M, white",
+  "school": "Marion",
+  "years": "1966",
+  "file": "logos/marion-m-white-1966.png",
+  "note": "Sent from the chat 2026-12-19 (6994.png, white, transparent). Used on Marion 1966.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
+ },
+ {
+  "id": "marion-m-red-1976",
+  "name": "Marion M, red",
+  "school": "Marion",
+  "years": "1976",
+  "file": "logos/marion-m-red-1976.png",
+  "note": "Sent from the chat 2026-12-19 (6999.png, red, transparent). Used on Marion 1976.",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
