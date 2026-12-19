@@ -201,7 +201,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 120</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 121</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -604,7 +604,7 @@ $('#ctl').innerHTML=`
  <div class="bar hide" style="margin:0" id="undoBar"><button type="button" id="undoLoad">Undo load</button></div>
 </div></details>
 <details open><summary>Helmet colors</summary><div class="in">
- <div class="r"><label>Helmet model</label><div class="v"><select data-p="model"><option value="victor">Victor, 2015 to now</option><option value="vsr4">VSR-4, 1993 to 2014</option><option value="vsr80">80s cage, 1978 to 1992</option><option value="vsr70">Two-bar, 1960 to 1977</option></select></div></div>
+ <div class="r"><label>Helmet model</label><div class="v"><select data-p="model"><option value="victor">Victor, 2016 to now</option><option value="vsr4">VSR-4, 1990 to 2015</option><option value="vsr80">80s cage, 1974 to 1989</option><option value="vsr70">Two-bar, 1960 to 1973</option></select></div></div>
  <div class="hint" id="modelHint">On the VSR-4, "Front bracket" also colors the back bumper and the face-mask clips.</div>
  ${chkRow('seam','Center seam (a raised line over the top)','seamRow')}
  ${colorRow('shell','Shell')}
@@ -1442,13 +1442,13 @@ const SCHOOL_LIST=[["washington-abingdon-high-school","Abingdon High School","Wa
  function ready(){const s=pick(),f=+$('#subFrom').value,t=$('#subTo').value.trim()?+$('#subTo').value:f;return !!s&&f>=1900&&f<=2035&&t>=f&&t<=2035}
  const upd=()=>{$('#subMake').disabled=!ready();$('#subText').disabled=!ready();$('#subSend').disabled=!ready()};
  for(const id of ['#subSchool','#subFrom','#subTo'])$(id).addEventListener('input',upd);
- // Typing a first year picks the two-bar (1960-77) or the 80s cage (1978-92). Leaving those years puts the earlier helmet back, unless another one was chosen by hand.
+ // Typing a first year picks the two-bar (1960-73), the 80s cage (1974-89) or the VSR-4 (1990-2015). Leaving those years puts the earlier helmet back, unless another one was chosen by hand.
  let beforeEra=null,eraSet=null;
- const ERA_NAME={vsr70:'the two-bar',vsr80:'the 80s cage'};
+ const ERA_NAME={vsr70:'the two-bar',vsr80:'the 80s cage',vsr4:'the VSR-4'};
  function setEraModel(m){S.model=m;modelStraps();syncUI();changed()}
  $('#subFrom').addEventListener('input',()=>{
   const v=$('#subFrom').value.trim();if(!/^\d{4}$/.test(v))return;
-  const y=+v,era=y>=1960&&y<=1977?'vsr70':y>=1978&&y<=1992?'vsr80':null;
+  const y=+v,era=y>=1960&&y<=1973?'vsr70':y>=1974&&y<=1989?'vsr80':y>=1990&&y<=2015?'vsr4':null;
   if(era){if(S.model!==era&&(beforeEra===null||S.model===eraSet)){if(beforeEra===null)beforeEra=S.model;eraSet=era;setEraModel(era);msg('I switched to '+ERA_NAME[era]+' for '+y+'. You can change it under Helmet model.')}}
   else if(beforeEra!==null){const m=beforeEra,was=eraSet;beforeEra=eraSet=null;if(S.model===was){setEraModel(m);msg('')}}
  });
@@ -1498,7 +1498,7 @@ const SCHOOL_LIST=[["washington-abingdon-high-school","Abingdon High School","Wa
    }
    const sub={format:'helmet-submission-1',school_id:sc[0],school_name:sc[1],county:sc[2],first_year:from,last_year:to,note:$('#subNote').value.trim(),model:S.model,seam:!!S.seam,logos,made:new Date().toISOString(),
     suggested_manifest:from+','+from+'_3d,,'+to,
-    warning:(from<=2014&&modelId()!=='vsr4')?'Years before 2015 normally use the VSR-4 model.':((from>=2015&&modelId()==='vsr4')?'Years from 2015 normally use the Victor model.':'')};
+    warning:(()=>{const want=from>=2016?'victor':from>=1990?'vsr4':from>=1974?'vsr80':from>=1960?'vsr70':null;return want&&S.model!==want?'Years from '+from+' normally use the '+({victor:'Victor (2016 on)',vsr4:'VSR-4 (1990-2015)',vsr80:'80s cage (1974-89)',vsr70:'two-bar (1960-73)'})[want]+' model.':''})()};
    files.unshift({name:'settings.json',data:enc.encode(settings)});
    files.unshift({name:'submission.json',data:enc.encode(JSON.stringify(sub,null,1))});
    files.push({name:'README.txt',data:enc.encode('Helmet submission made with the Helmet Designer.\nSchool: '+sc[3]+' ['+sc[0]+']\nYears: '+from+(to!==from?' to '+to:'')+'\nUpload this zip to Claude. submission.json has the school id and years, settings.json is the design, logos/ has the uploaded logo pictures (when there are any), preview_*.png show what the designer drew.\n')});
