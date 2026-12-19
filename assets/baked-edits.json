@@ -10,6 +10,15 @@
    }
   }
  },
+ "bristol-virginia-high-school": {
+  "asked": {},
+  "done": {
+   "2022_3d@2022": {
+    "key": "2022_3d@2022",
+    "year": 2020
+   }
+  }
+ },
  "carroll-carroll-county-high-school": {
   "asked": {},
   "done": {
@@ -19,13 +28,24 @@
    },
    "2000_3d@2000": {
     "key": "2000_3d@2000",
-    "until": 2001
+    "until": 2007,
+    "year": 1999
    }
   }
  },
  "dickenson-clintwood-high-school": {
   "asked": {},
   "done": {
+   "1980_3d@1980": {
+    "key": "1980_3d@1980",
+    "until": 1980
+   },
+   "1991_3d@1991": {
+    "key": "1991_3d@1991",
+    "note": "and 1994",
+    "until": 1992,
+    "year": 1990
+   },
    "c2008_mg@2008": {
     "key": "c2008_mg@2008",
     "until": 2011
@@ -58,6 +78,25 @@
    }
   }
  },
+ "floyd-floyd-county-high-school": {
+  "asked": {},
+  "done": {
+   "c2008_mg@2008": {
+    "key": "c2008_mg@2008",
+    "year": 2005
+   }
+  }
+ },
+ "grayson-grayson-county-high-school": {
+  "asked": {},
+  "done": {
+   "2001_v2@2001": {
+    "key": "2001_v2@2001",
+    "until": 2003,
+    "year": 1999
+   }
+  }
+ },
  "hampton-kecoughtan-high-school": {
   "asked": {},
   "done": {
@@ -66,6 +105,15 @@
     "key": "2026@2026",
     "until": 2008,
     "year": 2008
+   }
+  }
+ },
+ "montgomery-blacksburg-high-school": {
+  "asked": {},
+  "done": {
+   "1979_3d@1979": {
+    "key": "1979_3d@1979",
+    "year": 1978
    }
   }
  },
@@ -86,6 +134,20 @@
    }
   }
  },
+ "russell-lebanon-high-school": {
+  "asked": {},
+  "done": {
+   "2023_3d@2023": {
+    "key": "2023_3d@2023",
+    "year": 2022
+   },
+   "c2008_mg@2008": {
+    "key": "c2008_mg@2008",
+    "until": 2011,
+    "year": 2001
+   }
+  }
+ },
  "scott-gate-city-high-school": {
   "asked": {},
   "done": {
@@ -97,9 +159,19 @@
     "key": "1980@1980",
     "year": 1978
    },
+   "1996_v2@1996": {
+    "key": "1996_v2@1996",
+    "removed": true
+   },
+   "1996_v2@1998": {
+    "key": "1996_v2@1998",
+    "until": 2008,
+    "year": 1996
+   },
    "1997_v2@1997": {
     "key": "1997_v2@1997",
-    "note": "Powder Blue variant"
+    "note": "Powder Blue variant",
+    "removed": true
    },
    "2010_dbx@2010": {
     "key": "2010_dbx@2010",
@@ -112,12 +184,20 @@
    "2026_3d@2026": {
     "key": "2026_3d@2026",
     "year": 2024
+   },
+   "c2008_mg@2008": {
+    "key": "c2008_mg@2008",
+    "removed": true
    }
   }
  },
  "smyth-chilhowie-high-school": {
   "asked": {},
   "done": {
+   "1967_3d@1967": {
+    "key": "1967_3d@1967",
+    "until": 1970
+   },
    "1999@1999": {
     "key": "1999@1999",
     "until": 2000
@@ -125,6 +205,16 @@
    "c2008_mg@2008": {
     "key": "c2008_mg@2008",
     "until": 2012
+   }
+  }
+ },
+ "smyth-marion-senior-high-school": {
+  "asked": {},
+  "done": {
+   "2012_v2@2012": {
+    "key": "2012_v2@2012",
+    "note": "Increase logo size by 25%",
+    "until": 2013
    }
   }
  },
@@ -153,6 +243,10 @@
    "2007@2007": {
     "key": "2007@2007",
     "until": 2008
+   },
+   "2026_3d@2026": {
+    "key": "2026_3d@2026",
+    "year": 2023
    },
    "c2008_mg@2008": {
     "key": "c2008_mg@2008",
@@ -238,6 +332,15 @@
    "undated-fortchiswell_local@?": {
     "key": "undated-fortchiswell_local@?",
     "removed": true
+   }
+  }
+ },
+ "wythe-rural-retreat-high-school": {
+  "asked": {},
+  "done": {
+   "2008_3d@2008": {
+    "key": "2008_3d@2008",
+    "year": 2005
    }
   }
  }
