@@ -36,6 +36,16 @@
  "dickenson-clintwood-high-school": {
   "asked": {},
   "done": {
+   "1974_local@1974": {
+    "key": "1974_local@1974",
+    "note": "76 - more oval, non-serif C",
+    "until": 1976,
+    "year": 1973
+   },
+   "1978_hh@1978": {
+    "key": "1978_hh@1978",
+    "year": 1977
+   },
    "1980_3d@1980": {
     "key": "1980_3d@1980",
     "until": 1980
@@ -131,6 +141,15 @@
    "undated_fs@?": {
     "key": "undated_fs@?",
     "removed": true
+   }
+  }
+ },
+ "norton-j-i-burton-high-school": {
+  "asked": {},
+  "done": {
+   "1990_3d@1990": {
+    "key": "1990_3d@1990",
+    "year": 1988
    }
   }
  },
@@ -281,6 +300,19 @@
  "wise-coeburn-high-school": {
   "asked": {},
   "done": {
+   "1989@1989": {
+    "key": "1989@1989",
+    "removed": true
+   },
+   "1989@1994": {
+    "key": "1989@1994",
+    "until": 1995,
+    "year": 1989
+   },
+   "1990_3d@1990": {
+    "key": "1990_3d@1990",
+    "removed": true
+   },
    "2006@2006": {
     "key": "2006@2006",
     "until": 2009
@@ -301,6 +333,15 @@
    "2025_3d@2025": {
     "key": "2025_3d@2025",
     "year": 2024
+   }
+  }
+ },
+ "wise-st-paul-high-school": {
+  "asked": {},
+  "done": {
+   "1995_3d@1995": {
+    "key": "1995_3d@1995",
+    "year": 1992
    }
   }
  },
