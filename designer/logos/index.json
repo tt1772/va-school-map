@@ -1359,5 +1359,22 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "thomas-walker-tw-white",
+  "name": "Thomas Walker TW, white outline",
+  "school": "Thomas Walker",
+  "years": "1996-1997",
+  "file": "logos/thomas-walker-tw-white.png",
+  "note": "Sent from the chat 2026-12-21 (7062.png, white outline on transparent, 962x998 as sent). Used on Thomas Walker 1996-1997 at x -0.165, y 0.10, size 0.355, tilt 11.5, same file both sides (link on).",
+  "opts": {
+   "mono": false,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
