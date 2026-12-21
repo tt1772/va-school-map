@@ -1393,5 +1393,39 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "gate-city-gc-oval-1979",
+  "name": "Gate City GC oval, blue",
+  "school": "Gate City",
+  "years": "1979",
+  "file": "logos/gate-city-gc-oval-1979.png",
+  "note": "Sent from the chat 2026-12-21 (7065.png, 2092x1164, blue on transparent as sent). Used on Gate City 1979 at x -.165, y .085, size .44, tilt 9, one-color #00308f with outline, same file both sides (link on, mirrored tilt).",
+  "opts": {
+   "mono": true,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0.01
+  }
+ },
+ {
+  "id": "gate-city-devil-head-navy",
+  "name": "Gate City devil head, navy",
+  "school": "Gate City",
+  "years": "1969-1972",
+  "file": "logos/gate-city-devil-head-navy.png",
+  "note": "Sent from the chat 2026-12-21 (7066.png, 1680x2480, navy line art on transparent as sent). Used on Gate City 1969-1972 at x -.125, y .085, size .235, tilt 11.5, one-color #00308f, same file both sides (link on).",
+  "opts": {
+   "mono": true,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
