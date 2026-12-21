@@ -1376,5 +1376,22 @@
    "ol": false,
    "ow": 0
   }
+ },
+ {
+  "id": "wishbone-c-closed-flat",
+  "name": "Wishbone C, closed oval (flat ends, no hairline tips)",
+  "school": "",
+  "years": "",
+  "file": "logos/wishbone-c-closed-flat.png",
+  "note": "Made from the white wishbone C (7013.png) in the chat 2026-12-21: left spike smoothed round, terminal hairline tips removed, terminals extended around the oval until nearly touching, flat straight-cut ends. Same 1024x681 size and margins as Wishbone C white. Use with One-color logo ticked to recolor, outline, or double outline.",
+  "opts": {
+   "mono": true,
+   "two": false,
+   "hole": false,
+   "line": false,
+   "rmw": false,
+   "ol": false,
+   "ow": 0
+  }
  }
 ]
