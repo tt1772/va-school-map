@@ -244,7 +244,7 @@ float outlineDist(vec2 p){float dx=(uTopX.y-uTopX.x)/127.;float best=9.;for(int 
 float yTopAt(float x){float t=clamp((x-uTopX.x)/(uTopX.y-uTopX.x),0.,1.)*127.;int i0=int(min(floor(t),126.));return mix(topAt(i0),topAt(i0+1),t-float(i0));}
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uSO;uniform vec4 uO1;uniform vec4 uO2;uniform vec4 uO3;uniform vec4 uOpS;uniform vec4 uOpO;uniform vec2 uDOp;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec4 uWing;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uDist;uniform float uPxU;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
-uniform float uFar;uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
+uniform float uFar;uniform float uTexOn;uniform sampler2D uNrm;uniform sampler2D uShd;uniform vec2 uTexK;uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
 vec3 hash33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 out vec4 o;
 float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
@@ -267,6 +267,8 @@ vec2 DPOS(vec4 D,float rt){vec2 p=vO.xy-D.xy;if(uArc>2.5){float zc=uSide*.39*sqr
 void main(){
  if(vO.y<uClipY)discard;
  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
+ float shd=1.;
+ if(uTexOn>.5){vec2 tuv=vec2(vU.x,1.-vU.y);vec3 dp1=dFdx(vP),dp2=dFdy(vP);vec2 du1=dFdx(vU),du2=dFdy(vU);vec3 d2p=cross(dp2,n),d1p=cross(n,dp1);vec3 Tt=d2p*du1.x+d1p*du2.x,Bt=d2p*du1.y+d1p*du2.y;float im=inversesqrt(max(max(dot(Tt,Tt),dot(Bt,Bt)),1e-20));vec3 tn=texture(uNrm,tuv).xyz*2.-1.;float cw=1.-smoothstep(.09,.14,vO.y);tn.xy*=uTexK.x*cw;n=normalize(mat3(Tt*im,Bt*im,n)*tn);shd=mix(1.,texture(uShd,tuv).r,uTexK.y*mix(.2,1.,cw));}   // the crown's UVs do not line up with the seller's maps, so up there the shell keeps its own modelled panels   // leather models: the seller's surface texture (grain, stitching, wear) lights the shell
  vec3 V=vec3(0.,0.,1.);
  vec3 baseF=uCol;
  if(uFadeP.x>.5){float u;float d=uFadeP.y;   // two-tone shell: how far along the chosen direction this point is, 0 at the start side to 1 at the far side
@@ -316,6 +318,7 @@ void main(){
   else{vec3 rb=.5+.5*cos(6.28318*(vec3(0.,.33,.67)+fres*1.6+n.x*.9+n.y*.6));cf=base*d*.8+e*.5*tint;cf=mix(cf,cf*(.55+.9*rb),.6)+rb*.06;}   // foil: rainbow sheen that shifts with the angle
   cf+=vec3(pow(max(dot(n,H),0.),90.))*.8;
   c=mix(c,cf,clamp(fo*1.1,0.,1.));}
+ c*=shd;
  if(uFar>.5)c*=mix(.62,1.,smoothstep(-.28,-.10,vP.z));
  o=vec4(c,1.);}`;
 const $=s=>document.querySelector(s);
@@ -346,9 +349,9 @@ function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.is
 let autoStraps=false,autoMask=false;
 const OLD_MASK_GRAY='#9ea3a7';
 function modelStraps(){
- if(S.model==='vsr80'||S.model==='vsr70'){if(S.mask.toLowerCase()==='#0c0c0e'){S.mask=OLD_MASK_GRAY;autoMask=true}}
+ if(S.model==='vsr80'||S.model==='vsr70'||S.model==='vsr50'||S.model==='vsr41'){if(S.mask.toLowerCase()==='#0c0c0e'){S.mask=OLD_MASK_GRAY;autoMask=true}}
  else if(autoMask){if(S.mask.toLowerCase()===OLD_MASK_GRAY)S.mask='#0c0c0e';autoMask=false}
- if(S.model==='vsr4'||S.model==='vsr80'||S.model==='vsr70'){if(S.straps.toLowerCase()==='#0e0e10'){S.straps='#ffffff';autoStraps=true}}
+ if(S.model==='vsr4'||S.model==='vsr80'||S.model==='vsr70'||S.model==='vsr50'||S.model==='vsr40'||S.model==='vsr41'){if(S.straps.toLowerCase()==='#0e0e10'){S.straps='#ffffff';autoStraps=true}}
  else if(autoStraps){if(S.straps.toLowerCase()==='#ffffff')S.straps='#0e0e10';autoStraps=false}
 }
 const getP=(o,p)=>p.split('.').reduce((x,k)=>x[k],o);
@@ -714,10 +717,12 @@ async function initGL(){
  for(const k of ['R','L']){tex[k]=gl.createTexture();tex2[k]=gl.createTexture()}
 }
 const MODELS={},loading={};
-const modelId=()=>(S.model==='vsr4'||S.model==='vsr80'||S.model==='vsr70')?'vsr4':'victor';
-const FILES={victor:'model.json',vsr4:'model-vsr4.json',vsr4s:'model-vsr4-seam.json',vsr4e:'model-vsr4-80s.json',vsr4t:'model-vsr4-twobar.json'};
-const meshId=()=>S.model==='vsr70'?'vsr4t':S.model==='vsr80'?'vsr4e':(modelId()==='vsr4'&&S.seam?'vsr4s':modelId());   // the center seam is its own copy of the VSR-4 shape
+const modelId=()=>(S.model==='vsr4'||S.model==='vsr80'||S.model==='vsr70'||S.model==='vsr50'||S.model==='vsr40'||S.model==='vsr41')?'vsr4':'victor';
+const FILES={victor:'model.json',vsr4:'model-vsr4.json',vsr4s:'model-vsr4-seam.json',vsr4e:'model-vsr4-80s.json',vsr4t:'model-vsr4-twobar.json',vsr5:'model-vsr5.json',lth0:'model-lth0.json',lth1:'model-lth1.json'};
+const meshId=()=>S.model==='vsr40'?'lth0':S.model==='vsr41'?'lth1':S.model==='vsr50'?'vsr5':S.model==='vsr70'?'vsr4t':S.model==='vsr80'?'vsr4e':(modelId()==='vsr4'&&S.seam?'vsr4s':modelId());   // the center seam is its own copy of the VSR-4 shape
 function loadModel(id){return loading[id]||(loading[id]=readModel(id).catch(e=>{delete loading[id];throw e}))}
+const TEXK={n:1,s:.85};
+async function loadTexImg(f){const r=await fetch(f);if(!r.ok)throw new Error('texture missing');const bm=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'});const t=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.activeTexture(gl.TEXTURE0);return t}
 async function readModel(id){
  const res=await fetch(FILES[id]);if(!res.ok)throw new Error('model file missing');
  const m=await res.json(),ab=await gunzip(m.b64),seg=m.let?m.seg:SEG;
@@ -734,13 +739,14 @@ async function readModel(id){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);lets.push(t)}
   gl.activeTexture(gl.TEXTURE0);
  }
+ let texN=null,texS=null;if(m.tex){texN=await loadTexImg(m.tex.n);texS=await loadTexImg(m.tex.s)}
  gl.bindVertexArray(null);
  const pos=new Float32Array(ab,0,m.nv*6),idx=new Uint32Array(ab,m.nv*24,m.ni),a0=seg[0][1]*3,a1=(seg[0][1]+seg[0][2])*3;
  const T=new Float32Array(64),F=new Float32Array(64);let x0=9,x1=-9,y0=9,y1=-9;
  for(let k=a0;k<a1;k++){const v=idx[k]*6,x=pos[v],y=pos[v+1],z=Math.abs(pos[v+2]);
   const bx=Math.max(0,Math.min(63,Math.floor((x+.5)*63.99))),by=Math.max(0,Math.min(63,Math.floor((y+.4)/.8*63.99)));
   if(z>T[bx])T[bx]=z;if(z>F[by])F[by]=z;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- MODELS[id]={vao,seg,lets,sil:{x0,x1,y0,y1,top:T,front:F}};
+ MODELS[id]={vao,seg,lets,texN,texS,sil:{x0,x1,y0,y1,top:T,front:F}};
  if(id===meshId())Object.assign(SIL,MODELS[id].sil);
 }
 function upload(k,canvas,T){
@@ -763,7 +769,7 @@ function render(cfg){
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
  gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform1f(U('uWS'),cfg.wingEase||0);gl.uniform1f(U('uWH'),cfg.wingLift||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
-  gl.uniform1f(U('uLetOn'),lt?1:0);gl.uniform1f(U('uFar'),((cfg.model==='vsr4e'||cfg.model==='vsr4t')&&name==='mask')?1:0);if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
+  gl.uniform1f(U('uLetOn'),lt?1:0);gl.uniform1f(U('uFar'),((cfg.model==='vsr4e'||cfg.model==='vsr4t'||cfg.model==='vsr5'||cfg.model==='lth1')&&name==='mask')?1:0);gl.uniform1i(U('uNrm'),5);gl.uniform1i(U('uShd'),6);{const tx=md.texN&&name!=='mask';gl.uniform1f(U('uTexOn'),tx?1:0);if(tx){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,md.texN);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,md.texS);gl.activeTexture(gl.TEXTURE0);gl.uniform2f(U('uTexK'),TEXK.n,TEXK.s)}}if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
   gl.uniform3f(U('uCol'),c[0],c[1],c[2]);gl.uniform1f(U('uGloss'),c[3]);gl.uniform1f(U('uMetal'),c[4]);gl.uniform1f(U('uClipY'),(cfg.model==='victor'&&i===17)?-.296:-9);gl.uniform1f(U('uFoldR'),cfg.foldR||.30);
   gl.uniform4f(U('uWing'),0,0,0,0);
@@ -1177,7 +1183,7 @@ function syncUI(){
  $('#fadeRows').classList.toggle('hide',!S.shell2.on);
  $('#flakeRows').classList.toggle('hide',S.finish!=='flake');
  $('#modelHint').classList.toggle('hide',modelId()!=='vsr4');
- document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4'||S.model==='vsr80'||S.model==='vsr70');
+ document.querySelector('.seamRow').classList.toggle('hide',modelId()!=='vsr4'||S.model==='vsr80'||S.model==='vsr70'||S.model==='vsr50'||S.model==='vsr40'||S.model==='vsr41');
  if(MODELS[meshId()])Object.assign(SIL,MODELS[meshId()].sil);
  $('#stripeBox').classList.toggle('hide',!S.stripe.on);
  for(const n of [1,2,3]){const e=document.querySelector('.sb'+n);if(e)e.classList.toggle('hide',!stEn(S.stripe,n));const ol=document.querySelector('.ol'+n);if(ol&&S.stripe['o'+n])ol.classList.toggle('hide',!S.stripe['o'+n].on)}
