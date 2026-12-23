@@ -114,6 +114,7 @@ h1{font:600 26px/1.1 "Space Grotesk",Inter,sans-serif;margin:0 0 4px;letter-spac
 .stage{position:sticky;top:8px;min-width:0}
 @media(max-width:900px){.wrap{display:block}.stage{display:contents}.pin{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:6px 0 2px;box-shadow:-16px 0 0 var(--bg),16px 0 0 var(--bg)}.pair canvas{aspect-ratio:16/10;object-fit:cover}.cap{margin:3px 0 4px;font-size:11px}.bar{margin-top:8px}}
 .pair{display:grid;grid-template-columns:1fr 1fr;background:var(--stage);border-radius:14px;overflow:hidden}
+.ts{display:grid;gap:9px}.ts-chips{display:flex;flex-wrap:wrap;gap:6px}.ts-chips:empty{display:none}.ts-chips button{padding:5px 11px;font-size:12px;border-radius:999px}.ts-fav{flex:none;padding:6px 10px;font-size:16px;line-height:1}.ts-fav.on{color:#d49a00}
 .pair.drag canvas{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.pair.drag.grabbing canvas{cursor:grabbing}
 .pair[data-v=R]{grid-template-columns:1fr}.pair[data-v=L]{grid-template-columns:1fr}.pair[data-v=R] #cL,.pair[data-v=L] #cR{display:none}.cap.one-r span:last-child,.cap.one-l span:first-child{display:none}.cap.one-r,.cap.one-l{grid-template-columns:1fr}
 .pair canvas{width:100%;height:auto;aspect-ratio:4/3;display:block}
@@ -744,6 +745,65 @@ $('#ctl').innerHTML=`
   const h=pickAt(k,cvEl,e.clientX,e.clientY);if(!h)return;const t=whichLayer(k,h);if(!t)return;
   e.preventDefault();const ly=layer(k,t),o=ly.get();ly.set({size:cl(o.size*Math.exp(-e.deltaY*.0015),ly.min,ly.max)});apply();
  },{passive:false});
+})();
+
+/* ---------- Past and saved helmets: search, then School, then Year; favorites and recent ---------- */
+(function(){
+ const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ function twoStep(selId,favKey,recKey){
+  const sel=document.getElementById(selId);if(!sel||sel.dataset.ts)return;sel.dataset.ts='1';
+  const row=sel.closest('.r');if(!row)return;
+  const box=document.createElement('div');box.className='ts';
+  box.innerHTML='<div class="r"><label>Search</label><div class="v"><input type="text" class="ts-q" placeholder="Type part of a school name" autocomplete="off" aria-label="Search schools"></div></div><div class="r"><label>School</label><div class="v"><select class="ts-s" aria-label="School"></select></div></div><div class="r"><label>Year</label><div class="v"><select class="ts-y" aria-label="Year"></select><button type="button" class="ts-fav" aria-label="Favorite" title="Star this helmet">\u2606</button></div></div><div class="ts-chips" aria-label="Favorites and recent"></div>';
+  row.parentNode.insertBefore(box,row);
+  const q=box.querySelector('.ts-q'),ss=box.querySelector('.ts-s'),ys=box.querySelector('.ts-y'),fv=box.querySelector('.ts-fav'),chips=box.querySelector('.ts-chips');
+  let groups=[],label=new Map();
+  const nice=(g,t)=>t.startsWith(g.label+' ')?t.slice(g.label.length+1):t;
+  function readGroups(){
+   groups=[...sel.querySelectorAll('optgroup')].map(g=>({label:g.label,opts:[...g.children].map(o=>({v:o.value,t:o.textContent}))}));
+   label=new Map();groups.forEach(g=>g.opts.forEach(o=>label.set(o.v,o.t)));
+  }
+  function fillSchools(keep){
+   const f=q.value.trim().toLowerCase(),list=groups.filter(g=>!f||g.label.toLowerCase().includes(f)||g.opts.some(o=>o.t.toLowerCase().includes(f)));
+   ss.innerHTML='';const first=sel.disabled&&!groups.length?(sel.options[0]?sel.options[0].textContent:'Loading\u2026'):(groups.length?(list.length?'Choose a school\u2026 ('+list.length+')':'No school matches'):(sel.options[0]?sel.options[0].textContent:'Nothing here'));
+   ss.add(new Option(first,''));
+   for(const g of list)ss.add(new Option(g.label+' ('+g.opts.length+')',g.label));
+   ss.disabled=sel.disabled||!list.length;
+   if(keep&&list.some(g=>g.label===keep))ss.value=keep;else if(f&&list.length===1)ss.value=list[0].label;
+  }
+  function fillYears(keepV){
+   const g=groups.find(x=>x.label===ss.value);ys.innerHTML='';
+   if(!g){ys.add(new Option('Pick a school',''));ys.disabled=true;return}
+   ys.add(new Option(g.opts.length>1?'Choose a year\u2026':'Choose\u2026',''));
+   for(const o of g.opts)ys.add(new Option(nice(g,o.t),o.v));
+   ys.disabled=false;
+   if(keepV&&g.opts.some(o=>o.v===keepV))ys.value=keepV;else if(g.opts.length===1)ys.value=g.opts[0].v;
+  }
+  function pushSel(){if(sel.value!==ys.value){sel.value=ys.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}star()}
+  function groupOf(v){const g=groups.find(x=>x.opts.some(o=>o.v===v));return g?g.label:''}
+  function sync(){ // follow the hidden list (it is loaded later, and other code sets it)
+   readGroups();{const empty=!groups.length;box.classList.toggle('hide',empty);row.classList.toggle('hide',!empty)}const cur=sel.value,gl=cur?groupOf(cur):'';
+   fillSchools(gl||ss.value);if(gl&&ss.value!==gl){q.value='';fillSchools(gl)}
+   fillYears(cur);if(cur&&ys.value!==cur)ys.value='';
+   star();chipsDraw();
+  }
+  const favs=()=>LSg(favKey,[]),recs=()=>LSg(recKey,[]);
+  function star(){const v=sel.value,on=!!v&&favs().includes(v);fv.classList.toggle('on',on);fv.textContent=on?'\u2605':'\u2606';fv.disabled=!v}
+  function chipsDraw(){
+   chips.innerHTML='';const f=favs().filter(v=>label.has(v)),r=recs().filter(v=>label.has(v)&&!f.includes(v)).slice(0,6);
+   for(const v of f.concat(r)){const b=document.createElement('button');b.type='button';b.textContent=(f.includes(v)?'\u2605 ':'')+label.get(v);b.addEventListener('click',()=>{sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));q.value='';sync()});chips.appendChild(b)}
+  }
+  q.addEventListener('input',()=>{fillSchools(ss.value);fillYears('')});
+  ss.addEventListener('change',()=>{fillYears('');pushSel()});
+  ys.addEventListener('change',pushSel);
+  fv.addEventListener('click',()=>{const v=sel.value;if(!v)return;let f=favs();f=f.includes(v)?f.filter(x=>x!==v):[v].concat(f);LSs(favKey,f);star();chipsDraw()});
+  sel.addEventListener('change',()=>{if(ys.value!==sel.value)sync();else star()});
+  new MutationObserver(sync).observe(sel,{childList:true,attributes:true,attributeFilter:['disabled']});
+  window['tsRecent_'+selId]=()=>{const v=sel.value;if(!v)return;LSs(recKey,[v].concat(recs().filter(x=>x!==v)).slice(0,12));chipsDraw()};
+  sync();
+ }
+ twoStep('baseSel','hd-fav-bases','hd-rec-bases');twoStep('savedSel','hd-fav-saved','hd-rec-saved');
+ for(const [btn,sid] of [['baseLoad','baseSel'],['savedLoad','savedSel']]){const b=document.getElementById(btn);if(b)b.addEventListener('click',()=>{const f=window['tsRecent_'+sid];if(f)f()})}
 })();
 
 /* ---------- menu tabs: one group of controls at a time ---------- */
