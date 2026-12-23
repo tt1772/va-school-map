@@ -75,6 +75,15 @@
    }
   }
  },
+ "dickenson-haysi-high-school": {
+  "asked": {},
+  "done": {
+   "1989_3d@1988": {
+    "key": "1989_3d@1988",
+    "year": 1987
+   }
+  }
+ },
  "dickenson-ridgeview-high-school": {
   "asked": {},
   "done": {
@@ -346,6 +355,23 @@
    "2025_3d@2025": {
     "key": "2025_3d@2025",
     "year": 2024
+   }
+  }
+ },
+ "wise-powell-valley-high-school": {
+  "asked": {},
+  "done": {
+   "1989_3d@1989": {
+    "key": "1989_3d@1989",
+    "removed": true
+   },
+   "1990_3d@1990": {
+    "key": "1990_3d@1990",
+    "year": 1989
+   },
+   "2008_3d@2008": {
+    "key": "2008_3d@2008",
+    "year": 1994
    }
   }
  },
