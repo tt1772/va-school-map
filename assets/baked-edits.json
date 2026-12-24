@@ -13,6 +13,14 @@
  "bristol-virginia-high-school": {
   "asked": {},
   "done": {
+   "2012_3d@2012": {
+    "key": "2012_3d@2012",
+    "until": 2013
+   },
+   "2013_3d@2013": {
+    "key": "2013_3d@2013",
+    "year": 2014
+   },
    "2022_3d@2022": {
     "key": "2022_3d@2022",
     "year": 2020
@@ -175,7 +183,7 @@
    },
    "c2008_mg@2008": {
     "key": "c2008_mg@2008",
-    "until": 2011,
+    "until": 2013,
     "year": 2001
    }
   }
@@ -194,6 +202,7 @@
    },
    "1980@1980": {
     "key": "1980@1980",
+    "removed": true,
     "year": 1978
    },
    "1996_v2@1996": {
@@ -209,6 +218,10 @@
     "key": "1997_v2@1997",
     "note": "Powder Blue variant",
     "removed": true
+   },
+   "2010_3d@2010": {
+    "key": "2010_3d@2010",
+    "until": 2013
    },
    "2010_dbx@2010": {
     "key": "2010_dbx@2010",
@@ -266,9 +279,17 @@
    }
   }
  },
+ "tazewell-richlands-high-school": {
+  "asked": {},
+  "done": {}
+ },
  "washington-abingdon-high-school": {
   "asked": {},
   "done": {
+   "1989@1989": {
+    "key": "1989@1989",
+    "removed": true
+   },
    "1994@1994": {
     "key": "1994@1994",
     "until": 1996
