@@ -150,6 +150,7 @@ textarea{width:100%;min-height:120px;padding:8px;border:1px solid var(--line);bo
 fieldset{border:1px solid var(--line);border-radius:10px;margin:0;padding:10px 12px 12px;display:grid;gap:9px;min-width:0}
 legend{padding:0 6px;font-weight:600;font-size:13px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px}
+.lm{display:grid;gap:7px;border:1px dashed var(--line);border-radius:9px;padding:9px 10px}.lm b{font-size:13px}.lm button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.lmon{opacity:.45}
 .hint{font-size:12px;color:var(--muted)}
 .eye{padding:5px 7px;line-height:0;flex:none}
 .eye svg{width:18px;height:18px;display:block}
@@ -207,7 +208,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 124</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 137</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -339,14 +340,16 @@ const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',flake:{c:'#fff1b8',size:25,amt:50,spark:30},shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',bandOn:false,band:'#b98a58',csOn:false,csC:'#3a2415',csG:0,csD:true,
  stripe:{on:false,oc:'#ffffff',ow:0,a1:100,a2:100,a3:100,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
- wrap:.7,link:true,sideAngle:'identical',tiltV:2,lAdj:{tilt:0,size:100,x:0,y:0},
- R:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'},
- L:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'text',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:9,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'}
+ wrap:.7,link:true,sideAngle:'tilt',tiltV:2,lAdj:{tilt:0,size:100,x:0,y:0},lm:{size:false,x:false,y:false,tilt:false,st:false,col:false,fin:false,txt:false,clean:false,num:false},
+ R:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'},
+ L:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),migTilt(JSON.parse(t)))}catch(e){}
 /* Tilt convention (tiltV 2): on the left side the same number gives the same angle as on the right, linked or not. Older settings with the two sides unlinked used the opposite sign on the left, so they are flipped once on load. */
-function migTilt(o){if(o&&typeof o==='object'&&o.tiltV!==2){if(o.link===false&&o.L&&typeof o.L==='object'){if(typeof o.L.tilt==='number')o.L.tilt=-o.L.tilt;if(o.L.nm&&typeof o.L.nm.tilt==='number')o.L.nm.tilt=-o.L.nm.tilt}o.tiltV=2}return o}
+/* Settings saved before build 137 may leave out values that used to come from the old starting design; fill those in first so old helmets look the same. */
+function migOld(o){if(o&&typeof o==='object'){if(o.sideAngle===undefined)o.sideAngle='identical';for(const k of ['R','L']){if(!o[k]||typeof o[k]!=='object')o[k]={};if(o[k].tilt===undefined)o[k].tilt=9;if(o[k].src===undefined)o[k].src='text'}}}
+function migTilt(o){migOld(o);if(o&&typeof o==='object'&&o.tiltV!==2){if(o.link===false&&o.L&&typeof o.L==='object'){if(typeof o.L.tilt==='number')o.L.tilt=-o.L.tilt;if(o.L.nm&&typeof o.L.nm.tilt==='number')o.L.nm.tilt=-o.L.nm.tilt}o.tiltV=2}return o}
 function negTilt(k){return k==='L'&&(S.link?(S.sideAngle!=='mirror'&&S.sideAngle!=='tilt'):true)}
 /* Unticking "Left side uses the same ..." starts the left side where the right side is (same position, size and tilt), instead of at stale starting values. The left artwork choice is kept. */
 function unlinkCopy(){const R=S.R,L=S.L,idm=S.sideAngle!=='mirror'&&S.sideAngle!=='tilt',mir=S.sideAngle==='mirror';
@@ -371,10 +374,27 @@ const matchSel=p=>`<select class="match" data-match="${p}" aria-label="Match ano
 const colorRow=(p,l,cls)=>`<div class="r ${cls||''}"><label>${l}</label><div class="v cv"><input type="color" data-p="${p}"><input type="text" class="hex" data-hex="${p}" maxlength="7" spellcheck="false" placeholder="#rrggbb" aria-label="${l} hex color"><button type="button" class="eye" data-eye="${p}" title="Eyedropper: pick this color from a logo or a picture" aria-label="${l}: eyedropper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5l4 4"/><path d="M16 4a2.1 2.1 0 013 3l-2 2-3-3z"/><path d="M13.5 8.5L5 17l-1 3 3-1 8.5-8.5"/></svg></button>${matchSel(p)}</div></div>`;
 const sliderRow=(p,l,min,max,step,u)=>`<div class="r"><label>${l}</label><div class="v"><button type="button" class="nd" data-nd="-1" aria-label="Smaller">−</button><input type="range" data-p="${p}" min="${min}" max="${max}" step="${step}" data-u="${u||''}"><button type="button" class="nd" data-nd="1" aria-label="Larger">+</button><output></output></div></div>`;
 const chkRow=(p,l,cls)=>`<label class="chk ${cls||''}"><input type="checkbox" data-p="${p}"> ${l}</label>`;
+/* Left side "Match the right side": each picked group follows the right side's numbers while the two sides stay separate. The values are written into the left side's own settings, so nothing else needs to know about it. Tilt is mirrored. */
+const LM=[
+['size','Size','',['size']],
+['x','Back / front','',['x']],
+['y','Up / down','',['y']],
+['tilt','Tilt (mirrored)','',['tilt']],
+['st','Stretch','',['stx','sty']],
+['col','Colors and outline','',['fill','outline','ow','outline2','ow2','fill2','ifill','ifillc','ol','gOval','gRing','gRw','gRing2','gRw2']],
+['fin','Shine and opacity','',['foil','shine','op']],
+['txt','Font','txt-L',['font','bend']],
+['clean','Logo clean-up','img-L',['mono','rmw','trim','two','hole','line','lw','fr']],
+['num','Number layer look and spot','nm-L',['nm.font','nm.fill','nm.outline','nm.ow','nm.op','nm.x','nm.y','nm.size','nm.tilt']]];
+const lmBox=()=>`<div class="lm place-L" id="lmBox"><b>Match the right side</b><div class="ts-chips">${LM.map(g=>`<button type="button" data-lm="${g[0]}" class="${g[2]}" aria-pressed="false">${g[1]}</button>`).join('')}</div><div class="ts-chips"><button type="button" data-lm="*all">Match all</button><button type="button" data-lm="*none">Match none</button></div><div class="hint">Tap what the left side should copy. It keeps following the right side until you tap it again; then the left keeps those numbers and you can change them.</div></div>`;
+function lmSync(){if(S.link||!S.lm)return;for(const g of LM)if(S.lm[g[0]])for(const p of g[3]){const v=getP(S.R,p);if(v!==undefined)setP(S.L,p,(p==='tilt'||p==='nm.tilt')?(v?-v:0):v)}}
+function lmUI(){for(const g of LM){const on=!!(S.lm&&S.lm[g[0]]&&!S.link),b=document.querySelector('[data-lm="'+g[0]+'"]');if(b)b.setAttribute('aria-pressed',on?'true':'false');
+ for(const p of g[3]){const el=document.querySelector('[data-p="L.'+p+'"]'),row=el&&(el.closest('.r')||el.closest('.chk'));if(!row)continue;row.classList.toggle('lmon',on);row.querySelectorAll('input,select,button').forEach(x=>{x.disabled=on})}}}
 function sideBlock(k,title){
  const fo=FONT_GROUPS.map(([g,l])=>`<optgroup label="${g}">${l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</optgroup>`).join('');
  return `<fieldset id="side${k}"><legend>${title}</legend>
  <div class="r"><label>Artwork</label><div class="v"><select data-p="${k}.src"><option value="none">None</option><option value="image">Upload a logo</option><option value="paw">Tiger paw (built in)</option><option value="ovalg">Oval G (built in)</option><option value="ovalc">Oval C (built in)</option><option value="wishc">Wishbone C (built in)</option><option value="spear">Spear (built in)</option><option value="wing">Wing (built in)</option><option value="abwing">Abingdon wing (built in)</option><option value="text">Text or number</option></select></div></div>
+ ${k==='L'?lmBox():''}
  <div class="r img-${k}"><label>Logo file</label><div class="v"><input type="file" accept="image/*" id="file${k}"></div></div>
  <div class="r img-${k}"><label>Crop</label><div class="v"><button type="button" data-crop="${k}">Crop this logo</button></div></div>
  <div class="r img-${k}"><label>Saved logos</label><div class="v"><select id="mlSel${k}" aria-label="My saved logos"><option value="">No saved logos yet</option></select></div></div>
@@ -420,7 +440,8 @@ function sideBlock(k,title){
  ${sliderRow(k+'.stx','Stretch wider / narrower',30,250,1,'%')}
  ${sliderRow(k+'.sty','Stretch taller / shorter',30,250,1,'%')}
  ${sliderRow(k+'.tilt','Tilt',-60,60,.5,'°')}
- <div class="hint">Tilt: + leans the top of the logo toward the back of the helmet, − toward the face mask. With the left side linked, the Left side angle setting keeps both sides identical or mirrored; unlinked, the same number on both sides gives a mirrored tilt.</div>
+ <div class="bar" style="margin:0"><button type="button" data-spot="${k}">Reset position, size and tilt</button></div>
+ <div class="hint">Tilt: + leans the top of the logo toward the back of the helmet, − toward the face mask. With the left side linked, the Left side angle setting keeps both sides identical or mirrored; unlinked, use the opposite number on the left (26 and -26) for a mirrored tilt, or tap Tilt under Match the right side.</div>
  </div>
  <div class="nm-wrap">
  ${chkRow(k+'.nm.on','Also add numbers or text on top of this artwork (a second layer, so you can have a wing or logo and a number together)')}
@@ -665,6 +686,7 @@ $('#ctl').innerHTML=`
  </div>
 </div></details>
 <details open><summary>Logos and numbers</summary><div class="in">
+ <div class="bar" style="margin:0"><button type="button" id="logoReset">Reset both logos</button><button type="button" id="logoUndo" class="hide">Undo reset</button></div>
  ${sideBlock('R',"Right-side logo (helmet facing right)")}
  ${chkRow('link','Left side uses the same artwork, size, position and tilt as the right side')}
  <div class="r" id="angleRow"><label>Left side angle</label><div class="v"><select data-p="sideAngle"><option value="identical">Identical (same angle as the right side)</option><option value="mirror">Mirrored (mirror image of the right side)</option><option value="tilt">Mirrored tilt only (numbers and logos read normally)</option></select></div></div>
@@ -1297,7 +1319,7 @@ function draw(){
 }
 function changed(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}$('#json').value=JSON.stringify(S,null,1);schedule()}
 function syncUI(){
- normStripe();
+ lmSync();normStripe();
  document.querySelectorAll('[data-p]').forEach(el=>{
   const v=getP(S,el.dataset.p);
   if(el.type==='checkbox')el.checked=!!v;else el.value=v;
@@ -1339,6 +1361,7 @@ function syncUI(){
  // flip option stays reachable when linked
  const fl=document.querySelector('.flipL');
  if(fl){const holder=S.link?$('#flipOnly'):$('#sideL');if(fl.parentElement!==holder){holder.appendChild(fl)}}
+ lmUI();
 }
 
 /* ---------- color palette: common helmet colors + recently used ---------- */
@@ -1446,6 +1469,12 @@ document.addEventListener('input',e=>{
  let v=el.type==='checkbox'?el.checked:(el.type==='range'?parseFloat(el.value):el.value);
  if(el.dataset.p==='link'&&v===false&&S.link===true)unlinkCopy();
  setP(S,el.dataset.p,v);if(el.dataset.p==='model')modelStraps();syncUI();changed();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-lm]');if(!b)return;
+ const g=b.dataset.lm;if(!S.lm)S.lm={};
+ if(g[0]==='*')LM.forEach(x=>{S.lm[x[0]]=g==='*all'});else S.lm[g]=!S.lm[g];
+ syncUI();changed();
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-bandact]');if(!b)return;
@@ -1684,6 +1713,24 @@ function applyDesign(s,arts){
  lastKey.R=lastKey.L='';hasArt.R=hasArt.L=false;$('#fileR').value='';$('#fileL').value='';
  spFix();syncUI();changed();$('#undoBar').classList.remove('hide');
 }
+/* reset only the logos: the helmet colors and stripes stay as they are */
+let logoPrev=null;
+function artFresh(){lastKey.R=lastKey.L='';hasArt.R=hasArt.L=false;$('#fileR').value='';$('#fileL').value=''}
+$('#logoReset').onclick=()=>{
+ const D=DEF(),K=['R','L','link','sideAngle','lAdj','lm'];logoPrev={s:{},R:imgs.R,L:imgs.L};
+ for(const k of K){logoPrev.s[k]=S[k]===undefined?undefined:copy(S[k]);S[k]=D[k]}
+ imgs.R=imgs.L=null;artFresh();syncUI();changed();$('#logoUndo').classList.remove('hide');$('#note').textContent='Both logos cleared. The helmet itself was not changed.';
+};
+$('#logoUndo').onclick=()=>{
+ if(!logoPrev)return;for(const k in logoPrev.s)if(logoPrev.s[k]!==undefined)S[k]=logoPrev.s[k];
+ imgs.R=logoPrev.R;imgs.L=logoPrev.L;logoPrev=null;artFresh();syncUI();changed();$('#logoUndo').classList.add('hide');$('#note').textContent='Your logos are back.';
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-spot]');if(!b)return;const k=b.dataset.spot,q=S[k],t=q.src;
+ Object.assign(q,{tilt:0,stx:100,sty:100},t==='wing'?{x:.045,y:-.01,size:.96}:t==='abwing'?{x:-.1,y:.12,size:.72}:{x:-.14,y:.115,size:t==='text'?.185:.4});
+ if(k==='R'&&S.link)S.lAdj={tilt:0,size:100,x:0,y:0};
+ syncUI();changed();
+});
 $('#undoLoad').onclick=()=>{
  if(!undo)return;const u=undo;applyDesign(u.s,{R:u.R,L:u.L});undo=null;$('#undoBar').classList.add('hide');libSay('Put back the design you had before.');
 };
