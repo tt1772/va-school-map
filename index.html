@@ -1849,9 +1849,9 @@ html>body{padding:0}</style>
     #swva-schools-map .trk-export{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-left:auto}
     #swva-schools-map .trk-export .btn{min-height:36px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600}
     #swva-schools-map .trk-msg{font-size:12px;color:var(--muted-foreground)}
-    #swva-schools-map [data-helmet-nav]{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    #swva-schools-map [data-helmet-nav] .hist-nav-btn{max-width:100%;min-width:0;text-align:center}
-    #swva-schools-map [data-helmet-nav] .hist-nav-mid{grid-column:1/-1;order:-1;text-align:center;color:var(--muted-foreground)}
+    #swva-schools-map .hist-nav[data-helmet-nav]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+    #swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-btn{max-width:100%;min-width:0;height:auto;padding:6px;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.2;justify-self:start}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-btn:last-child{justify-self:end}
+    #swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid{display:block;text-align:center;line-height:1.2;overflow-wrap:break-word}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid strong{display:block;font-size:16px;font-weight:700;color:var(--foreground)}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid span{font-size:11.5px;font-weight:500;color:var(--muted-foreground)}
     #swva-schools-map [data-helmet-nav]+.hy-row{margin:0 0 10px}
     #swva-schools-map .trk-back{margin:0 0 8px;font-size:12.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
     #swva-schools-map .sched-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px 5px 8px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.2;cursor:pointer}
@@ -3535,7 +3535,8 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     }
     fetch('assets/former-schools.json').then(r=>r.ok?r.json():[]).then(addFormerSchools).catch(()=>{});
     // Two schools can share a name (for example Patrick Henry in Glade Spring and in Roanoke), so add the town when needed.
-    function scheduleName(id){const d=byId.get(id);return duplicateNames.get(d.name)>1&&d.community?d.name+' ('+d.community+')':d.name;}
+    const NAME_PLACE={'wise-central-high-school':'Wise'};   // schools known by a place other than the town in their address
+    function scheduleName(id){const d=byId.get(id),place=NAME_PLACE[id]||d.community;return duplicateNames.get(d.name)>1&&place?d.name+' ('+place+')':d.name;}
     // Table rows are one line, so the long official name is shortened ("Marion Senior High School" becomes "Marion"). The full name is the hover text.
     function scheduleShort(id){return scheduleName(id).replace(/\s+(Senior\s+)?High School\b/,'');}
     function scheduleDateLabel(text){
@@ -4312,7 +4313,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       else ids.sort((a,b)=>scheduleName(a).localeCompare(scheduleName(b)));
       const i=ids.indexOf(id),nav=document.createElement('div');nav.className='hist-nav';nav.dataset.helmetNav='';
       const mk=(dir,txt,label)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-ghost hist-nav-btn';b.textContent=txt;b.setAttribute('aria-label',label);if(i<0||ids.length<2)b.disabled=true;else b.addEventListener('click',()=>openHelmetTimeline(ids[(i+dir+ids.length)%ids.length]));nav.dataset['go'+(dir<0?'Prev':'Next')]=i<0?'':ids[(i+dir+ids.length)%ids.length];return b;};
-      const mid=document.createElement('span');mid.className='hist-nav-mid';mid.textContent=i<0?'':(i+1)+' of '+ids.length;
+      const mid=document.createElement('span');mid.className='hist-nav-mid';const midName=document.createElement('strong');midName.textContent=scheduleShort(id);mid.append(midName);if(i>=0){const cnt=document.createElement('span');cnt.textContent=(i+1)+' of '+ids.length;mid.append(cnt);}
       const ord=hyRow('Order',[['az','A–Z'],['we','West → East']],helmetOrder,k=>{if(k===helmetOrder)return;helmetOrder=k;try{localStorage.setItem('helmetOrder',helmetOrder);}catch(e){}openHelmetTimeline(id);},'Order the schools are cycled in');ord.dataset.helmetOrder='';
       nav.append(mk(-1,'\u2039 '+(i<0||ids.length<2?'Previous':scheduleShort(ids[(i-1+ids.length)%ids.length])),'Previous school'),mid,mk(1,(i<0||ids.length<2?'Next':scheduleShort(ids[(i+1)%ids.length]))+' \u203a','Next school'));
       const wrap=document.createElement('div');wrap.className='hist-nav-wrap';wrap.append(nav,ord);return wrap;
@@ -4857,6 +4858,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
       ['December 26, 2026',[
+        ['Helmet timeline',['The school you are looking at now shows between the previous and next buttons.','Central High School in Wise County is now labeled Central (Wise).']],
         ['Helmets added or updated',['Lebanon 1989 to 1991','Lebanon 2001 to 2013','Northwood 2008 to 2010']]
       ]],
       ['December 24, 2026',[
