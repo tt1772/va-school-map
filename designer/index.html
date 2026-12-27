@@ -208,7 +208,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 138</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 139</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -433,7 +433,7 @@ function sideBlock(k,title){
  ${colorRow(k+'.gRing2','Outer ring color','gee2-'+k)}
  <div class="gee2-${k}">${sliderRow(k+'.gRw2','Outer ring width',0,.1,.005)}</div>
  <div class="rot-${k}">${sliderRow(k+'.rot','Rotate',-180,180,1,'°')}</div>
- <div class="bend-${k}">${sliderRow(k+'.bend','Bend the text (+ arches up, − curves down)',-100,100,1,'%')}</div>
+ <div class="bend-${k}">${sliderRow(k+'.bend','Bend (+ arches up, − curves down)',-100,100,1,'%')}</div>
  <div class="wc-${k}">${sliderRow(k+'.wc','Wing tail curves down toward the rear base',0,100,1,'%')}${sliderRow(k+'.wl','Stretch the wing tail toward the back',0,100,1,'%')}${sliderRow(k+'.wp','Start the curve further forward (more curve over the top)',0,100,1,'%')}${sliderRow(k+'.ws','Ease the bend in gradually (removes the knee)',0,100,1,'%')}${sliderRow(k+'.wh','Lift the stripe tail higher on the helmet',0,100,1,'%')}</div>
  <div class="place-${k}">
  <div class="r"><label>Metallic look</label><div class="v"><select data-p="${k}.foil"><option value="none">Plain print</option><option value="chrome">Chrome</option><option value="foil">Foil (rainbow sheen)</option></select></div></div>
@@ -983,7 +983,7 @@ function cfgFor(k,W,H){
  {const pl=placement(k);cfg.logoOp=pctOf(pl.op);cfg.numOp=pctOf(pl.nm&&pl.nm.op)}
  if(S[ak]&&S[ak].src==='abwing')cfg.noFade=1;if(S[ak]&&(S[ak].src==='abwing'||S[ak].src==='wing'))cfg.curve=0;
  if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100;cfg.wingEase=(+placement(k).ws||0)/100;cfg.wingLift=(+placement(k).wh||0)/100}
- if(hasArt[ak]){const p=placement(k),ad=(k==='L'&&S.link&&S.lAdj)?S.lAdj:null,ax=ad?(+ad.x||0):0,ay=ad?(+ad.y||0):0,asz=ad&&isFinite(+ad.size)&&+ad.size>0?+ad.size/100:1,atl=ad?(+ad.tilt||0):0;if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x+ax,p.y+ay,p.size*asz*(isFinite(+p.stx)&&+p.stx>0?+p.stx/100:1),p.size*asz*arOf[ak]*(isFinite(+p.sty)&&+p.sty>0?+p.sty/100:1)];cfg.rot=(negTilt(k)?-(p.tilt+atl):(p.tilt+atl))/57.29578;cfg.tex=tex[ak]}
+ if(hasArt[ak]){const p=placement(k),ad=(k==='L'&&S.link&&S.lAdj)?S.lAdj:null,ax=ad?(+ad.x||0):0,ay=ad?(+ad.y||0):0,asz=(ad&&isFinite(+ad.size)&&+ad.size>0?+ad.size/100:1)*bendW[ak],atl=ad?(+ad.tilt||0):0;if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x+ax,p.y+ay,p.size*asz*(isFinite(+p.stx)&&+p.stx>0?+p.stx/100:1),p.size*asz*arOf[ak]*(isFinite(+p.sty)&&+p.sty>0?+p.sty/100:1)];cfg.rot=(negTilt(k)?-(p.tilt+atl):(p.tilt+atl))/57.29578;cfg.tex=tex[ak]}
  {const n=(S[ak]&&S[ak].nm)||null;if(n&&n.on&&has2[ak]){cfg.decal2=[n.x,n.y,n.size,n.size*ar2[ak]];cfg.rot2=(negTilt(k)?-n.tilt:n.tilt)/57.29578;cfg.tex2=tex2[ak];cfg.flip2=(k==='L')?-1:1}}   // second layer: numbers always read the right way round on both sides
  return cfg;
 }
@@ -1024,6 +1024,17 @@ function bentTextArt(s,font,m,lw,pad,asc,desc){
  for(let j=0;j<Hc;j++)for(let i=0;i<Wc;i++)if(d[(j*Wc+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
  if(x1<0)return null;
  const o=mk(x1-x0+1+pad*2,y1-y0+1+pad*2);o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,pad,pad,x1-x0+1,y1-y0+1);return o;
+}
+/* Bend for pictures (build 139): wraps the whole logo around an arc, the same amounts as bent text (100% = a 90 degree sweep). bendW keeps the logo at the same scale on the helmet, because the bent picture is a little wider or narrower than the flat one. */
+const bendW={R:1,L:1};
+function bendImg(src,pct){
+ const b=Math.max(-100,Math.min(100,+pct||0)),sg=b>=0?1:-1,th=Math.abs(b)/100*Math.PI/2,W=src.width,H=src.height,R=Math.max(W/th,H*.55),hs=W/R/2,ro=R+H/2,ri=R-H/2;
+ const ow=Math.ceil(2*ro*Math.sin(hs)),dh=ro-ri*Math.cos(hs),oh=Math.ceil(dh),o=mk(ow,oh),x=o.getContext('2d'),A=src.getContext('2d').getImageData(0,0,W,H).data,D=x.createImageData(ow,oh),q=D.data;
+ for(let j=0;j<oh;j++){const v=sg>0?ro-j-.5:ro-(oh-j)+.5;for(let i=0;i<ow;i++){const u=i+.5-ow/2,r=Math.sqrt(u*u+v*v),sx=Math.atan2(u,v)*R+W/2-.5,sy=(sg>0?ro-r:H-(ro-r))-.5;
+  if(sx<-1||sy<-1||sx>=W||sy>=H)continue;const x0=Math.floor(sx),y0=Math.floor(sy),fx=sx-x0,fy=sy-y0;let a=0,cr=0,cg=0,cb=0;
+  for(let n=0;n<4;n++){const X=x0+(n&1),Y=y0+(n>>1);if(X<0||Y<0||X>=W||Y>=H)continue;const k=(Y*W+X)*4,w=((n&1)?fx:1-fx)*((n>>1)?fy:1-fy)*A[k+3];a+=w;cr+=w*A[k];cg+=w*A[k+1];cb+=w*A[k+2]}
+  if(a>0){const k=(j*ow+i)*4;q[k]=cr/a;q[k+1]=cg/a;q[k+2]=cb/a;q[k+3]=a}}}
+ x.putImageData(D,0,0);return o;
 }
 function stripWhite(src){
  const c=mk(src.width,src.height),x=c.getContext('2d');x.drawImage(src,0,0);
@@ -1204,7 +1215,7 @@ function artFor(k){
  if(s.src==='spear')return spearCv?monoImgArt(s,spearCv):null;
    if(s.src==='abwing')return abwingCv?monoImgArt(s,abwingCv):null;
  if(s.src==='wing')return wingCv?monoArt(Object.assign({},s,{ow:+s.ow||0}),wingCv):null;
- if(s.src==='image'&&imgs[k]){if(s.mono)return monoImgArt(s,imgs[k].c);let b=s.rmw?stripWhite(imgs[k].c):imgs[k].c;if(s.ifill)b=fillInsideCv(b,s.ifillc);return s.ol?outlineImg(b,s):(s.rot?rotCv(b,s.rot,0):b)}
+ if(s.src==='image'&&imgs[k]){const bd=c=>{if(!+s.bend)return c;const o=bendImg(c,s.bend);bendW[k]=o.width/c.width;return o};if(s.mono)return monoImgArt(s,bd(imgs[k].c));let b=s.rmw?stripWhite(imgs[k].c):imgs[k].c;if(s.ifill)b=fillInsideCv(b,s.ifillc);b=bd(b);return s.ol?outlineImg(b,s):(s.rot?rotCv(b,s.rot,0):b)}
  return null;
 }
 function refreshArt(k){
@@ -1213,7 +1224,7 @@ function refreshArt(k){
  if(key===lastKey[k])return;lastKey[k]=key;
  let c;
  try{
-  c=artFor(k);
+  bendW[k]=1;c=artFor(k);
   if(!c){hasArt[k]=false;return}
   c=cleanEdge(c,S[k].src==='image'&&!S[k].mono?(S[k].trim||0):0);
   while(gl.getError());
@@ -1340,7 +1351,7 @@ function syncUI(){
   document.querySelectorAll('.oln-'+k).forEach(e=>e.classList.toggle('hide',!(src==='text'||src==='paw'||src==='gee'||src==='ovalg'||src==='ovalc'||src==='wishc'||src==='spear'||src==='wing'||src==='abwing'||(src==='image'&&(S[k].mono||S[k].ol)))));
   document.querySelectorAll('.oln2-'+k).forEach(e=>e.classList.toggle('hide',!(src==='paw'||src==='ovalg'||src==='ovalc'||src==='wishc'||src==='spear'||src==='wing'||src==='abwing'||(src==='image'&&S[k].mono&&!S[k].line&&!S[k].two&&(!S[k].fr||S[k].fr==='none')))));
   document.querySelectorAll('.imgc-'+k).forEach(e=>e.classList.toggle('hide',!(src==='image'&&!S[k].mono)));
-  document.querySelectorAll('.wc-'+k).forEach(e=>e.classList.toggle('hide',src!=='wing'));document.querySelectorAll('.bend-'+k).forEach(e=>e.classList.toggle('hide',src!=='text'));
+  document.querySelectorAll('.wc-'+k).forEach(e=>e.classList.toggle('hide',src!=='wing'));document.querySelectorAll('.bend-'+k).forEach(e=>e.classList.toggle('hide',src!=='text'&&src!=='image'));
   document.querySelectorAll('.rot-'+k).forEach(e=>e.classList.toggle('hide',!(src==='paw'||src==='gee'||src==='ovalg'||src==='ovalc'||src==='wishc'||src==='spear'||src==='wing'||src==='abwing'||src==='image')));
   document.querySelectorAll('.gee-'+k).forEach(e=>e.classList.toggle('hide',src!=='gee'));
   const gst=src==='gee'?S[k].gv:((src==='image'&&S[k].mono)||src==='ovalg'||src==='ovalc'||src==='wishc'||src==='spear'?S[k].fr:'none');
