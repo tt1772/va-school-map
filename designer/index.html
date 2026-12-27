@@ -208,7 +208,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 137</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 138</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -269,7 +269,12 @@ vec2 TAB(vec2 q){vec2 g=(q-vec2(-.5,-.45))/.0015625-.5;ivec2 i=ivec2(floor(g));v
 vec2 SURF(vec2 q,vec2 c){return vec2(TAB(q).x-TAB(vec2(c.x,q.y)).x,TAB(vec2(c.x,q.y)).y-TAB(c).y);}
 float RX(float y){float ay=.37,hy=.013;float k=(y-hy)/ay;return .405*sqrt(max(1.-k*k,.05));}
 vec2 SARC(vec2 q){float r=RX(q.y);return vec2(r*asin(clamp((q.x+.094)/r,-.98,.98)),.37*asin(clamp((q.y-.013)/.37,-.98,.98)));}
-vec2 DPOS(vec4 D,float rt){vec2 p=vO.xy-D.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((D.x+.094)/.405,2.)-pow((D.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(D.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,D.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(D.xy);float c=cos(rt),s=sin(rt);return vec2(c*p.x+s*p.y,-s*p.x+c*p.y);}
+uniform float uCurve;
+/* Curve over the shell (build 138): lay the art on the helmet like a real sticker. Distances are measured along the rounded shell from the middle of the art, then drawn at the same scale the flat version has at that middle point. */
+vec2 GEO(vec2 C){vec3 E=vec3(.405,.37,.39),O=vec3(-.094,.013,0.);vec2 q=(C-O.xy)/E.xy;vec3 c=normalize(vec3(q,uSide*sqrt(max(1.-dot(q,q),.01))));vec3 u=normalize((vO-O)/E);
+ vec3 ey=normalize(vec3(0.,1.,0.)-c*c.y);vec3 ex=normalize(cross(ey,c))*uSide;float d=clamp(dot(u,c),-1.,1.),a=acos(d);vec3 t=u-c*d;float tl=length(t);vec2 s=tl>1e-5?a*vec2(dot(t,ex),dot(t,ey))/tl:vec2(0.);
+ vec2 A=(mat3(uM)*(ex*E)).xy,B=(mat3(uM)*(ey*E)).xy;A.x*=uSide;B.x*=uSide;return s.x*A+s.y*B;}
+vec2 DPOS(vec4 D,float rt){vec2 p=vO.xy-D.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((D.x+.094)/.405,2.)-pow((D.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(D.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));if(uCurve>0.)p=mix(p,GEO(D.xy),uCurve);}else if(uArc>1.5)p=SURF(vO.xy,D.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(D.xy);float c=cos(rt),s=sin(rt);return vec2(c*p.x+s*p.y,-s*p.x+c*p.y);}
 void main(){
  if(vO.y<uClipY)discard;
  if(uPick>.5){vec2 q=clamp((vO.xy+1.)*.5,0.,1.)*255.;o=vec4(floor(q.x)/255.,fract(q.x),floor(q.y)/255.,fract(q.y));return;}
@@ -291,12 +296,12 @@ void main(){
    bool w2=ph>16.+22.*t&&ph<22.+22.*t&&vO.x<.20;
    if(w1||(vO.x>.22&&vO.y>-.06))base=uWing.yzw;}
  if(uUseDecal==1 && vO.z*uSide>0.){
-   vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
+   vec2 p=vO.xy-uDecal.xy;if(uArc>2.5){float zc=uSide*.39*sqrt(max(1.-pow((uDecal.x+.094)/.405,2.)-pow((uDecal.y-.013)/.37,2.),.01));vec3 cV=(uM*vec4(uDecal.xy,zc,1.)).xyz;p=vP.xy-cV.xy;p.x*=uSide;float R=uFoldR;p.x=R*asin(clamp(p.x/R,-.97,.97));if(uCurve>0.)p=mix(p,GEO(uDecal.xy),uCurve);}else if(uArc>1.5)p=SURF(vO.xy,uDecal.xy);else if(uArc>.5)p=SARC(vO.xy)-SARC(uDecal.xy);float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);
    vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.25+uWP*.6,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;if(uWS>0.)dl*=smoothstep(0.,uWS*.8,dd);{float lu=clamp(dd/.7,0.,1.3);dl.y-=uWH*.3*lu*lu;}float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
    float su=max(.36-t.x,0.);float sx=(uWE>0.&&t.x<.36)?.36-(su-(uWE/(1.+uWE))*(su-.14*(1.-exp(-su/.14)))):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
    if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade*uDOp.x;base=mix(base,L.rgb,alpha);}
  }
- if(uUse2==1 && vO.z*uSide>0.){vec2 p2=DPOS(uDecal2,uRot2);vec2 t2=vec2(uFlip2*p2.x/uDecal2.z+.5,.5-p2.y/uDecal2.w);if(t2.x>0.&&t2.x<1.&&t2.y>0.&&t2.y<1.){vec4 L2=texture(uLogo2,t2);float a2=L2.a*smoothstep(.15,.45,abs(normalize(vec3(vO)).z))*uDOp.y;base=mix(base,L2.rgb,a2);alpha=max(alpha,a2);}}   // numbers / text printed on top of the first artwork
+ if(uUse2==1 && vO.z*uSide>0.){vec2 p2=DPOS(uDecal2,uRot2);vec2 t2=vec2(uFlip2*p2.x/uDecal2.z+.5,.5-p2.y/uDecal2.w);if(t2.x>0.&&t2.x<1.&&t2.y>0.&&t2.y<1.){vec4 L2=texture(uLogo2,t2);float a2=L2.a*smoothstep(.01,.05,abs(normalize(vec3(vO)).z))*uDOp.y;base=mix(base,L2.rgb,a2);alpha=max(alpha,a2);}}   // numbers / text printed on top of the first artwork
  if(uLetOn>.5){float la=texture(uLet,vec2(vU.x,1.-vU.y)).r;base=mix(base,uLetCol,smoothstep(.3,.7,la));}
  onS*=(1.-clamp(alpha*1.5,0.,1.));   // a logo printed over a stripe must not pick up the stripe's reflection (that made a shadow)
  vec3 L1=normalize(vec3(-.15,1.0,.55));vec3 L2=normalize(vec3(.8,.2,.4));
@@ -340,7 +345,7 @@ const colorOf=p=>(p==='cup'&&S.cupSame)?S.straps:getP(S,p);
 const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',flake:{c:'#fff1b8',size:25,amt:50,spark:30},shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',bandOn:false,band:'#b98a58',csOn:false,csC:'#3a2415',csG:0,csD:true,
  stripe:{on:false,oc:'#ffffff',ow:0,a1:100,a2:100,a3:100,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
- wrap:.7,link:true,sideAngle:'tilt',tiltV:2,lAdj:{tilt:0,size:100,x:0,y:0},lm:{size:false,x:false,y:false,tilt:false,st:false,col:false,fin:false,txt:false,clean:false,num:false},
+ wrap:.7,curve:100,link:true,sideAngle:'tilt',tiltV:2,lAdj:{tilt:0,size:100,x:0,y:0},lm:{size:false,x:false,y:false,tilt:false,st:false,col:false,fin:false,txt:false,clean:false,num:false},
  R:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'},
  L:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'}
 });
@@ -348,7 +353,7 @@ let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),migTilt(JSON.parse(t)))}catch(e){}
 /* Tilt convention (tiltV 2): on the left side the same number gives the same angle as on the right, linked or not. Older settings with the two sides unlinked used the opposite sign on the left, so they are flipped once on load. */
 /* Settings saved before build 137 may leave out values that used to come from the old starting design; fill those in first so old helmets look the same. */
-function migOld(o){if(o&&typeof o==='object'){if(o.sideAngle===undefined)o.sideAngle='identical';for(const k of ['R','L']){if(!o[k]||typeof o[k]!=='object')o[k]={};if(o[k].tilt===undefined)o[k].tilt=9;if(o[k].src===undefined)o[k].src='text'}}}
+function migOld(o){if(o&&typeof o==='object'){if(o.curve===undefined)o.curve=0;if(o.sideAngle===undefined)o.sideAngle='identical';for(const k of ['R','L']){if(!o[k]||typeof o[k]!=='object')o[k]={};if(o[k].tilt===undefined)o[k].tilt=9;if(o[k].src===undefined)o[k].src='text'}}}
 function migTilt(o){migOld(o);if(o&&typeof o==='object'&&o.tiltV!==2){if(o.link===false&&o.L&&typeof o.L==='object'){if(typeof o.L.tilt==='number')o.L.tilt=-o.L.tilt;if(o.L.nm&&typeof o.L.nm.tilt==='number')o.L.nm.tilt=-o.L.nm.tilt}o.tiltV=2}return o}
 function negTilt(k){return k==='L'&&(S.link?(S.sideAngle!=='mirror'&&S.sideAngle!=='tilt'):true)}
 /* Unticking "Left side uses the same ..." starts the left side where the right side is (same position, size and tilt), instead of at stale starting values. The left artwork choice is kept. */
@@ -664,7 +669,8 @@ $('#ctl').innerHTML=`
  ${colorRow('snaps','Chin snaps')}
  ${colorRow('riddell','Riddell lettering')}
  <div id="bandBox">${chkRow('bandOn','Different color for the band and ear flaps (leather helmets)')}${colorRow('band','Band and ear flaps')}${chkRow('csOn','Color the strips on top of the crown (leather helmets)')}${colorRow('csC','Crown strips')}${sliderRow('csG','Strip width (smaller / wider)',-.02,.02,.002)}${chkRow('csD','Also the diagonal strips')}</div>
- ${sliderRow('wrap','Logo wrap (smaller = more curved)',.3,.9,.01)}
+ ${sliderRow('wrap','Logo wrap, front to back (smaller = more curved; no effect when the next one is 100)',.3,.9,.01)}
+ ${sliderRow('curve','Curve over the top (0 = flat, 100 = like a real sticker)',0,100,1)}
 </div></details>
 <details><summary>Stripes</summary><div class="in">
  ${chkRow('stripe.on','Use stripes')}
@@ -916,8 +922,8 @@ function render(cfg){
  gl.uniformMatrix3fv(U('uNM'),false,new Float32Array([M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]));
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cfg.tex2||whiteTex);gl.uniform1i(U('uLogo2'),2);gl.activeTexture(gl.TEXTURE0);{const D2=cfg.decal2||[0,0,.3,.3];gl.uniform4f(U('uDecal2'),D2[0],D2[1],D2[2],D2[3]);gl.uniform1f(U('uRot2'),cfg.rot2||0);gl.uniform1f(U('uFlip2'),cfg.flip2||1)}
- const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
- gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform1f(U('uWS'),cfg.wingEase||0);gl.uniform1f(U('uWH'),cfg.wingLift||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.15,cfg.noFade?-.5:.45);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
+ const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uCurve'),cfg.curve||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
+ gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform1f(U('uWS'),cfg.wingEase||0);gl.uniform1f(U('uWH'),cfg.wingLift||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.01,cfg.noFade?-.5:.05);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
   gl.uniform1f(U('uLetOn'),lt?1:0);gl.uniform1f(U('uFar'),((cfg.model==='vsr4e'||cfg.model==='vsr4t'||cfg.model==='vsr5'||cfg.model==='lth1')&&name==='mask')?1:0);gl.uniform1f(U('uMV'),cfg.mv||0);{const bd=cfg.band;gl.uniform4f(U('uBand'),bd?bd[0]:0,bd?bd[1]:0,bd?bd[2]:0,(bd&&i===0)?1:0)}{const cs=cfg.cs,cc=cfg.csc||[0,0,0];gl.uniform4f(U('uCS'),(cs&&i===0)?1:0,cs?cs[1]:0,cs?cs[2]:0,0);gl.uniform3f(U('uCSC'),cc[0],cc[1],cc[2]);gl.uniform1i(U('uCSM'),7);if(csTex){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,csTex);gl.activeTexture(gl.TEXTURE0)}}gl.uniform1i(U('uNrm'),5);gl.uniform1i(U('uShd'),6);{const tx=md.texN&&name!=='mask';gl.uniform1f(U('uTexOn'),tx?1:0);if(tx){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,md.texN);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,md.texS);gl.activeTexture(gl.TEXTURE0);gl.uniform2f(U('uTexK'),TEXK.n,TEXK.s)}}if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
@@ -959,7 +965,7 @@ function artSrcKey(k){return (k==='L'&&S.link)?'R':k}
 
 function cfgFor(k,W,H){
  const R=k==='R';
- const cfg={w:W,h:H,model:meshId(),letCol:rgb(S.riddell).map(x=>x/255),yaw:R?0:3.14159,pitch:.22,zoom:1.55,cx:0,cy:-.02,cols:colors(),arc:3,foldR:S.wrap};
+ const cfg={w:W,h:H,model:meshId(),letCol:rgb(S.riddell).map(x=>x/255),yaw:R?0:3.14159,pitch:.22,zoom:1.55,cx:0,cy:-.02,cols:colors(),arc:3,foldR:S.wrap,curve:Math.max(0,Math.min(100,+S.curve||0))/100};
  if(!R){cfg.side=-1;const mm=S.link&&S.sideAngle==='mirror';cfg.flip=(!!S.L.mirror!==mm)?1:-1}
  {const f2=S.shell2,sl=MODELS[meshId()]&&MODELS[meshId()].sil;if(f2&&f2.on&&sl){const a=Math.max(0,Math.min(100,+f2.from))/100,b=Math.max(a+.01,Math.min(100,+f2.to)/100);cfg.fade={col:rgb(f2.c).map(x=>x/255),dir:({down:0,up:1,back:2,front:3})[f2.dir]||0,a,b,fr:[sl.x0,sl.x1,sl.y0,sl.y1]}}}
 
@@ -975,7 +981,7 @@ function cfgFor(k,W,H){
   cfg.stripeOutline=null;cfg.stripeOutlines=[1,2,3].map(n=>{const o=outlineOf(st,n),Wn=[W1,W2,W3][n-1];return (o.on&&+o.w>0&&Wn>0)?[+o.w,...rgb(o.c||'#ffffff').map(x=>x/255)]:[0,0,0,0]});cfg.stripeOp=[pctOf(st.a1),pctOf(st.a2),pctOf(st.a3)];cfg.stripeOpO=[1,2,3].map(n=>pctOf(outlineOf(st,n).a));cfg.stripeBands=[st.b1,st.b2,st.b3].map(bandShader);cfg.stripeOff=st.off||0}
  const ak=artSrcKey(k);
  {const pl=placement(k);cfg.logoOp=pctOf(pl.op);cfg.numOp=pctOf(pl.nm&&pl.nm.op)}
- if(S[ak]&&S[ak].src==='abwing')cfg.noFade=1;
+ if(S[ak]&&S[ak].src==='abwing')cfg.noFade=1;if(S[ak]&&(S[ak].src==='abwing'||S[ak].src==='wing'))cfg.curve=0;
  if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100;cfg.wingEase=(+placement(k).ws||0)/100;cfg.wingLift=(+placement(k).wh||0)/100}
  if(hasArt[ak]){const p=placement(k),ad=(k==='L'&&S.link&&S.lAdj)?S.lAdj:null,ax=ad?(+ad.x||0):0,ay=ad?(+ad.y||0):0,asz=ad&&isFinite(+ad.size)&&+ad.size>0?+ad.size/100:1,atl=ad?(+ad.tilt||0):0;if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x+ax,p.y+ay,p.size*asz*(isFinite(+p.stx)&&+p.stx>0?+p.stx/100:1),p.size*asz*arOf[ak]*(isFinite(+p.sty)&&+p.sty>0?+p.sty/100:1)];cfg.rot=(negTilt(k)?-(p.tilt+atl):(p.tilt+atl))/57.29578;cfg.tex=tex[ak]}
  {const n=(S[ak]&&S[ak].nm)||null;if(n&&n.on&&has2[ak]){cfg.decal2=[n.x,n.y,n.size,n.size*ar2[ak]];cfg.rot2=(negTilt(k)?-n.tilt:n.tilt)/57.29578;cfg.tex2=tex2[ak];cfg.flip2=(k==='L')?-1:1}}   // second layer: numbers always read the right way round on both sides
