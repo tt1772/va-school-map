@@ -152,6 +152,7 @@ legend{padding:0 6px;font-weight:600;font-size:13px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px}
 .lm{display:grid;gap:7px;border:1px dashed var(--line);border-radius:9px;padding:9px 10px}.lm b{font-size:13px}.lm button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.lmon{opacity:.45}
 .hint{font-size:12px;color:var(--muted)}
+.rcbox{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:9px;display:grid;gap:7px;margin:4px 0}.rcbox.hide{display:none}.rcsw{display:inline-block;width:20px;height:20px;border-radius:5px;border:1px solid rgba(128,128,128,.7);vertical-align:-5px;margin-right:7px}.rcs{margin:-1px 0 6px}.rcbox .r{grid-template-columns:86px minmax(0,1fr)}.rcbox .match{min-width:0;flex:1 1 40px}
 .eye{padding:5px 7px;line-height:0;flex:none}
 .eye svg{width:18px;height:18px;display:block}
 #cropBg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -208,7 +209,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 139</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> <span style="opacity:.55;font-size:.85em">· build 142</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -253,8 +254,13 @@ uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
 uniform float uFar;uniform float uTexOn;uniform vec4 uBand;uniform vec4 uCS;uniform vec3 uCSC;uniform sampler2D uCSM;uniform float uMV;uniform sampler2D uNrm;uniform sampler2D uShd;uniform vec2 uTexK;uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
 vec3 hash33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 out vec4 o;
-float bandT(vec4 b,float w){float x=vO.x;if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
-float bandX(vec4 b,float w,float x){if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,clamp((b.x-x)/b.z,0.,1.));if(b.w>0.)m=min(m,clamp((x-b.y)/b.w,0.,1.));return w*m;}
+float TAP(float u){u=max(u,0.);if(u>=1.6)return 1.;if(u<=.4)return u;float q=(u-.4)/1.2;return .4+1.2*q-.6*q*q;}   // taper profile: straight from the tip, then rounds smoothly into the full width
+float bandX(vec4 b,float w,float x){if(x>b.x||x<b.y)return 0.;float m=1.;if(b.z>0.)m=min(m,TAP((b.x-x)/b.z));if(b.w>0.)m=min(m,TAP((x-b.y)/b.w));return w*m;}
+float bandT(vec4 b,float w){return bandX(b,w,vO.x);}
+/* Outline that follows a tapered stripe at an even width, measured on the shell, and closes around the tip. n = outline around the first n stripes. */
+float edgeN(int n,float x){float e=bandX(uB1,uStripe.x,x);if(n>1){if(e>0.)e+=uO1.x;e+=bandX(uB2,uStripe.y,x);}if(n>2){if(bandX(uB2,uStripe.y,x)>0.)e+=uO2.x;e+=uStripe3.x>0.?bandX(uB3,uStripe3.x,x):0.;}return e;}
+float outW(int n,float w,vec4 b,float inner){if(w<=0.)return 0.;if(b.x>uStripeX.y&&b.y<uStripeX.x&&b.z<=0.&&b.w<=0.)return w;
+ vec2 g=normalize(vON).xy;float cs=clamp(abs(g.y)/max(length(g),1e-4),.12,1.),T=0.;for(int i=-16;i<=16;i++){float q=float(i)/16.,e=edgeN(n,vO.x+w*cs*q);if(e>0.)T=max(T,e+w*sqrt(1.-q*q));}return max(T-inner,0.);}
 float stripeT(float x){return bandX(uB1,uStripe.x,x)+bandX(uB2,uStripe.y,x)+(uStripe3.x>0.?bandX(uB3,uStripe3.x,x):0.);}
 float soft(vec3 r,vec3 d,float w){return smoothstep(w,0.,acos(clamp(dot(normalize(r),normalize(d)),-1.,1.)));}
 vec3 env(vec3 r){
@@ -289,7 +295,10 @@ void main(){
  if(uBand.w>.5&&vU.x>1.5)baseF=uBand.xyz;
  if(uCS.x>.5&&vU.x<1.5){vec3 mk=texture(uCSM,vec2((vO.x+.47)/.75,(vO.z+.38)/.76)).rgb;float sd=((uCS.z>.5?mk.r:mk.g)-.5)*(255./8.)*.0025;baseF=mix(baseF,uCSC,smoothstep(-.0012,.0012,sd+uCS.y));}   // leather crown strips: the real raised bands of the leather crown (traced from the model: the cross and the four diagonals), as a distance map in object coordinates
  vec3 base=baseF;float alpha=0.;float sm=0.;
- if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);float p1=(uO1.x>0.&&t1>0.)?uO1.x*bandT(uB1,1.):0.,p2=(uO2.x>0.&&t2>0.)?uO2.x*bandT(uB2,1.):0.,p3=(uO3.x>0.&&t3>0.)?uO3.x*bandT(uB3,1.):0.;float c1=t1,c2=c1+p1,c3=c2+t2,c4=c3+p2,c5=c4+t3,c6=c5+p3;if(az<c1){base=mix(base0,uStripeCol,uOpS.x);sm=uSM.x;}else if(az<c2){base=mix(base0,uO1.yzw,uOpO.x);sm=uSM.x;}else if(az<c3){base=mix(base0,uStripe2Col,uOpS.y);sm=uSM.y;}else if(az<c4){base=mix(base0,uO2.yzw,uOpO.y);sm=uSM.y;}else if(uStripe3.x>0.&&az<c5){base=mix(base0,uStripe3.yzw,uOpS.z);sm=uSM.z;}else if(az<c6){base=mix(base0,uO3.yzw,uOpO.z);sm=uSM.z;}if(uSO.x>0.){float tt=t1+t2+(uStripe3.x>0.?t3:0.);if(az>=tt){float w=uSO.x;float Tm=0.;for(int i=-10;i<=10;i++){float dx=w*float(i)/10.;float T2=stripeT(vO.x+dx);if(T2>0.)Tm=max(Tm,T2+sqrt(max(w*w-dx*dx,0.)));}if(az<Tm){base=uSO.yzw;sm=uSM.w;}}}}else{if(az<uStripe.x){base=uStripeCol;sm=uSM.x;}else if(az<uStripe.x+uStripe.y){base=uStripe2Col;sm=uSM.y;}else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.)){base=uStripe3.yzw;sm=uSM.z;}}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
+ if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y&&!(uNewS>.5&&vO.x<0.&&vO.y<-.05&&(uStripe.x<=0.||uB1.y>-.495)&&(uStripe.y<=0.||uB2.y>-.495)&&(uStripe3.x<=0.||uB3.y>-.495))){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);if(uStripe.z>3.5)az=texelFetch(uDist,ivec2(gl_FragCoord.xy),0).r/uPxU;else if(uStripe.z>2.5)az=outlineDist(vO.xy);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);float p1=outW(1,uStripe.x>0.?uO1.x:0.,uB1,t1);float p2=outW(2,uStripe.y>0.?uO2.x:0.,uB2,t1+p1+t2);float p3=outW(3,uStripe3.x>0.?uO3.x:0.,uB3,t1+p1+t2+p2+t3);float c1=t1,c2=c1+p1,c3=c2+t2,c4=c3+p2,c5=c4+t3,c6=c5+p3;if(az<c1)sm=uSM.x;else if(az<c2)sm=uSM.x;else if(az<c4)sm=uSM.y;else if(az<c6)sm=uSM.z;float aw=max(fwidth(vO.z),1e-5)*.75;
+#define SB(c,p,col,op) if(c>p)base=mix(base,mix(base0,col,op),(1.-smoothstep(c-aw,c+aw,az))*min(1.,(c-p)/aw));
+ SB(c6,c5,uO3.yzw,uOpO.z) SB(c5,c4,uStripe3.yzw,uOpS.z) SB(c4,c3,uO2.yzw,uOpO.y) SB(c3,c2,uStripe2Col,uOpS.y) SB(c2,c1,uO1.yzw,uOpO.x) SB(c1,0.,uStripeCol,uOpS.x)
+if(uSO.x>0.){float tt=t1+t2+(uStripe3.x>0.?t3:0.);if(az>=tt){float w=uSO.x;float Tm=0.;for(int i=-10;i<=10;i++){float dx=w*float(i)/10.;float T2=stripeT(vO.x+dx);if(T2>0.)Tm=max(Tm,T2+sqrt(max(w*w-dx*dx,0.)));}if(az<Tm){base=uSO.yzw;sm=uSM.w;}}}}else{if(az<uStripe.x){base=uStripeCol;sm=uSM.x;}else if(az<uStripe.x+uStripe.y){base=uStripe2Col;sm=uSM.y;}else if(uStripe3.x>0.&&az<uStripe.x+uStripe.y+uStripe3.x*(uTap.y>0.?clamp((vO.x-uTap.x)/uTap.y,0.,1.):1.)){base=uStripe3.yzw;sm=uSM.z;}}if(uRF>.5){float dn=smoothstep(-.62,-.85,normalize(vON).y);base=mix(base,base0,dn);}}
  float onS=(uStripe.z>1.5&&!(uStripe.z>3.5&&uStripe.z<3.8)&&distance(base,baseF)>.001)?1.:0.;   // stripeGloss: painted stripes reflect like clear-coat (untinted), not like tinted metal
  if(uWing.x>.5){float azw=abs(vO.z);float ph=degrees(atan(azw,vO.y));float t=clamp((.30-vO.x)/.75,0.,1.);
    bool w1=ph>30.+20.*t&&ph<68.-30.*t&&vO.x<.30&&t<.95;
@@ -346,8 +355,8 @@ const DEF=()=>({
  model:'victor',seam:true,shell:'#0e0e10',finish:'standard',flake:{c:'#fff1b8',size:25,amt:50,spark:30},shell2:{on:false,c:'#f0540a',dir:'down',from:30,to:70},mask:'#0c0c0e',straps:'#0e0e10',cupSame:true,cup:'#0e0e10',bracket:'#f5f5f5',snaps:'#f5f5f5',riddell:'#f5f5f5',bandOn:false,band:'#b98a58',csOn:false,csC:'#3a2415',csG:0,csD:true,
  stripe:{on:false,oc:'#ffffff',ow:0,a1:100,a2:100,a3:100,c1:'#c69b3c',w1:.046,c2:'#f0f0f2',w2:.023,c3:'#0e0e10',w3:0,gloss:false,metal:'none',shine:60,m1:true,m2:true,m3:true,fade:true,off:0,b1:{f:100,r:0,tf:0,tr:0},b2:{f:100,r:0,tf:0,tr:0},b3:{f:100,r:0,tf:0,tr:0}},
  wrap:.7,curve:100,link:true,sideAngle:'tilt',tiltV:2,lAdj:{tilt:0,size:100,x:0,y:0},lm:{size:false,x:false,y:false,tilt:false,st:false,col:false,fin:false,txt:false,clean:false,num:false},
- R:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'},
- L:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'}
+ R:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rc:[],lg:'',rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'},
+ L:{op:100,stx:100,sty:100,nm:{on:false,op:100,text:'26',font:'Anton',fill:'#ffffff',outline:'#000000',ow:0,x:-.24,y:.02,size:.16,tilt:0},src:'none',text:'72',font:'Sablon Up',fill:'#ffffff',outline:'#000000',ow:.02,ol:false,rmw:false,trim:0,x:-.14,y:.115,size:.185,tilt:0,mirror:false,mono:false,rc:[],lg:'',rot:0,foil:'none',shine:60,wc:0,wl:0,wp:0,ws:0,wh:0,bend:0,gv:'oval',gOval:'#ffffff',gRing:'#0e0e10',gRw:.03,gRing2:'#c0c0c0',gRw2:.02,gAsp:1.25,gWt:.2,fr:'none',two:false,fill2:'#ffffff',hole:false,line:false,lw:.012,outline2:'#000000',ow2:0,ifill:false,ifillc:'#b0020e'}
 });
 let S=DEF();
 try{const t=localStorage.getItem(KEY);if(t)S=merge(DEF(),migTilt(JSON.parse(t)))}catch(e){}
@@ -407,6 +416,7 @@ function sideBlock(k,title){
  <div class="r img-${k}"><label>Save this logo as</label><div class="v"><input type="text" id="mlName${k}" maxlength="40" placeholder="Oval G"></div></div>
  <div class="bar img-${k}" style="margin:0 0 4px"><button type="button" id="mlSave${k}">Save this logo for reuse</button></div>
  <div class="hint img-${k}" id="mlMsg${k}" role="status" aria-live="polite">Upload a logo, set it up below, name it and save it. It then shows in the Saved logos list on every helmet.</div>
+ <div id="rcBox${k}" class="hide rcbox"><b>Change the logo's colors</b><div class="hint">These are the colors found in this logo. Pick a new one for each, or make it see-through. The logo file is not changed. For a shiny or shaded logo, use One-color logo just below instead.</div><div id="rc${k}"></div><div class="bar"><button type="button" id="rcReset${k}">Back to the logo's own colors</button></div></div>
  ${chkRow(k+'.mono','One-color logo: black or white background see-through, so I can recolor and outline it','img-'+k)}
  ${chkRow(k+'.rmw','Make a white background see-through','img-'+k)}
  ${chkRow(k+'.ifill','Fill inside an outline-only logo (colors the see-through insides that the outline closes off)','imgc-'+k)}  ${colorRow(k+'.ifillc','Inside color','imgc-'+k)}  ${chkRow(k+'.ol','Add an outline around the logo (set its color and width just below)','imgc-'+k)}
@@ -471,7 +481,8 @@ function bandEnds(b){const full_f=b.f>=99.9,full_r=b.r<=.1,x0=SIL.x0,x1=SIL.x1,L
  return {f:full_f?x1+.01:x0+L*b.f/100,r:full_r?x0-.01:x0+L*b.r/100,tf:L*b.tf/100,tr:L*b.tr/100}}
 function bandShader(b){const e=bandEnds(b);return [e.f,e.r,e.tf,e.tr]}
 function bandThick(b,w,x){const e=bandEnds(b);if(x>e.f||x<e.r)return 0;let m=1;
- if(e.tf>0)m=Math.min(m,clamp01((e.f-x)/e.tf));if(e.tr>0)m=Math.min(m,clamp01((x-e.r)/e.tr));return w*m}
+ if(e.tf>0)m=Math.min(m,tap((e.f-x)/e.tf));if(e.tr>0)m=Math.min(m,tap((x-e.r)/e.tr));return w*m}
+function tap(u){u=Math.max(u,0);if(u>=1.6)return 1;if(u<=.4)return u;const q=(u-.4)/1.2;return .4+1.2*q-.6*q*q}
 const BANDS=[['b1','Center stripe','c1','w1'],['b2','Next stripe (each side)','c2','w2'],['b3','Outer stripe (each side)','c3','w3']];
 /* stripes are nested and run together: each band starts where the band inside it ends at that point, so when the center stripe tapers the next stripes follow it in and all of them meet in one point */
 function bandAt(q,x){const st=S.stripe,w=[st.w1,st.w2,st.w3];let inner=0;for(let p=0;p<q;p++)inner+=bandThick(st['b'+(p+1)],w[p],x);return {inner,t:bandThick(st['b'+(q+1)],w[q],x)}}
@@ -1025,6 +1036,48 @@ function bentTextArt(s,font,m,lw,pad,asc,desc){
  if(x1<0)return null;
  const o=mk(x1-x0+1+pad*2,y1-y0+1+pad*2);o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,pad,pad,x1-x0+1,y1-y0+1);return o;
 }
+/* ---------- change the colors inside an uploaded logo (build 141) ----------
+   S.R.rc / S.L.rc = [{f: color found in the logo, t: new color, s: see-through}]. The art file itself is never changed. */
+const cdist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),toHex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+function rcBase(k){const im=imgs[k];if(!S[k].rmw)return im.c;return im.sw||(im.sw=stripWhite(im.c))}
+function rcFind(k){ // the main flat colors of the logo, biggest area first, at most 6
+ const im=imgs[k],key=S[k].rmw?1:0;im.pal=im.pal||{};if(im.pal[key])return im.pal[key];
+ const c=rcBase(k),w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,B=new Map(),n4=w*4;let tot=0;
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;if(d[i+3]<230)continue;let ok=1;
+  for(const j of [i-4,i+4,i-n4,i+n4])if(d[j+3]<200||Math.abs(d[j]-d[i])+Math.abs(d[j+1]-d[i+1])+Math.abs(d[j+2]-d[i+2])>18){ok=0;break}
+  if(!ok)continue;tot++;const q=(d[i]>>3)<<10|(d[i+1]>>3)<<5|d[i+2]>>3;let e=B.get(q);if(!e)B.set(q,e=[0,0,0,0]);e[0]++;e[1]+=d[i];e[2]+=d[i+1];e[3]+=d[i+2]}
+ const L=[...B.values()].map(e=>({n:e[0],c:[e[1]/e[0],e[2]/e[0],e[3]/e[0]]})).sort((a,b)=>b.n-a.n),P=[];
+ for(const e of L){const p=P.find(p=>cdist(p.c,e.c)<20);if(p)p.n+=e.n;else if(P.length<24)P.push({n:e.n,c:e.c})}
+ const out=P.filter(p=>p.n>tot*.004).sort((a,b)=>b.n-a.n).slice(0,6).map(p=>toHex(p.c));
+ return im.pal[key]=out}
+const rcOn=s=>Array.isArray(s.rc)&&s.rc.some(e=>e&&(e.s||String(e.t).toLowerCase()!==String(e.f).toLowerCase()));
+function rcMap(c,F){ // for every pixel: which two logo colors it sits between, and how far along (keeps the soft edges soft)
+ const w=c.width,h=c.height,n=w*h,d=c.getContext('2d').getImageData(0,0,w,h).data,K=F.length,I=new Uint8Array(n),J=new Uint8Array(n),T=new Uint8Array(n),lab=new Uint8Array(n).fill(255);
+ for(let p=0;p<n;p++){const i=p*4;if(!d[i+3])continue;let b=1e9,m=0;for(let q=0;q<K;q++){const f=F[q],e=(d[i]-f[0])**2+(d[i+1]-f[1])**2+(d[i+2]-f[2])**2;if(e<b){b=e;m=q}}I[p]=J[p]=m;if(b<200)lab[p]=m}
+ const fit=(i,a,b)=>{const A=F[a],B=F[b],x=B[0]-A[0],y=B[1]-A[1],z=B[2]-A[2],l=x*x+y*y+z*z;let t=l?((d[i]-A[0])*x+(d[i+1]-A[1])*y+(d[i+2]-A[2])*z)/l:0;t=t<0?0:t>1?1:t;const u=d[i]-A[0]-x*t,v=d[i+1]-A[1]-y*t,g=d[i+2]-A[2]-z*t;return [u*u+v*v+g*g,t]};
+ const all=[...Array(K).keys()];
+ for(let p=0;p<n;p++){const i=p*4;if(!d[i+3]||lab[p]!==255)continue;const x=p%w,y=(p-x)/w;let set=[];
+  for(let r=1;r<=4&&set.length<2;r++)for(let v=-r;v<=r;v++){const yy=y+v;if(yy<0||yy>=h)continue;for(let u=-r;u<=r;u+=(v===-r||v===r)?1:2*r){const xx=x+u;if(xx<0||xx>=w)continue;const q=lab[yy*w+xx];if(q!==255&&!set.includes(q))set.push(q)}}
+  let best=[1e9,0],a=I[p],b=a;const tryset=s=>{for(let m=0;m<s.length;m++)for(let q=m;q<s.length;q++){const f=fit(i,s[m],s[q]);if(f[0]<best[0]-1){best=f;a=s[m];b=s[q]}}};
+  if(set.length)tryset(set);if(best[0]>2500)tryset(all);I[p]=a;J[p]=b;T[p]=Math.round(best[1]*255)}
+ return{d,I,J,T,w,h,n}}
+function recolor(k,c){
+ const s=S[k];if(!rcOn(s))return c;const R=s.rc.filter(e=>e&&/^#[0-9a-f]{6}$/i.test(e.f)&&/^#[0-9a-f]{6}$/i.test(e.t)),F=R.map(e=>rgb(e.f)),im=imgs[k],key=(s.rmw?1:0)+R.map(e=>e.f).join();
+ if(!R.length)return c;if(!im.rcm||im.rcm.key!==key){im.rcm=rcMap(c,F);im.rcm.key=key}
+ const {d,I,J,T,w,h,n}=im.rcm,N=R.map(e=>rgb(e.t)),A=R.map(e=>e.s?0:1),o=mk(w,h),x=o.getContext('2d'),D=x.createImageData(w,h),q=D.data;
+ for(let p=0;p<n;p++){const i=p*4;if(!d[i+3])continue;const a=I[p],b=J[p],t=T[p]/255,u=1-t,wa=u*A[a],wb=t*A[b],W=wa+wb;if(W<=0)continue;
+  for(let m=0;m<3;m++)q[i+m]=(N[a][m]*wa+N[b][m]*wb)/W+(d[i+m]-F[a][m]*u-F[b][m]*t);
+  q[i+3]=d[i+3]*W}
+ x.putImageData(D,0,0);return o}
+function rcSync(k){ // keeps the list of colors in step with the logo that is loaded, and draws its rows
+ const box=$('#rc'+k);if(!box)return;const s=S[k],on=s.src==='image'&&!!imgs[k]&&!s.mono&&!(k==='L'&&S.link);
+ $('#rcBox'+k).classList.toggle('hide',!on);if(!on){if(box.dataset.sig!=='-'){box.dataset.sig='-';box.innerHTML=''}return}
+ const old=Array.isArray(s.rc)?s.rc:[],P=rcFind(k);s.rc=P.map(f=>{const e=old.find(e=>e&&e.f&&cdist(rgb(e.f),rgb(f))<12);return e?{f,t:e.t===e.f?f:e.t,s:!!e.s}:{f,t:f,s:false}});
+ const sig=P.join();if(box.dataset.sig!==sig){box.dataset.sig=sig;
+  box.innerHTML=P.map((f,i)=>colorRow(k+'.rc.'+i+'.t','Logo color '+(i+1),'').replace('<label>','<label><i class="rcsw" style="background:'+f+'"></i>').replace('Logo color '+(i+1)+'</label>','Color '+(i+1)+'</label>')+chkRow(k+'.rc.'+i+'.s','See-through (helmet shows)','rcs')).join('')||'<div class="hint">No solid colors found in this logo.</div>'}
+ $('#rcReset'+k).disabled=!rcOn(s)}
+const partName=p=>{const e=PARTS.find(x=>x[0]===p);if(e)return e[1];const m=/^([RL])\.rc\.(\d+)\.t$/.exec(p);return m?(m[1]==='R'?'Right':'Left')+' logo color '+(+m[2]+1):'Color'};
+function useLogoId(k,id){if(S[k].lg!==id){S[k].rc=[];S[k].lg=id}}
 /* Bend for pictures (build 139): wraps the whole logo around an arc, the same amounts as bent text (100% = a 90 degree sweep). bendW keeps the logo at the same scale on the helmet, because the bent picture is a little wider or narrower than the flat one. */
 const bendW={R:1,L:1};
 function bendImg(src,pct){
@@ -1215,12 +1268,12 @@ function artFor(k){
  if(s.src==='spear')return spearCv?monoImgArt(s,spearCv):null;
    if(s.src==='abwing')return abwingCv?monoImgArt(s,abwingCv):null;
  if(s.src==='wing')return wingCv?monoArt(Object.assign({},s,{ow:+s.ow||0}),wingCv):null;
- if(s.src==='image'&&imgs[k]){const bd=c=>{if(!+s.bend)return c;const o=bendImg(c,s.bend);bendW[k]=o.width/c.width;return o};if(s.mono)return monoImgArt(s,bd(imgs[k].c));let b=s.rmw?stripWhite(imgs[k].c):imgs[k].c;if(s.ifill)b=fillInsideCv(b,s.ifillc);b=bd(b);return s.ol?outlineImg(b,s):(s.rot?rotCv(b,s.rot,0):b)}
+ if(s.src==='image'&&imgs[k]){const bd=c=>{if(!+s.bend)return c;const o=bendImg(c,s.bend);bendW[k]=o.width/c.width;return o};if(s.mono)return monoImgArt(s,bd(imgs[k].c));let b=recolor(k,s.rmw?rcBase(k):imgs[k].c);if(s.ifill)b=fillInsideCv(b,s.ifillc);b=bd(b);return s.ol?outlineImg(b,s):(s.rot?rotCv(b,s.rot,0):b)}
  return null;
 }
 function refreshArt(k){
  if(k==='L'&&S.link){hasArt.L=false;return}
- const s=S[k],key=JSON.stringify([s.src,s.text,s.font,s.fill,s.outline,s.ow,s.bend,s.rmw,s.trim,s.mono,s.ol,s.ifill,s.ifillc,s.rot,s.fr,s.two,s.fill2,s.hole,s.line,s.lw,!!ovalgCv,!!ovalcCv,!!wishcCv,!!spearCv,!!wingCv,!!abwingCv,s.gv,s.gOval,s.gRing,s.gRw,s.gRing2,s.gRw2,s.gAsp,s.gWt,s.outline2,s.ow2,!!pawCv,imgs[k]&&imgs[k].id]);
+ const s=S[k],key=JSON.stringify([s.src,s.text,s.font,s.fill,s.outline,s.ow,s.bend,s.rmw,s.trim,s.mono,s.ol,s.ifill,s.ifillc,s.rot,s.fr,s.two,s.fill2,s.hole,s.line,s.lw,!!ovalgCv,!!ovalcCv,!!wishcCv,!!spearCv,!!wingCv,!!abwingCv,s.gv,s.gOval,s.gRing,s.gRw,s.gRing2,s.gRw2,s.gAsp,s.gWt,s.outline2,s.ow2,!!pawCv,imgs[k]&&imgs[k].id,s.src==='image'&&!s.mono&&rcOn(s)?s.rc:0]);
  if(key===lastKey[k])return;lastKey[k]=key;
  let c;
  try{
@@ -1253,7 +1306,7 @@ function loadFile(k,file){
   const w=im.naturalWidth||512,h=im.naturalHeight||512,sc=Math.min(1,1024/Math.max(w,h)),c=mk(w*sc,h*sc),x=c.getContext('2d');
   x.drawImage(im,0,0,c.width,c.height);
   const p=x.getImageData(0,0,c.width,c.height).data;let a=false;for(let i=3;i<p.length;i+=4)if(p[i]<250){a=true;break}
-  imgs[k]={c,id:++imgId};S[k].src='image';S[k].rmw=!a;
+  imgs[k]={c,id:++imgId};S[k].src='image';S[k].rmw=!a;useLogoId(k,'file:'+(file.name||''));
   $('#note').textContent=a?'':'That picture has no see-through background, so I made its white background see-through. Untick it below if the logo has white parts at its edges.';
   URL.revokeObjectURL(url);syncUI();changed();
  };
@@ -1336,6 +1389,7 @@ function draw(){
 }
 function changed(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}$('#json').value=JSON.stringify(S,null,1);schedule()}
 function syncUI(){
+ rcSync('R');rcSync('L');
  lmSync();normStripe();
  document.querySelectorAll('[data-p]').forEach(el=>{
   const v=getP(S,el.dataset.p);
@@ -1549,7 +1603,7 @@ function eyeTabs(){
 }
 function eyeOpen(p){
  eye.target=p;eye.srcs=eyeSources();eye.cur=Math.min(eye.cur,Math.max(0,eye.srcs.length-1));eye.px=null;
- $('#eyeFor').textContent='for '+PARTS.find(x=>x[0]===p)[1];
+ $('#eyeFor').textContent='for '+partName(p);
  $('#eyeScreen').classList.toggle('hide',!window.EyeDropper);
  $('#eyeHex').textContent='Move over the picture, then click or tap a spot.';$('#eyeSub').textContent='';$('#eyeSw').style.background='';
  $('#eyeBg').classList.remove('hide');eyeTabs();eyeDraw();
@@ -1579,7 +1633,7 @@ function eyeShow(h){
 }
 function eyeApply(hx){palRec(hx);
  setP(S,eye.target,hx);if(eye.target==='cup')S.cupSame=false;
- syncUI();changed();$('#note').textContent=PARTS.find(x=>x[0]===eye.target)[1]+' set to '+hx+'.';eyeClose();
+ syncUI();changed();$('#note').textContent=partName(eye.target)+' set to '+hx+'.';eyeClose();
 }
 $('#eyeCv').addEventListener('pointermove',e=>{eye.px=eyeAt(e);eyeShow(eye.px)});
 $('#eyeCv').addEventListener('pointerdown',e=>{eye.px=eyeAt(e);eyeShow(eye.px)});
@@ -1865,7 +1919,7 @@ async function mlSave(k){
  if(busy)return;
  if(!imgs[k]||S[k].src!=='image'){mlSay(k,'Upload a logo on this side first, then save it.');return}
  busy=true;mlSay(k,'Saving logo…');
- const opts={ol:!!S[k].ol,ow:+S[k].ow||0,outline:S[k].outline,mono:!!S[k].mono,two:!!S[k].two,hole:!!S[k].hole,rmw:!!S[k].rmw,trim:+S[k].trim||0,line:!!S[k].line};
+ const opts={ol:!!S[k].ol,ow:+S[k].ow||0,outline:S[k].outline,mono:!!S[k].mono,two:!!S[k].two,hole:!!S[k].hole,rmw:!!S[k].rmw,trim:+S[k].trim||0,line:!!S[k].line};if(!S[k].mono&&rcOn(S[k]))opts.rc=copy(S[k].rc);
  let done=false;
  if(db&&assets){
   try{
@@ -1894,7 +1948,7 @@ async function mlUse(k){
   if(d.lib){const r=await fetch(d.url);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);art={c,id:++imgId}}finally{URL.revokeObjectURL(u)}}
   else if(d.local){const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=d.data});const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);art={c,id:++imgId}}
   else art=await fetchLogo(d.asset);
-  imgs[k]=art;Object.assign(S[k],{src:'image',trim:0},d.opts||{});lastKey[k]='';hasArt[k]=false;syncUI();changed();mlSay(k,'Using "'+d.name+'" on the '+(k==='R'?'right':'left')+' side.');
+  imgs[k]=art;useLogoId(k,d.lib?d.id:'saved:'+d.name);Object.assign(S[k],{src:'image',trim:0},copy(d.opts||{}));lastKey[k]='';hasArt[k]=false;syncUI();changed();mlSay(k,'Using "'+d.name+'" on the '+(k==='R'?'right':'left')+' side.');
  }catch(e){mlSay(k,'Could not load that logo. Nothing was changed.')}
  busy=false;
 }
@@ -1907,6 +1961,7 @@ async function mlDelete(k){
 }
 for(const k of ['R','L']){$('#mlSel'+k).onchange=()=>mlBtns(k);$('#mlSave'+k).onclick=()=>mlSave(k);$('#mlUse'+k).onclick=()=>mlUse(k);$('#mlDel'+k).onclick=()=>mlDelete(k)}
 rebuildMl();
+for(const k of ['R','L'])$('#rcReset'+k).onclick=()=>{S[k].rc=[];syncUI();changed()};
 (async()=>{try{const r=await fetch('logos/index.json');if(!r.ok)throw 0;const a=await r.json();LIB=a.filter(x=>x&&x.id&&x.file&&x.name).map(x=>({id:'lib:'+x.id,name:x.name,lib:true,url:x.file,opts:x.opts||{},school:x.school||'',years:x.years||''}));rebuildMl()}catch(e){}})();
 loadBases();startSaved();
 
