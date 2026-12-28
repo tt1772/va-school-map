@@ -876,7 +876,7 @@ const TEXK={n:1,s:.85};
 async function loadTexImg(f){const r=await fetch(f);if(!r.ok)throw new Error('texture missing');const bm=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'});const t=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.activeTexture(gl.TEXTURE0);return t}
 async function readModel(id){
  const res=await fetch(FILES[id]);if(!res.ok)throw new Error('model file missing');
- const m=await res.json(),ab=await gunzip(m.b64),seg=m.let?m.seg:(id==='victor'?SEG.flatMap((g,i)=>i===30?[[g[0],g[1],11652]]:[g]).concat([[SEG[30][0],SEG[30][1]+11652,SEG[30][2]-11652]]):SEG);   // the small jaw ovals are not lettering: they get their own part so only the word changes color
+ const m=await res.json(),ab=await gunzip(m.b64),seg=m.let?m.seg:(id==='victor'?SEG.flatMap((g,i)=>i===30?[[g[0],g[1],11652]]:i===22?[[g[0],g[1]+9416,g[2]-9416]]:[g]).concat([[SEG[30][0],SEG[30][1]+11652,SEG[30][2]-11652],[SEG[22][0],SEG[22][1],9416]]):SEG);   // the small jaw ovals are not lettering: they get their own part so only the word changes color; part 33 is the raised lettering on the front and rear flaps
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(ab,0,m.nv*6),gl.STATIC_DRAW);
  [['aP',0],['aN',12]].forEach(([n,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)});
@@ -970,7 +970,7 @@ function colors(){
  c[27]=[...strap,30,0];c[15]=[...strap,20,0];c[29]=[...strap,20,0];c[31]=[...cup,30,0];
  for(const i of [3,5,7,9,16])c[i]=[.5,.5,.55,80,1];
  const br=f(S.bracket),sn=f(S.snaps),rd=f(letFor(S.straps));
- c[19]=[...br,40,0];c[22]=[...br,40,0];c[21]=[...sn,40,0];c[30]=[...rd,40,0];c[32]=[.96,.96,.96,40,0];
+ c[19]=[...br,40,0];c[22]=[...br,40,0];c[21]=[...sn,40,0];c[30]=[...rd,40,0];c[32]=[.96,.96,.96,40,0];c[33]=[...f(letFor(S.bracket)),40,0];
  return c;
 }
 function placement(k){const s=(k==='L'&&S.link)?S.R:S[k];return s}
