@@ -1531,7 +1531,7 @@ html>body{padding:0}</style>
 }
 </style></head>
 <body>
-<nav class="site-nav" aria-label="School map views"><a href="index.html" aria-current="page">Current & historical schools</a><a href="modern.html">Modern statewide</a><a href="southwest-virginia-schools.kmz" download>Google Earth download</a><a href="southwest-virginia-high-schools.csv" download>Research CSV</a><a href="https://claude.ai/artifact/73BN8MGZTSZh828DUfmrKF" target="_blank" rel="noopener">Helmet Designer</a><details class="site-mobile-menu"><summary>More</summary><div><a href="index.html">Historical map</a><a href="modern.html">Modern statewide map</a><a href="southwest-virginia-schools.kmz" download>Google Earth download</a><a href="southwest-virginia-high-schools.csv" download>Download school list</a><a href="https://claude.ai/artifact/73BN8MGZTSZh828DUfmrKF" target="_blank" rel="noopener">Helmet Designer</a></div></details></nav>
+<nav class="site-nav" aria-label="School map views"><a href="index.html" aria-current="page">Current & historical schools</a><a href="modern.html">Modern statewide</a><a href="southwest-virginia-schools.kmz" download>Google Earth download</a><a href="southwest-virginia-high-schools.csv" download>Research CSV</a><a href="designer/" target="_blank" rel="noopener">Helmet Designer</a><details class="site-mobile-menu"><summary>More</summary><div><a href="index.html">Historical map</a><a href="modern.html">Modern statewide map</a><a href="southwest-virginia-schools.kmz" download>Google Earth download</a><a href="southwest-virginia-high-schools.csv" download>Download school list</a><a href="designer/" target="_blank" rel="noopener">Helmet Designer</a></div></details></nav>
 <script id="codex-visualization-widget-state" type="application/json">null</script><script>(()=>{let saved=null;try{saved=JSON.parse(localStorage.getItem('swva-map-view'));}catch{}window.openai={widgetState:saved,setWidgetState:async value=>{window.openai.widgetState=value;try{localStorage.setItem('swva-map-view',JSON.stringify(value));}catch{}}};})();</script>
 
 <div id="swva-schools-map">
@@ -1926,7 +1926,15 @@ html>body{padding:0}</style>
     #swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-btn{max-width:100%;min-width:0;height:auto;padding:6px;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.2;justify-self:start}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-btn:last-child{justify-self:end}
     #swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid{display:block;text-align:center;line-height:1.2;overflow-wrap:break-word}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid strong{display:block;font-size:16px;font-weight:700;color:var(--foreground)}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid span{font-size:11.5px;font-weight:500;color:var(--muted-foreground)}
     #swva-schools-map .hist-nav-name{display:block;width:100%;margin:0;padding:4px 0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;line-height:1.2;color:var(--foreground);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border);cursor:pointer}
-    #swva-schools-map [data-helmet-nav]+.hy-row{margin:0 0 10px}
+    #swva-schools-map [data-helmet-nav]+.hy-row,#swva-schools-map [data-helmet-nav]+.hy-row+.hy-row{margin:0 0 10px}
+    #swva-schools-map .hist-card .hy-row:has(+[data-helmet-by-year]){margin:10px 0}
+    #swva-schools-map .yg-dec{font-size:15px;font-weight:700;margin:14px 0 6px}
+    #swva-schools-map .yg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}#swva-schools-map .yg-grid.both{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+    #swva-schools-map .yg-tile{border:1px solid var(--border);border-radius:8px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;min-width:0}
+    #swva-schools-map .yg-tile .helmet-pics{display:flex;justify-content:center;gap:4px;width:100%}#swva-schools-map .yg-tile .helmet-pics img{width:100%;max-width:150px;height:auto;aspect-ratio:4/3;object-fit:contain;min-width:0;flex:0 1 auto}#swva-schools-map .yg-grid.both .helmet-pics img:not(:only-child){width:calc(50% - 2px)}#swva-schools-map .yg-grid.both .helmet-pics img:only-child{width:60%}
+    #swva-schools-map .yg-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px;line-height:1.25}#swva-schools-map .yg-tile strong{font-size:14px}#swva-schools-map .yg-tile span:not(.helmet-pics){font-size:12px;color:var(--muted-foreground)}#swva-schools-map .yg-tile small{font-size:11px;color:var(--muted-foreground)}
+    #swva-schools-map .yg-title{color:#b8860b;align-self:center;display:inline-flex}#swva-schools-map .yg-title svg{width:14px;height:14px}
+    #swva-schools-map .yg-none{border-style:dashed;justify-content:center;min-height:70px}
     #swva-schools-map .trk-back{margin:0 0 8px;font-size:12.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
     #swva-schools-map .sched-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px 5px 8px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.2;cursor:pointer}
     #swva-schools-map .sched-back:hover{background:var(--muted)}
@@ -3093,10 +3101,10 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // 3D-render helmets are kept as two separate pictures (player's right side faces right, left side faces left; shown facing one another). Any helmet picture can be clicked to enlarge.
     // Helmets on file whose years are not known: shown in the helmet timeline as "year not known" cards, after the dated ones. Kept out of HELMET_MANIFEST so the dated timeline is unaffected.
     const HELMET_UNDATED={"henry-bassett-high-school":["undated_fs"],"montgomery-shawsville-high-school":["undated_fs","undated_dbx"],"wythe-fort-chiswell-high-school":["undated-fortchiswell_local"]};
-    /* Helmets that are the same design under different picture names (a design that was worn, skipped a year and came back, or carried from the older helmet style to the Victor). Used only by the "By helmet" and "By wins" sorts of the helmet timeline, which show each design once. Found by comparing the pictures; correct any wrong pairing here. */
+    /* Helmets that are the same design under different picture names (a design that was worn, skipped a year and came back, or carried from the older helmet style to the Victor). Used only by the "By wins" view of the helmet timeline, which show each design once. Found by comparing the pictures; correct any wrong pairing here. */
     const HELMET_SAME={"giles-giles-high-school":[["1993_3d","2015_3d"]],"bristol-virginia-high-school":[["1988_3d","1992_3d"],["2008_3d","2010_3d"],["2013_3d","2016_3d"]],"montgomery-shawsville-high-school":[["1989_hh","1991_hh"]],"pulaski-pulaski-county-high-school":[["1993_3d","2012_3d","2015_3d"]],"radford-radford-high-school":[["1955_hh","1958_hh"],["1957_hh","1959_hh"]],"smyth-chilhowie-high-school":[["1997_3d","2002_3d"]],"wise-coeburn-high-school":[["1997_3d","2002_3d"]],"wythe-rural-retreat-high-school":[["2025_3d","2026_3d"],["2012_3d","2015_3d"]],"buchanan-twin-valley-high-school":[["2012_3d","2016_3d"]],"campbell-brookville-high-school":[["2008_3d","2026_3d"]],"norton-j-i-burton-high-school":[["2008_3d","2018_3d"]],"bedford-jefferson-forest-high-school":[["2000_3d","2008_3d","2015_3d"]],"salem-salem-high-school":[["1993_3d","2015_3d"]],"augusta-riverheads-high-school":[["2008_3d","2015_3d"]],"tazewell-richlands-high-school":[["2008_3d","2023_3d"]],"brunswick-brunswick-high-school":[["2008_3d","2023_3d"]],"russell-honaker-high-school":[["2000_3d","2015_v2"]],"prince-william-c-d-hylton-high-school":[["2008_3d","2015_3d"]],"scott-rye-cove-high-school":[["2011_3d","2019_3d"]],"accomack-chincoteague-high-school":[["2008_3d","2016_3d"]],"smyth-marion-senior-high-school":[["1997_3d","2011_3d"],["2014_v2","2025_v2"]],"essex-essex-high-school":[["2010_3d","2015_3d"]]};
     const HELMET_SAME_MAP={};for(const sid of Object.keys(HELMET_SAME)){const m=HELMET_SAME_MAP[sid]={};HELMET_SAME[sid].forEach(g=>g.forEach(x=>{m[x]=g[0];}));}
-    let helmetTlSort='year';try{const sv=localStorage.getItem('helmetTlSort');if(sv==='helmet'||sv==='wins')helmetTlSort=sv;}catch(e){}
+    let helmetTlSort='helmet';try{const sv=localStorage.getItem('helmetTlView');if(sv==='year'||sv==='wins')helmetTlSort=sv;}catch(e){}
     function helmetSides(id,h){const k=id+'_'+h.suffix,B=HELMET_BUNDLE;return B&&B[k+'R']&&B[k+'L']?[B[k+'R'],B[k+'L']]:null;}
     function helmetPics(id,h,cls,label,only){   // only = 0 (right-side render, faces right) or 1 (left-side render, faces left): show just that picture, enlarge still shows both
       const sides=helmetSides(id,h),srcs=sides||[helmetSrc(id,h)],box=document.createElement('span');box.className='helmet-pics';
@@ -5121,6 +5129,28 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       if(helmetOwner){editorView=true;root.classList.add('editor-view');try{renderSchedulePanel();}catch(e){}helmetRedraw();}
     })();
     /* "By helmet" / "By wins": each distinct design once, with every season it was worn (across skipped years and helmet styles) and its combined record. */
+    /* "By year": one tile for every season, newest first, repeating a helmet as often as it was worn. Runs of seasons with no helmet on file share one tile. */
+    function helmetYearGrid(id,man,data){
+      const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
+      const rec=new Map();for(const r of (data&&data.teams[id])||[]){const y=seasonYear(data.seasons[r[0]][0]),q=rec.get(y)||[0,0,0];q[0]+=r[1]+r[4];q[1]+=r[2]+r[5];q[2]+=r[3]+r[6];rec.set(y,q);}
+      const first=man[0][0],ys=new Set([...rec.keys()].filter(y=>y>=first));man.forEach(e=>{ys.add(e[0]);if(!rec.size&&e[3])for(let y=e[0];y<=e[3];y++)ys.add(y);});
+      const list=[...ys].sort((a,b)=>b-a),root=mk('div'),only=gridSide==='left'?0:gridSide==='right'?1:undefined,titles=stateTitles(id);root.dataset.helmetByYear=id;
+      const has=list.filter(y=>helmetWornAt(man,y)).length;root.append(mk('p','hy-count',has+(has===1?' season':' seasons')+' with a helmet'+(list.length>has?' \u00b7 '+(list.length-has)+' with none on file':'')));
+      let dec=null,grid=null,gap=null;
+      for(const y of list){
+        const D=Math.floor(y/10)*10;if(D!==dec){dec=D;gap=null;root.append(mk('h3','yg-dec',D+'s'));grid=mk('div','yg-grid'+(only===undefined?' both':''));root.append(grid);}
+        const h=helmetWornAt(man,y);
+        if(!h){if(gap){gap.a=y;gap.s.textContent=gap.a+'\u2013'+gap.b;}else{const c=mk('div','yg-tile yg-none'),s=mk('strong','',String(y));c.append(s,mk('span','','No helmet on file'));grid.append(c);gap={a:y,b:y,s};}continue;}
+        gap=null;const lab=y+' \u00b7 '+helmetLabel(h,y),c=mk('div','yg-tile'),m=mk('div','yg-meta'),q=rec.get(y);c.title=lab;c.append(helmetPics(id,h,'',lab,only));
+        m.append(mk('strong','',(h.circa&&h.year===y?'c. ':'')+y));if(q&&q[0]+q[1]+q[2])m.append(mk('span','',recText(q[0],q[1],q[2])));
+        if(titles.get(y)){const w=mk('span','yg-title');w.title='State title';w.setAttribute('role','img');w.setAttribute('aria-label','State title');w.append(ico('trophy'));m.append(w);}
+        c.append(m);if(h.carried)c.append(mk('small','','assumed'));grid.append(c);
+      }
+      const U=HELMET_UNDATED[id]||[];if(U.length){root.append(mk('h3','yg-dec','Years not known'));grid=mk('div','yg-grid'+(only===undefined?' both':''));for(const sfx of U){const c=mk('div','yg-tile');c.append(helmetPics(id,{year:null,suffix:sfx,circa:false,pulled:false,seen:false,carried:false},'','Helmet on file (years not known)',only),mk('strong','','?'));grid.append(c);}root.append(grid);}
+      if([...rec.keys()].some(y=>y<first))root.append(mk('p','hy-count','No helmets on file before '+first+'.'));
+      if(list.some(y=>(helmetWornAt(man,y)||{}).carried))root.append(mk('p','hy-count','\u201cAssumed\u201d means the helmet is carried forward from an earlier year until the next one on file.'));
+      return root;
+    }
     function helmetDesignGrid(id,man,rows,mode){
       const sm=HELMET_SAME_MAP[id]||{},by=new Map();
       man.forEach((e,i)=>{
@@ -5169,7 +5199,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const man=(HELMET_MANIFEST[id]||[]).slice().sort((a,b)=>a[0]-b[0]);
       histBody.replaceChildren();
       histBody.append(helmetNav(id));
-      if(man.length>1)histBody.append(hyRow('Sort',[['year','By year'],['helmet','By helmet','Most seasons first; identical helmets combined'],['wins','By wins','Most total wins first; identical helmets combined']],helmetTlSort,k=>{if(k===helmetTlSort)return;helmetTlSort=k;try{localStorage.setItem('helmetTlSort',k);}catch(e){}openHelmetTimeline(id);},'Sort this school’s helmets'));
+      if(man.length)histBody.append(hyRow('View',[['year','By year','Every season in a grid, even when the helmet repeats'],['helmet','By helmet','Each helmet once, newest first'],['wins','By wins','Most total wins first; identical helmets combined']],helmetTlSort,k=>{if(k===helmetTlSort)return;helmetTlSort=k;try{localStorage.setItem('helmetTlView',k);}catch(e){}openHelmetTimeline(id);},'How to show this school’s helmets'));
       if(!man.length&&!(HELMET_UNDATED[id]||[]).length){const p=document.createElement('p');p.className='scl-about';p.textContent='No helmets are on file for '+scheduleName(id)+'.';histBody.append(p);helmetEditDecorate(id,null);return;}
       const rows=data&&data.teams[id]?data.teams[id].map(r=>({y:parseInt(data.seasons[r[0]][0],10),w:r[1]+r[4],l:r[2]+r[5],t:r[3]+r[6]})):[];
       const grid=document.createElement('div');grid.className='helmet-grid';
@@ -5194,7 +5224,8 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         const n=document.createElement('span');n.textContent='years not known \u00b7 from '+src;meta.append(n);helmetNote(card,card.dataset.hkNote);
         grid.append(card);
       });
-      if(helmetTlSort!=='year'&&man.length>1){
+      if(helmetTlSort==='year'&&man.length){histBody.append(hyRow('Show',[['left','Left','Left helmet (faces right)'],['right','Right','Right helmet (faces left)'],['both','Both']],gridSide,k=>{if(k===gridSide)return;gridSide=k;try{localStorage.setItem('helmetGridSide',k);}catch(e){}openHelmetTimeline(id);},'Which helmet to show'),helmetYearGrid(id,man,data));return;}
+      if(helmetTlSort==='wins'&&man.length>1){
         const g2=helmetDesignGrid(id,man,rows,helmetTlSort);grid.querySelectorAll('.helmet-card[data-hk$="@?"]').forEach(c=>g2.append(c));
         histBody.append(g2);return;
       }
@@ -5471,7 +5502,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
       ['December 30, 2026',[
-        ['Changed on the site',['Same-named schools now have short codes in lists and charts, like Patrick Henry (GS), (R) and (A). Page headings still show the full town.','The school page is now the main menu: Map, Records, Helmets, Family and Compare. The helmet page shows only helmets.','State champs can be filtered by district, region, county or city, and class.','Under the season chart, helmets sit in one row. Tap one to see its seasons.']],
+        ['Changed on the site',['Same-named schools now have short codes in lists and charts, like Patrick Henry (GS), (R) and (A). Page headings still show the full town.','The school page is now the main menu: Map, Records, Helmets, Family and Compare. The helmet page shows only helmets.','State champs can be filtered by district, region, county or city, and class.','Under the season chart, helmets sit in one row. Tap one to see its seasons.','Helmet pages have a new By year view: every season in a grid, showing the left helmet, the right helmet or both. By helmet shows each helmet once.']],
         ['Helmets corrected',['William Byrd 2026: the right side is the WB logo, not a paw']],
         ['Helmets added or updated',['William Byrd 2020\u20132022 (white) and 2023\u20132025 (orange)','James River (Buchanan) 2019\u20132024 (plain black) and 2025\u20132026 (black with a red stripe)','Chilhowie 1967\u20131970 (the 1967 helmet now runs through 1970)']]
       ]],
