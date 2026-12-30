@@ -1925,6 +1925,7 @@ html>body{padding:0}</style>
     #swva-schools-map .hist-nav[data-helmet-nav]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}
     #swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-btn{max-width:100%;min-width:0;height:auto;padding:6px;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.2;justify-self:start}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-btn:last-child{justify-self:end}
     #swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid{display:block;text-align:center;line-height:1.2;overflow-wrap:break-word}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid strong{display:block;font-size:16px;font-weight:700;color:var(--foreground)}#swva-schools-map .hist-nav[data-helmet-nav] .hist-nav-mid span{font-size:11.5px;font-weight:500;color:var(--muted-foreground)}
+    #swva-schools-map .hist-nav-name{display:block;width:100%;margin:0;padding:4px 0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;line-height:1.2;color:var(--foreground);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border);cursor:pointer}
     #swva-schools-map [data-helmet-nav]+.hy-row{margin:0 0 10px}
     #swva-schools-map .trk-back{margin:0 0 8px;font-size:12.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
     #swva-schools-map .sched-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px 5px 8px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.2;cursor:pointer}
@@ -2125,7 +2126,7 @@ html>body{padding:0}</style>
     #swva-schools-map .vs-tag{display:inline-block;min-width:16px;margin-right:2px;padding:0 4px;border:1px solid var(--border);border-radius:5px;font-size:11px;line-height:16px;text-align:center;color:var(--muted-foreground)}
     #swva-schools-map .vs-tag-p{background:#f2b705;border-color:#f2b705;color:#1a1a1a;font-weight:700}
     #swva-schools-map .vsm-key{font-size:11px;margin-top:6px}
-    @media (max-width:640px){#swva-schools-map .vs-helmet-slot{height:78px}#swva-schools-map .vs-vs{margin-top:28px}#swva-schools-map .vs-team-name{min-height:2.5em;display:flex;align-items:center;justify-content:center;text-align:center}#swva-schools-map .vsm-table{font-size:12.5px;min-width:0}#swva-schools-map .vsm-table .vsm-open{display:none}#swva-schools-map .hist-stats.vs-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#swva-schools-map .vs-stats .hist-stat strong{font-size:14px;white-space:nowrap}#swva-schools-map .vs-stats .hist-stat{padding:4px 6px}#swva-schools-map .vs-head .helmet-pics img.vs-helmet-big{height:74px}#swva-schools-map .vs-team-name{font-size:15px}#swva-schools-map .vsm-table th{font-size:11px}#swva-schools-map .vsm-table th,#swva-schools-map .vsm-table td{padding:2px 4px}#swva-schools-map .vsm-table td{height:28px}#swva-schools-map .vsm-table .vs-hel{display:none}#swva-schools-map .vsm-table .vsm-sc{min-width:34px}#swva-schools-map .vsm-table .vsm-site{font-size:11.5px}}
+    @media (max-width:640px){#swva-schools-map .vs-helmet-slot{height:78px}#swva-schools-map .vs-vs{margin-top:28px}#swva-schools-map .vs-team-name{min-height:2.5em;display:flex;align-items:center;justify-content:center;text-align:center}#swva-schools-map .vsm-table{font-size:12.5px;min-width:0}#swva-schools-map .vsm-table .vsm-open{display:none}#swva-schools-map .hist-stats.vs-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#swva-schools-map .vs-stats .hist-stat strong{font-size:14px}#swva-schools-map .vs-stats .hist-stat{padding:4px 6px}#swva-schools-map .vs-head .helmet-pics img.vs-helmet-big{height:74px}#swva-schools-map .vs-team-name{font-size:15px}#swva-schools-map .vsm-table th{font-size:11px}#swva-schools-map .vsm-table th,#swva-schools-map .vsm-table td{padding:2px 4px}#swva-schools-map .vsm-table td{height:28px}#swva-schools-map .vsm-table .vs-hel{display:none}#swva-schools-map .vsm-table .vsm-sc{min-width:34px}#swva-schools-map .vsm-table .vsm-site{font-size:11.5px}}
     #swva-schools-map .vs-head{column-gap:0}
     #swva-schools-map .vs-team.vs-l{align-items:flex-end;text-align:right}#swva-schools-map .vs-team.vs-r{align-items:flex-start;text-align:left}
     #swva-schools-map .vs-head .vs-helmet-slot{height:350px;width:auto;display:flex;align-items:flex-end}
@@ -2420,7 +2421,11 @@ html>body{padding:0}</style>
     #swva-schools-map .vz .vz-sb.vz-on{background:color-mix(in srgb,var(--foreground) 14%,transparent)}#swva-schools-map .vz .vz-sb.vz-on,#swva-schools-map .vz .vz-sq.vz-on{opacity:1}
     #swva-schools-map .vz-half{position:absolute;left:0;right:0;bottom:50%;border-top:1px dashed color-mix(in srgb,var(--foreground) 45%,transparent);pointer-events:none}
     #swva-schools-map .vz-sax{position:relative;height:18px;font-size:11px;color:var(--muted-foreground)}#swva-schools-map .vz-sax span{position:absolute;transform:translateX(-50%);top:2px}
-    #swva-schools-map .vz-shel{position:relative;margin-top:2px}#swva-schools-map .vz-hm{position:absolute;transform:translateX(-50%);width:44px;text-align:center;line-height:1}#swva-schools-map .vz-hm img{width:40px;height:29px;object-fit:contain;display:block;margin:0 auto}#swva-schools-map .vz-hm small{font-size:10px;color:var(--muted-foreground)}
+    #swva-schools-map .vz-band{position:relative;height:5px;margin-top:3px}#swva-schools-map .vz-band i{position:absolute;top:0;height:4px;border-radius:2px;background:#9aa3af}#swva-schools-map .vz-band i.vz-on{background:var(--foreground)}
+    #swva-schools-map .vz-strip{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:8px;position:relative}#swva-schools-map .vz-strip::-webkit-scrollbar{display:none}
+    #swva-schools-map .vz .vz-hs{flex:0 0 76px;margin:0;padding:5px 2px 6px;border:1.5px solid transparent;border-radius:10px;background:none;color:inherit;text-align:center;cursor:pointer}#swva-schools-map .vz-hs:first-child{margin-left:auto}#swva-schools-map .vz-hs:last-child{margin-right:auto}
+    #swva-schools-map .vz-hs img{display:block;width:62px;height:46px;object-fit:contain;margin:0 auto 3px}#swva-schools-map .vz-hs small{display:block;font-size:12px;line-height:1.2;color:var(--muted-foreground);white-space:nowrap}#swva-schools-map .vz .vz-hs.vz-on{border-color:var(--foreground)}#swva-schools-map .vz-hs.vz-on small{color:var(--foreground);font-weight:600}
+    #swva-schools-map .vz .vz-sb.vz-dim{opacity:.22}#swva-schools-map .vz-seas .vz-read:empty{display:none}#swva-schools-map .vz-seas .vz-read{margin-top:6px}
     #swva-schools-map .vz-riv{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px}#swva-schools-map .vz-rs{display:grid;grid-template-rows:1fr 1fr;height:170px;place-items:center;--hw:56px}
     #swva-schools-map .vz-rp{position:relative;height:186px}#swva-schools-map .vz-rp::before{content:'';position:absolute;left:0;right:0;top:85px;border-top:1.5px solid var(--foreground)}
     #swva-schools-map .vz .vz-rb{position:absolute;top:0;height:170px;width:var(--cw);padding:0 1px;border:0;background:none}#swva-schools-map .vz-rb i{position:absolute;left:1px;right:1px;background:#9aa3af}#swva-schools-map .vz-up i{bottom:50%;background:var(--vz-win);border-radius:3px 3px 0 0}#swva-schools-map .vz-down i{top:50%;background:var(--vz-loss);border-radius:0 0 3px 3px}#swva-schools-map .vz-tie i{top:49%}
@@ -2455,7 +2460,7 @@ html>body{padding:0}</style>
       #swva-schools-map .vz .vz-row2{grid-template-columns:18px auto minmax(0,1fr);gap:0 8px}#swva-schools-map .vz .vz-row2>.vz-rank,#swva-schools-map .vz .vz-row2>.vz-tp{grid-row:1/3}#swva-schools-map .vz .vz-row2>.vz-val{grid-column:3;grid-row:2;text-align:left;max-width:none}
       #swva-schools-map .vz-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#swva-schools-map .vz .vz-tile{--hw:40px;padding:8px}
       #swva-schools-map .vz-sg{grid-template-columns:86px repeat(var(--n),minmax(var(--cw),1fr))}#swva-schools-map .vz-sh{flex-direction:column;align-items:flex-start;gap:0;font-size:11px;--hw:38px}#swva-schools-map .vz .vz-sq,#swva-schools-map .vz-gap{height:44px}
-      #swva-schools-map .hist-tabs{gap:0;justify-content:space-between}#swva-schools-map .hist-tabs .btn{padding:8px 5px;font-size:12.5px;letter-spacing:-.01em;min-width:0}#swva-schools-map .hist-tabs .btn svg.ui-ico{display:none}
+      #swva-schools-map .hist-tabs{gap:8px}#swva-schools-map .hist-tabs .btn{flex:1 1 0;justify-content:center;padding:9px 12px;font-size:15px;min-width:0}#swva-schools-map .hist-tabs .btn svg.ui-ico{display:none}
       #swva-schools-map .vs-table .sh-row>td{height:36px}#swva-schools-map .sh-wrap .vs-table{width:100%}#swva-schools-map .vs-table .sh-row .icon-btn{width:40px;height:34px;min-height:34px}
       #swva-schools-map .opp-table th:nth-child(4),#swva-schools-map .opp-table td:nth-child(4){display:none}#swva-schools-map .opp-years{display:block;font-size:12px;color:var(--muted-foreground)}
       #swva-schools-map .opp-table{width:100%;min-width:0!important;table-layout:fixed}#swva-schools-map .opp-table th,#swva-schools-map .opp-table td{padding:6px 4px;text-align:left}#swva-schools-map .opp-table th:nth-child(2),#swva-schools-map .opp-table td:nth-child(2){width:52px;text-align:right}#swva-schools-map .opp-table th:nth-child(3),#swva-schools-map .opp-table td:nth-child(3){width:78px;text-align:right}
@@ -2464,7 +2469,7 @@ html>body{padding:0}</style>
 
     #swva-schools-map .vz-heatplay[hidden]{display:none}
 
-    #swva-schools-map .vz-two{max-width:none;margin:2px 0 10px}#swva-schools-map .vz-find{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;font-size:16px;border:1.5px solid var(--border);border-radius:10px;background:var(--background);color:inherit}
+    #swva-schools-map .vz-two{max-width:none;margin:2px 0 10px}#swva-schools-map .vz-pick+.vz-find{margin-top:8px}#swva-schools-map .vz-find{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;font-size:16px;border:1.5px solid var(--border);border-radius:10px;background:var(--background);color:inherit}
     #swva-schools-map .vz-dec{border-top:1px solid var(--border)}#swva-schools-map .vz-dec>summary{font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}#swva-schools-map .vz-dec>summary::after{content:'+';margin-left:auto;font-size:20px;font-weight:500}#swva-schools-map .vz-dec[open]>summary::after{content:'\2212'}
     #swva-schools-map .vz-cy h5{margin:12px 0 2px;font-size:15px;font-weight:700}
     #swva-schools-map .vz .vz-row.vz-ch{grid-template-columns:54px 42px minmax(0,1fr) auto;grid-template-rows:auto;padding:2px 0}#swva-schools-map .vz .vz-ch>.vz-cl{font-size:12.5px;color:var(--muted-foreground);grid-row:auto}#swva-schools-map .vz .vz-ch>.vz-h{grid-row:auto}#swva-schools-map .vz .vz-ch>.vz-val{max-width:none;color:var(--muted-foreground);font-weight:400}
@@ -3065,6 +3070,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       versus:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
       info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
       map:'<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+      family:'<rect x="8" y="3.5" width="8" height="5" rx="1.5"/><rect x="2.5" y="15.5" width="8" height="5" rx="1.5"/><rect x="13.5" y="15.5" width="8" height="5" rx="1.5"/><path d="M12 8.5V12M6.5 15.5V12h11v3.5"/>',
       table:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',
       alert:'<path d="M12 4.2l9 15.6H3z"/><path d="M12 10v4.2M12 17.2v.01"/>',
       calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -3661,6 +3667,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         }
         box.append(row);
       }
+      if(vzHasFamily(id)){const tb=document.createElement('button');tb.type='button';tb.className='btn rel-tree';tb.append(ico('family'),'See the family tree');tb.addEventListener('click',()=>openFamily(id));box.append(tb);}
       const fn=document.createElement('p');fn.className='text-small rel-foot';fn.textContent='Links come from each school\u2019s recorded successor, aliases and notes. The wording (formed from, folded into, replaced by) is inferred.';box.append(fn);
       box.hidden=false;
     }
@@ -3752,10 +3759,14 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     }
     fetch('assets/former-schools.json').then(r=>r.ok?r.json():[]).then(addFormerSchools).catch(()=>{});
     // Two schools can share a name (for example Patrick Henry in Glade Spring and in Roanoke), so add the town when needed.
-    const NAME_PLACE={'wise-central-high-school':'Wise'};   // schools known by a place other than the town in their address
+    const NAME_PLACE={'wise-central-high-school':'Wise','king-and-queen-central-high-school':'King and Queen','henry-george-washington-carver-high-school':'Fieldale','grayson-independence-high-school':'Grayson','loudoun-independence-high-school':'Loudoun','halifax-wilson-memorial-high-school':'Halifax','giles-pembroke-high-school':'Giles'};   // schools known by a place other than the town in their address
     function scheduleName(id){const d=byId.get(id),place=NAME_PLACE[id]||d.community;return duplicateNames.get(d.name)>1&&place?d.name+' ('+place+')':d.name;}
     // Table rows are one line, so the long official name is shortened ("Marion Senior High School" becomes "Marion"). The full name is the hover text.
-    function scheduleShort(id){return scheduleName(id).replace(/\s+(Senior\s+)?High School\b/,'');}
+    function scheduleLong(id){return scheduleName(id).replace(/\s+(Senior\s+)?High School\b/,'');}   // with the whole town, for headings
+    // Schools that share a name get the town's initials in lists and tables: Patrick Henry (GS), (R) and (A). These follow the VHSL ratings sheets and Travis; an empty code is a school the VHSL prints with no town because the others closed long ago.
+    const PLACE_CODES={'wise-central-high-school':'W','shenandoah-central-high-school':'WS','lunenburg-central-high-school':'V','charlotte-central-high-school':'C','king-and-queen-central-high-school':'KQ','bedford-liberty-high-school':'Bed.','fauquier-liberty-high-school':'Bea.','lynchburg-heritage-high-school':'Lyn.','loudoun-heritage-high-school':'LC','prince-william-freedom-high-school':'WB','augusta-wilson-memorial-high-school':'','loudoun-independence-high-school':'','roanoke-county-northside-high-school':'','danville-george-washington-high-school':'','stafford-mountain-view-high-school':'','fairfax-carter-g-woodson-high-school':''};
+    function placeCode(id){const d=byId.get(id);return id in PLACE_CODES?PLACE_CODES[id]:String(NAME_PLACE[id]||d.community||'').split(/[\s-]+/).filter(Boolean).map(w=>w[0].toUpperCase()).join('');}
+    function scheduleShort(id){const d=byId.get(id),long=scheduleLong(id),code=duplicateNames.get(d.name)>1?placeCode(id):'';return duplicateNames.get(d.name)>1?long.replace(/\s*\([^()]*\)$/,'')+(code?' ('+code+')':''):long;}
     function scheduleDateLabel(text){
       const [m,day]=text.split('/').map(Number),date=new Date(SCHEDULES.season,m-1,day);
       return date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');
@@ -4032,8 +4043,9 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
           const gpAll=w+l+t;tile('All-time',recText(w,l,t),(gpAll?((w+t/2)/gpAll*100).toFixed(1)+'% wins · ':'')+rows.length+(rows.length===1?' season':' seasons')+' on file','Total record over every season on this school’s FourSeasons page, playoffs included (early seasons are incomplete). Win percentage counts a tie as half a win.','rec-'+recKind(w,l,t));}}
       schedulePanel.append(stats);
       const cmpBtn=document.createElement('button');cmpBtn.type='button';cmpBtn.className='icon-btn sched-act';cmpBtn.append(ico('versus'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Compare'}));cmpBtn.title='Compare this team with others';cmpBtn.addEventListener('click',()=>openCompare('r:'+scheduleTeam));setTimeout(()=>actions.append(cmpBtn),0);
-      const histBtn=document.createElement('button');histBtn.type='button';histBtn.className='icon-btn sched-act school-history-open';histBtn.append(ico('table'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Records'}));histBtn.title='Season-by-season records and helmets';histBtn.setAttribute('aria-label',histBtn.title);histBtn.addEventListener('click',()=>openSchoolHistory(scheduleTeam));actions.append(histBtn);
+      const histBtn=document.createElement('button');histBtn.type='button';histBtn.className='icon-btn sched-act school-history-open';histBtn.append(ico('table'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Records'}));histBtn.title='Season-by-season records and opponents';histBtn.setAttribute('aria-label',histBtn.title);histBtn.addEventListener('click',()=>openSchoolHistory(scheduleTeam));actions.append(histBtn);
       if((HELMET_MANIFEST[scheduleTeam]||[]).length){const hb=document.createElement('button');hb.type='button';hb.className='icon-btn sched-act';hb.append(ico('helmet'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Helmets'}));hb.title='Helmet timeline';hb.setAttribute('aria-label',hb.title);hb.addEventListener('click',()=>openHelmetTimeline(scheduleTeam));actions.append(hb);}
+      {const ft=scheduleTeam;histLoad('relations.json').then(()=>{if(!actions.isConnected||!vzHasFamily(ft))return;const fb=document.createElement('button');fb.type='button';fb.className='icon-btn sched-act';fb.append(ico('family'),Object.assign(document.createElement('span'),{className:'sched-act-label',textContent:'Family'}));fb.title='Family tree: the schools that merged into this one';fb.setAttribute('aria-label',fb.title);fb.addEventListener('click',()=>openFamily(ft));cmpBtn.isConnected?cmpBtn.before(fb):actions.append(fb);}).catch(()=>{});}
       if(!current){
         const note=document.createElement('p');note.className='school-schedule-note';note.dataset.scheduleNote='';
         note.textContent=scheduleName(selected)+' has no football schedule loaded for '+(SCHEDULES.label||SCHEDULES.season)+' (only schools with a FourSeasons page that season are covered). The map is still showing '+scheduleName(scheduleTeam)+'’s schedule.';
@@ -4413,7 +4425,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     let vsHelmets=true;try{if(localStorage.getItem('swva-vs-helmets')==='0')vsHelmets=false;}catch(e){}   // matchup screen: helmet mode (default on), remembered in this browser
     async function openVersus(leftId,rightId){
       histPanel.hidden=false;closeConflictLog();setHistLink(null,false);
-      histTitle.textContent=scheduleShort(leftId)+' vs '+scheduleShort(rightId)+' · matchup history';histStripeFor([leftId,rightId]);histBody.textContent='Loading…';
+      histTitle.textContent=scheduleLong(leftId)+' vs '+scheduleLong(rightId)+' · matchup history';histStripeFor([leftId,rightId]);histBody.textContent='Loading…';
       let data;try{data=await histLoad('history-series.json');}catch(e){histBody.textContent='The matchup history could not be loaded here (it is a separate data file).';return;}
       const flip=leftId>rightId,raw=data.pairs[flip?rightId+'|'+leftId:leftId+'|'+rightId]||[];
       const games=raw.map(r=>{const [si,date,a,b,wh,fl]=r;return{si,date,key:data.seasons[si][0],label:data.seasons[si][1],year:parseInt(data.seasons[si][0],10),us:flip?b:a,th:flip?a:b,where:flip?({h:'a',a:'h'}[wh]||wh):wh,fl};}).sort((a,b)=>vzWhen(a.key)-vzWhen(b.key));
@@ -4489,16 +4501,14 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     }
     function histTabs(id,active){
       const d=document.createElement('div');d.className='hist-tabs';
-      const mk=(k,label,f)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-ghost'+(k===active?' is-on':'');b.setAttribute('aria-pressed',String(k===active));if(k==='helmets')b.append(ico('helmet'));b.append(label);b.addEventListener('click',f);return b;};
-      const cmp=mk('compare','Compare',()=>openCompare('r:'+id));
-      d.append(mk('seasons','Seasons',()=>openSchoolHistory(id)),mk('opponents','Opponents',()=>openOpponents(id)),mk('helmets','Helmets',()=>openHelmetTimeline(id)),cmp);
-      histLoad('relations.json').then(()=>{if(vzHasFamily(id))cmp.before(mk('family','Family',()=>openFamily(id)));}).catch(()=>{});
+      const mk=(k,label,f)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-ghost'+(k===active?' is-on':'');b.setAttribute('aria-pressed',String(k===active));b.append(label);b.addEventListener('click',f);return b;};
+            d.append(mk('seasons','Seasons',()=>openSchoolHistory(id)),mk('opponents','Opponents',()=>openOpponents(id)));
       return d;
     }
     // All-time opponents: every school this team has played on file, with the series record, searchable; click one for the full matchup history. Built from history-series.json (both schools' FourSeasons pages merged).
     async function openOpponents(id){
       histPanel.hidden=false;closeConflictLog();setHistLink(id,false);
-      histTitle.textContent=scheduleShort(id)+' opponents';histStripeFor([id]);histBody.textContent='Loading…';
+      histTitle.textContent=scheduleLong(id)+' opponents';histStripeFor([id]);histBody.textContent='Loading…';
       let data;try{data=await histLoad('history-series.json');}catch(e){histBody.textContent='The matchup history could not be loaded here (it is a separate data file).';return;}
       const rows=[];
       for(const [key,list] of Object.entries(data.pairs)){
@@ -4561,7 +4571,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     function vzHelmet(id,year,cls,facing){   // one helmet picture (facing 0 = right, 1 = left), or a disc with the school's initials when none is on file
       const p=helmetNearest(HELMET_MANIFEST[id],year),box=vzEl('span','vz-h'+(cls?' '+cls:''));
       if(p){const sd=helmetSides(id,p.h),im=document.createElement('img');im.alt='';im.decoding='async';im.src=sd?sd[facing?1:0]:helmetSrcS(id,p.h);box.title=vzNm(id)+(p.off?', helmet from '+p.years+' (closest on file)':', helmet of '+(p.h.until&&p.h.until>p.h.year?p.h.year+'\u2013'+p.h.until:p.h.year));box.append(im);}
-      else{const d=vzEl('i','',vzNm(id).split(/[\s.-]+/).map(w=>w[0]).join('').slice(0,2));d.style.background=vzColor(id);box.title=vzNm(id)+' (no helmet on file)';box.append(d);}
+      else{const d=vzEl('i','',vzNm(id).replace(/\s*\(.*$/,'').split(/[\s.-]+/).map(w=>w[0]).join('').slice(0,2));d.style.background=vzColor(id);box.title=vzNm(id)+' (no helmet on file)';box.append(d);}
       return box;
     }
     function vzSum(id,a,b){   // totals for one school over seasons a..b, playoffs included
@@ -4773,20 +4783,32 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const by=new Map();for(const id in STATE_TITLES)for(const [y,w] of stateTitles(id)){if(!by.has(y))by.set(y,[]);by.get(y).push([id,w]);}
       const rank=w=>/AAA/.test(w)?9:/Group AA\)/.test(w)?8:/Group A\)/.test(w)?7:Number((w.match(/\d/)||[0])[0]),short=w=>/shared/.test(w)?'Shared':(w.match(/\((.*)\)/)||['',''])[1].replace('Division','Div.').replace(/Group (\d.*)/,'$1');
       const root2=vzEl('div','vz'),q=document.createElement('input'),out=vzEl('div','vz-champs');q.type='search';q.placeholder='Find a school or year';q.setAttribute('aria-label','Find a school or year');q.className='vz-find';q.value=find||'';
+      // where: district, region and county of today's map; level: the class or division the title was won in
+      const area=document.createElement('select'),level=document.createElement('select'),pick=vzEl('div','vz-pick'),all=[];area.setAttribute('aria-label','Which schools');level.setAttribute('aria-label','Which title');
+      for(const [y,L] of by)for(const [id,w] of L){const d=byId.get(id);if(d)all.push([id,/(?:Class |Group )(\d)/.test(w)?'k'+w.match(/(?:Class |Group )(\d)/)[1]:/Division (\d)/.test(w)?'v'+w.match(/Division (\d)/)[1]:/Group (A+)/.test(w)?'g'+w.match(/Group (A+)/)[1]:'one',y]);}
+      const lvOf=new Map(all.map(x=>[x[0]+'|'+x[2],x[1]])),inArea=(id,k)=>{if(k==='all')return true;const d=byId.get(id),v=k.slice(2);return k[0]==='d'?((districtDefs[v]||{}).school_ids||[]).includes(id):k[0]==='z'?String(d.vhsl_class)+d.vhsl_region===v:d.county===v;};
+      const opts=(sel,first,groups,val,cnt)=>{sel.replaceChildren(new Option(first,'all'));for(const [lab,items] of groups){const g=document.createElement('optgroup');g.label=lab;for(const [k,t] of items){const c=cnt(k);if(c||k===val)g.append(new Option(t+' ('+c+')',k));}if(g.children.length)sel.append(g);}sel.value=val;};
+      const areas=[['Districts',Object.keys(districtDefs).sort().map(x=>['d:'+x,x])],['Regions',[1,2,3,4,5,6].flatMap(c=>['A','B','C','D'].map(x=>['z:'+c+x,'Region '+c+x]))],['Counties and cities',[...new Set(all.map(x=>byId.get(x[0]).county))].sort().map(c=>['c:'+c,c])]];
+      const levels=[['2013 to now',[1,2,3,4,5,6].map(c=>['k'+c,'Class '+c])],['1986 to 2012',[1,2,3,4,5,6].map(c=>['v'+c,'Division '+c])],['1970 to 1985',['A','AA','AAA'].map(c=>['g'+c,'Group '+c])],['1920 to 1969',[['one','One champion a year']]]];
+      if(find){vz.chArea='all';vz.chLevel='all';}
+      const fill=()=>{const a=vz.chArea||'all',l=vz.chLevel||'all';opts(area,'All of Virginia',areas,a,k=>all.filter(x=>inArea(x[0],k)&&(l==='all'||x[1]===l)).length);opts(level,'Any class',levels,l,k=>all.filter(x=>x[1]===k&&inArea(x[0],a)).length);};
+      area.addEventListener('change',()=>{vz.chArea=area.value;fill();show();});level.addEventListener('change',()=>{vz.chLevel=level.value;fill();show();});pick.append(area,level);fill();
       const show=()=>{
-        const t=q.value.trim().toLowerCase(),years=[...by.keys()].sort((a,b)=>b-a);out.replaceChildren();let n=0,box=null,dec=null,k=0;
+        const t=q.value.trim().toLowerCase(),A=vz.chArea||'all',V=vz.chLevel||'all',cut=A!=='all'||V!=='all',years=[...by.keys()].sort((a,b)=>b-a),tally=new Map();out.replaceChildren();let n=0,box=null,dec=null,k=0;
         for(const y of years){
-          const L=by.get(y).filter(([id])=>!t||String(y).includes(t)||(vzNm(id)+' '+scheduleName(id)).toLowerCase().includes(t)).sort((a,b)=>rank(b[1])-rank(a[1])||vzNm(a[0]).localeCompare(vzNm(b[0])));if(!L.length)continue;
-          const d=Math.floor(y/10)*10;if(d!==dec){dec=d;box=document.createElement('details');box.className='vz-dec';box.open=Boolean(t)||k++<1;box.append(vzEl('summary','',d+'s'));out.append(box);}
+          const L=by.get(y).filter(([id])=>inArea(id,A)&&(V==='all'||lvOf.get(id+'|'+y)===V)).filter(([id])=>!t||String(y).includes(t)||(vzNm(id)+' '+scheduleName(id)).toLowerCase().includes(t)).sort((a,b)=>rank(b[1])-rank(a[1])||vzNm(a[0]).localeCompare(vzNm(b[0])));if(!L.length)continue;
+          const d=Math.floor(y/10)*10;if(d!==dec){dec=d;box=document.createElement('details');box.className='vz-dec';box.open=Boolean(t)||A!=='all'||k++<1;box.append(vzEl('summary','',d+'s'));out.append(box);}
           const yb=vzEl('div','vz-cy');yb.append(vzEl('h5','',String(y)));
-          for(const [id,w] of L){n++;const f=(STATE_FINALS[y]||{})[id],b=vzEl('button','vz-row vz-ch');b.type='button';b.append(vzEl('span','vz-cl',short(w)),vzHelmet(id,y),vzEl('span','vz-name',vzNm(id)),vzEl('span','vz-val',f?'beat '+(byId.has(f[2])?vzNm(f[2]):f[2])+' '+f[0]+'\u2013'+f[1]:''));b.addEventListener('click',()=>openSchoolHistory(id));yb.append(b);}
+          for(const [id,w] of L){n++;tally.set(id,(tally.get(id)||0)+1);const f=(STATE_FINALS[y]||{})[id],b=vzEl('button','vz-row vz-ch');b.type='button';b.append(vzEl('span','vz-cl',short(w)),vzHelmet(id,y),vzEl('span','vz-name',vzNm(id)),vzEl('span','vz-val',f?'beat '+(byId.has(f[2])?vzNm(f[2]):f[2])+' '+f[0]+'\u2013'+f[1]:''));b.addEventListener('click',()=>openSchoolHistory(id));yb.append(b);}
           box.append(yb);
         }
-        out.prepend(vzEl('p','vz-sub',t?n+(n===1?' title':' titles')+' found.':n+' titles, 1920 to 2026. Tap a decade to open it, or a school for its history.'));
+        const top=[...tally].sort((x,y)=>y[1]-x[1]||vzNm(x[0]).localeCompare(vzNm(y[0])));
+        if(cut&&!n){const e=vzEl('p','vz-empty','No titles on the list for this pick.');out.append(e);return;}
+        out.prepend(vzEl('p','vz-sub',cut?n+(n===1?' title':' titles')+' by '+tally.size+(tally.size===1?' school':' schools')+(tally.size?': '+top.slice(0,4).map(x=>vzNm(x[0])+' '+x[1]).join(', ')+(top.length>4?' and '+(top.length-4)+' more':''):'')+'.':t?n+(n===1?' title':' titles')+' found.':n+' titles, 1920 to 2026. Tap a decade to open it, or a school for its history.'));
       };
       q.addEventListener('input',show);show();
-      const note=document.createElement('details');note.className='hist-about';note.append(vzEl('summary','','About this list'),vzEl('p','','VHSL champions, from the published list (Wikipedia, citing the VHSL record book) and checked against each school\u2019s own playoff games since 1970. Until 1969 one champion was named a year. The 1976 Group AA title is Southampton\u2019s: it won the final 24\u201320, though some lists say Blacksburg. The spring 2021 season is listed as 2020. Scores come from the schools\u2019 FourSeasons pages, and a few differ slightly from other sources. The helmet is the closest one on file. Private-school league titles are not included.'));
-      root2.append(vzTabs('champs'),q,out,note);histBody.replaceChildren(root2);histPanel.querySelector('.hist-card').scrollTop=0;
+      const note=document.createElement('details');note.className='hist-about';note.append(vzEl('summary','','About this list'),vzEl('p','','VHSL champions, from the published list (Wikipedia, citing the VHSL record book) and checked against each school\u2019s own playoff games since 1970. Until 1969 one champion was named a year. The 1976 Group AA title is Southampton\u2019s: it won the final 24\u201320, though some lists say Blacksburg. The spring 2021 season is listed as 2020. Scores come from the schools\u2019 FourSeasons pages, and a few differ slightly from other sources. The helmet is the closest one on file. Private-school league titles are not included. Districts and regions are the ones schools are in now, so closed schools show up under their county instead. The class is the one the title was won in, which can differ from the school\u2019s class today. Places with no titles are left out of the menus.'));
+      root2.append(vzTabs('champs'),pick,q,out,note);histBody.replaceChildren(root2);histPanel.querySelector('.hist-card').scrollTop=0;
     }
     async function openLeaders(){
       vz.view='leaders';histTitle.textContent='Leaderboards';if(!await vzLoad())return;vzLeaders();
@@ -4827,17 +4849,23 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- One school's seasons as bars, with its helmets underneath
     function vzSeasonChart(id){
       const r=vzRec(),o=vzSum(id,0,9999);if(o.rows.length<2)return null;
-      const sec=vzEl('div','vz vz-sec'),sc=vzEl('div','vz-scroll vz-sc'),y0=vzYear(o.rows[0].si),y1=vzYear(o.rows[o.rows.length-1].si),n=y1-y0+1,avail=(histBody.clientWidth||360)-4,cw=Math.max(9,Math.min(26,Math.floor(avail/n))),read=vzEl('div','vz-read');read.setAttribute('role','status');
-      sec.append(vzEl('p','vz-sub','Each bar is a season: taller means a better win percentage. Blue is a winning record, orange is losing, gold is a state title. Tap a bar to read it.'));
+      const sec=vzEl('div','vz vz-sec vz-seas'),sc=vzEl('div','vz-scroll vz-sc'),y0=vzYear(o.rows[0].si),y1=vzYear(o.rows[o.rows.length-1].si),n=y1-y0+1,avail=(histBody.clientWidth||360)-4,cw=Math.max(9,Math.min(26,Math.floor(avail/n))),read=vzEl('div','vz-read');read.setAttribute('role','status');
+      sec.append(vzEl('p','vz-sub','Each bar is a season: taller means a better win percentage. Blue is a winning record, orange is losing, gold is a state title. Tap a bar, or a helmet to see its seasons.'));
       const plot=vzEl('div','vz-sbars');plot.style.width=n*cw+'px';plot.style.setProperty('--cw',cw+'px');const x=y=>(y-y0)*cw;
-      for(const r2 of o.rows){const b=vzEl('button','vz-sb '+(r2.title?'vz-gold':r2.p>.5?'vz-win':r2.p<.5?'vz-loss':'vz-even')+(r2.thin?' vz-thin':''));b.type='button';b.style.left=x(vzYear(r2.si))+'px';const i=vzEl('i');i.style.height=Math.max(3,r2.p*100)+'%';b.append(i);b.setAttribute('aria-label',vzLab(r2.si)+': '+recText(r2.w,r2.l,r2.t));
+      for(const r2 of o.rows){const b=vzEl('button','vz-sb '+(r2.title?'vz-gold':r2.p>.5?'vz-win':r2.p<.5?'vz-loss':'vz-even')+(r2.thin?' vz-thin':''));b.type='button';b.style.left=x(vzYear(r2.si))+'px';b.dataset.y=vzYear(r2.si);const i=vzEl('i');i.style.height=Math.max(3,r2.p*100)+'%';b.append(i);b.setAttribute('aria-label',vzLab(r2.si)+': '+recText(r2.w,r2.l,r2.t));
         b.addEventListener('click',()=>{plot.querySelector('.vz-on')?.classList.remove('vz-on');b.classList.add('vz-on');vzRead(read,id,r2);});plot.append(b);}
       const half=vzEl('span','vz-half');plot.append(half);
       const ax=vzEl('div','vz-sax');ax.style.width=n*cw+'px';for(let y=Math.ceil(y0/10)*10;y<=y1;y+=10){const s=vzEl('span','',y);s.style.left=x(y)+cw/2+'px';ax.append(s);}
-      const hb=vzEl('div','vz-shel');hb.style.width=n*cw+'px';const lanes=[-99,-99,-99];let used=0;
-      const man=(HELMET_MANIFEST[id]||[]).slice().sort((p,q)=>p[0]-q[0]).filter(e=>e[0]<=y1&&(e[3]||e[0])>=y0);
-      for(const e of man){const c=x((Math.max(y0,e[0])+Math.min(y1,e[3]||e[0]))/2)+cw/2,k=lanes.findIndex(v=>c-v>=46);if(k<0)continue;lanes[k]=c;used=Math.max(used,k+1);const h=helmetAt([[e[0],e[1],e[2],0]]),sd=helmetSides(id,h),g=vzEl('span','vz-hm'),im=document.createElement('img');im.src=sd?sd[0]:helmetSrcS(id,h);im.alt='';im.decoding='async';g.title=e[3]>e[0]?e[0]+'\u2013'+e[3]:String(e[0]);g.style.left=Math.max(20,Math.min(n*cw-20,c))+'px';g.style.top=k*44+'px';g.append(im,vzEl('small','',e[3]>e[0]?'\u2019'+String(e[0]).slice(2)+'\u2013\u2019'+String(e[3]).slice(2):String(e[0])));hb.append(g);}
-      hb.style.height=used*44+'px';sc.append(plot,ax,hb);sec.append(sc,read);
+      const hb=vzEl('div','vz-strip'),bn=vzEl('div','vz-band'),hs=[];bn.style.width=n*cw+'px';
+      const man=(HELMET_MANIFEST[id]||[]).slice().sort((p,q)=>p[0]-q[0]).filter(e=>e[0]<=y1&&(e[3]||e[0])>=y0),lab=e=>e[3]>e[0]?e[0]+'\u2013'+(String(e[0]).slice(0,2)===String(e[3]).slice(0,2)?String(e[3]).slice(2):e[3]):String(e[0]);
+      const inSpan=(e,y)=>y>=e[0]&&y<=(e[3]||e[0]),slide=(box,to)=>box.scrollTo({left:Math.max(0,to-box.clientWidth/2),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      const mark=(h,dim)=>{for(const q of hs){const on=q===h;q.g.classList.toggle('vz-on',on);q.g.setAttribute('aria-pressed',String(on));q.s.classList.toggle('vz-on',on);}for(const b of plot.querySelectorAll('.vz-sb'))b.classList.toggle('vz-dim',Boolean(dim&&h&&!inSpan(h.e,Number(b.dataset.y))));};
+      for(const e of man){const h=helmetAt([[e[0],e[1],e[2],0]]),sd=helmetSides(id,h),g=vzEl('button','vz-hs'),im=document.createElement('img'),a=Math.max(y0,e[0]),z=Math.min(y1,e[3]||e[0]),s=vzEl('i'),me={e,g,s};g.type='button';g.setAttribute('aria-pressed','false');im.src=sd?sd[0]:helmetSrcS(id,h);im.alt='';im.decoding='async';g.append(im,vzEl('small','',lab(e)));g.setAttribute('aria-label','Helmet '+lab(e)+': show its seasons');
+        s.style.left=x(a)+1+'px';s.style.width=Math.max(4,(z-a+1)*cw-2)+'px';bn.append(s);hs.push(me);hb.append(g);
+        g.addEventListener('click',()=>{plot.querySelector('.vz-sb.vz-on')?.classList.remove('vz-on');if(g.classList.contains('vz-on')){mark(null);read.replaceChildren();return;}mark(me,true);slide(sc,(x(a)+x(z+1))/2);slide(hb,g.offsetLeft+g.offsetWidth/2);
+          const R=o.rows.filter(q=>inSpan(e,vzYear(q.si))),W=R.reduce((k,q)=>[k[0]+q.w,k[1]+q.l,k[2]+q.t,k[3]+(q.title?1:0)],[0,0,0,0]),d=vzEl('div'),i2=im.cloneNode();i2.className='vz-rimg';d.append(vzEl('strong','',lab(e)+' helmet: '+recText(W[0],W[1],W[2])),vzEl('span','',R.length+(R.length===1?' season':' seasons')+' on file'+(W[3]?' \u00b7 '+W[3]+(W[3]===1?' state title':' state titles'):'')));const l=vzEl('button','vz-link','See the helmet timeline');l.type='button';l.addEventListener('click',()=>openHelmetTimeline(id));d.append(l);read.replaceChildren(i2,d);});}
+      plot.addEventListener('click',ev=>{const b=ev.target.closest('.vz-sb');if(!b)return;const h=hs.find(q=>inSpan(q.e,Number(b.dataset.y)));mark(h||null);if(h)slide(hb,h.g.offsetLeft+h.g.offsetWidth/2);});
+      sc.append(plot,...(hs.length?[bn]:[]),ax);sec.append(sc,...(hs.length?[hb]:[]),read);setTimeout(()=>{hb.scrollLeft=hb.scrollWidth;},0);
       setTimeout(()=>{sc.scrollLeft=sc.scrollWidth;},0);return sec;
     }
     // ---- One rivalry as bars: up = the left school won, down = the right school won, height = winning margin
@@ -4856,7 +4884,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     const VZ_FROM=['Formed from','Replaced','Earlier campus'],VZ_TO=['Folded into','Replaced by','Later campus'];
     function vzLinks(id,kinds){const L=(histCache['relations.json']||{links:{}}).links[id]||[],o=[];for(const [k,items] of L)if(kinds.includes(k))for(const it of items)if(it.id&&byId.has(it.id)&&!o.includes(it.id))o.push(it.id);return o;}
     async function openFamily(id){
-      histPanel.hidden=false;closeConflictLog();helmetTlId=null;setHistLink(null,false);histTitle.textContent=vzNm(id)+' family tree';histStripeFor([id]);vz.shown='family';
+      histPanel.hidden=false;closeConflictLog();helmetTlId=null;setHistLink(null,false);histTitle.textContent=scheduleLong(id)+' family tree';histStripeFor([id]);vz.shown='family';
       try{await Promise.all([histLoad('relations.json'),histLoad('history-records.json')]);}catch(e){histBody.textContent='The family tree could not be loaded. Check your connection and try again.';return;}
       const body=vzEl('div','vz'),heads=[],walk=(x,seen)=>{const t=vzLinks(x,VZ_TO).filter(q=>!seen.has(q));if(!t.length){if(!heads.includes(x))heads.push(x);return;}for(const q of t)walk(q,new Set([...seen,q]));};walk(id,new Set([id]));
       const parents=x=>{const p=vzLinks(x,VZ_FROM);for(const q in histCache['relations.json'].links)if(!p.includes(q)&&byId.has(q)&&vzLinks(q,VZ_TO).includes(x))p.push(q);return p;};
@@ -4866,7 +4894,6 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         const names=((histCache['relations.json'].links[x]||[]).find(g=>g[0]==='Earlier names')||[0,[]])[1].map(q=>q.text);if(names.length)t.append(vzEl('em','','Earlier: '+names.join(', ')));
         b.append(t);b.addEventListener('click',()=>{if(rows.length)openSchoolHistory(x);else{closeHist();choose(x,true);}});li.append(b);
         const ps=parents(x).filter(q=>!seen.has(q));if(ps.length){const ul=vzEl('ul');const s2=new Set([...seen,...ps]);ps.sort((p,q)=>vzNm(p).localeCompare(vzNm(q))).forEach(q=>ul.append(node(q,s2)));li.append(ul);}return li;};
-      if((vzRec().teams[id]||[]).length)body.append(histTabs(id,'family'));
       body.append(vzEl('p','vz-sub','The newest school is at the top. The schools that became part of it are under it.'));
       const ul=vzEl('ul','vz-tree');for(const h of heads)ul.append(node(h,new Set([h])));body.append(ul);
       const nd=document.createElement('details');nd.className='hist-about';nd.append(vzEl('summary','','About these links'),vzEl('p','','Links come from each school\u2019s recorded successor, aliases and notes. The wording is inferred, and some closed schools have no link on file yet.'));body.append(nd);histBody.replaceChildren(body);
@@ -4884,7 +4911,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       else ids.sort((a,b)=>scheduleName(a).localeCompare(scheduleName(b)));
       const i=ids.indexOf(id),nav=document.createElement('div');nav.className='hist-nav';nav.dataset.helmetNav='';
       const mk=(dir,txt,label)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-ghost hist-nav-btn';b.textContent=txt;b.setAttribute('aria-label',label);if(i<0||ids.length<2)b.disabled=true;else b.addEventListener('click',()=>openHelmetTimeline(ids[(i+dir+ids.length)%ids.length]));nav.dataset['go'+(dir<0?'Prev':'Next')]=i<0?'':ids[(i+dir+ids.length)%ids.length];return b;};
-      const mid=document.createElement('span');mid.className='hist-nav-mid';const midName=document.createElement('strong');midName.textContent=scheduleShort(id);mid.append(midName);if(i>=0){const cnt=document.createElement('span');cnt.textContent=(i+1)+' of '+ids.length;mid.append(cnt);}
+      const mid=document.createElement('span');mid.className='hist-nav-mid';const midName=document.createElement('button');midName.type='button';midName.className='hist-nav-name';midName.textContent=scheduleLong(id);midName.title='Open this school\u2019s page';midName.addEventListener('click',()=>{closeHist();choose(id,true);});mid.append(midName);if(i>=0){const cnt=document.createElement('span');cnt.textContent=(i+1)+' of '+ids.length;mid.append(cnt);}
       const ord=hyRow('Order',[['az','A–Z'],['we','West → East']],helmetOrder,k=>{if(k===helmetOrder)return;helmetOrder=k;try{localStorage.setItem('helmetOrder',helmetOrder);}catch(e){}openHelmetTimeline(id);},'Order the schools are cycled in');ord.dataset.helmetOrder='';
       nav.append(mk(-1,'\u2039 '+(i<0||ids.length<2?'Previous':scheduleShort(ids[(i-1+ids.length)%ids.length])),'Previous school'),mid,mk(1,(i<0||ids.length<2?'Next':scheduleShort(ids[(i+1)%ids.length]))+' \u203a','Next school'));
       const wrap=document.createElement('div');wrap.className='hist-nav-wrap';wrap.append(nav,ord);return wrap;
@@ -5140,7 +5167,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       histPanel.hidden=false;closeConflictLog();setHistLink(id,true);histTitleLogo(id);histStripeFor([id]);histBody.textContent='Loading…';
       let data=null;try{data=await histLoad('history-records.json');}catch(e){}
       const man=(HELMET_MANIFEST[id]||[]).slice().sort((a,b)=>a[0]-b[0]);
-      histBody.replaceChildren(histTabs(id,'helmets'));
+      histBody.replaceChildren();
       histBody.append(helmetNav(id));
       if(man.length>1)histBody.append(hyRow('Sort',[['year','By year'],['helmet','By helmet','Most seasons first; identical helmets combined'],['wins','By wins','Most total wins first; identical helmets combined']],helmetTlSort,k=>{if(k===helmetTlSort)return;helmetTlSort=k;try{localStorage.setItem('helmetTlSort',k);}catch(e){}openHelmetTimeline(id);},'Sort this school’s helmets'));
       if(!man.length&&!(HELMET_UNDATED[id]||[]).length){const p=document.createElement('p');p.className='scl-about';p.textContent='No helmets are on file for '+scheduleName(id)+'.';histBody.append(p);helmetEditDecorate(id,null);return;}
@@ -5177,7 +5204,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     }
     async function openSchoolHistory(id){
       histPanel.hidden=false;closeConflictLog();setHistLink(id,false);
-      histTitle.textContent=scheduleShort(id)+' football history';histStripeFor([id]);histBody.textContent='Loading…';
+      histTitle.textContent=scheduleLong(id)+' football history';histStripeFor([id]);histBody.textContent='Loading…';
       let data;try{data=await histLoad('history-records.json');}catch(e){histBody.textContent='The season history could not be loaded here (it is a separate data file).';return;}
       const rows=(data.teams[id]||[]).map(r=>{const [si,w,l,t,pw,pl,pt,coach,n]=r;return{si,w,l,t,pw,pl,pt,ow:w+pw,ol:l+pl,ot:t+pt,coach,n,d:r.length>9?[r[9],r[10],r[11]]:null,open:si===data.seasons.length-1&&n>w+l+t+pw+pl+pt,key:data.seasons[si][0],label:data.seasons[si][1],year:parseInt(data.seasons[si][0],10)};}).sort((a,b)=>vzWhen(a.key)-vzWhen(b.key));
       histBody.replaceChildren(histTabs(id,'seasons'));
@@ -5443,6 +5470,9 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     districtBox.append(logOpenBtn);
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
+      ['December 30, 2026',[
+        ['Changed on the site',['Same-named schools now have short codes in lists and charts, like Patrick Henry (GS), (R) and (A). Page headings still show the full town.','The school page is now the main menu: Map, Records, Helmets, Family and Compare. The helmet page shows only helmets.','State champs can be filtered by district, region, county or city, and class.','Under the season chart, helmets sit in one row. Tap one to see its seasons.']]
+      ]],
       ['December 29, 2026',[
         ['New on the site',['Compare teams: pick a district, a county or your own group, and see rankings, head-to-head records and every season side by side','State champions: every title from 1920 to 2026, checked against each school\u2019s playoff games. This replaces the old guess from playoff records','Leaderboards: winning streaks, best seasons, best decades and most-played rivalries','Charts of every season for a school and every game in a rivalry, with helmets','A Family tab for schools that merged or changed names','Color-blind colors, a heatmap that plays through the decades, and numbered circles for crowded pins']],
         ['Helmets added or updated',['Cave Spring 2023 (black helmet, red stripe edged in white, no side decal)','Radford 2025 (same helmet as 2026)','Bland County 2014 and 2015 (same helmet as 2013)','Northside 2013 (gold-line Viking on the right, number on the left, state title season)','Eastern Montgomery 2019 (white shell, maroon center stripe, player number on the right)', 'Same-helmet fills from dated photos: Abingdon 2021 to 2025, Tazewell 2015, Gate City 2011, 2012, 2014, 2018 and 2022, Christiansburg 2011, Union 2014, Central Wise 2017, Ridgeview 2017 and 2019, Clintwood 2014 and J. I. Burton 2016, Thomas Walker 2018 (silver shell, royal blue mask, blue TW with white outline), Lebanon 2019 (red shell, white PIONEERS over a white bar and a black bar), Northwood 2019 (silver shell, navy block N with white outline, navy and white center stripe), Marion 2018 (white shell, two red stripes, red M) and Marion 2016 and 2017 (red helmet with outlined M, standard finish)','Auburn 2026 (white helmet, royal blue mask, blue center stripe) and Auburn 2025 (Eagles lettering added to the A)']],
