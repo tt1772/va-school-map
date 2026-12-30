@@ -1934,7 +1934,7 @@ html>body{padding:0}</style>
     #swva-schools-map .yg-tile .helmet-pics{display:flex;justify-content:center;gap:4px;width:100%}#swva-schools-map .yg-tile .helmet-pics img{width:100%;max-width:150px;height:auto;aspect-ratio:4/3;object-fit:contain;min-width:0;flex:0 1 auto}#swva-schools-map .yg-grid.both .helmet-pics img:not(:only-child){width:calc(50% - 2px)}#swva-schools-map .yg-grid.both .helmet-pics img:only-child{width:60%}
     #swva-schools-map .yg-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px;line-height:1.25}#swva-schools-map .yg-tile strong{font-size:14px}#swva-schools-map .yg-tile span:not(.helmet-pics){font-size:12px;color:var(--muted-foreground)}#swva-schools-map .yg-tile small{font-size:11px;color:var(--muted-foreground)}
     #swva-schools-map .yg-title{color:#b8860b;align-self:center;display:inline-flex}#swva-schools-map .yg-title svg{width:14px;height:14px}
-    #swva-schools-map .yg-none{border-style:dashed;justify-content:center;min-height:70px}
+    #swva-schools-map .yg-none{border-style:dashed}#swva-schools-map .yg-blank{flex:1 1 auto;width:100%;aspect-ratio:4/3;max-height:113px;display:flex;align-items:center;justify-content:center}#swva-schools-map .yg-grid.both .yg-blank{aspect-ratio:8/3}
     #swva-schools-map .trk-back{margin:0 0 8px;font-size:12.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
     #swva-schools-map .sched-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px 5px 8px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.2;cursor:pointer}
     #swva-schools-map .sched-back:hover{background:var(--muted)}
@@ -5129,19 +5129,19 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       if(helmetOwner){editorView=true;root.classList.add('editor-view');try{renderSchedulePanel();}catch(e){}helmetRedraw();}
     })();
     /* "By helmet" / "By wins": each distinct design once, with every season it was worn (across skipped years and helmet styles) and its combined record. */
-    /* "By year": one tile for every season, newest first, repeating a helmet as often as it was worn. Runs of seasons with no helmet on file share one tile. */
+    /* "By year": one tile for every season, newest first, repeating a helmet as often as it was worn. Every year without a helmet gets its own blank tile, so the years line up. */
     function helmetYearGrid(id,man,data){
       const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
       const rec=new Map();for(const r of (data&&data.teams[id])||[]){const y=seasonYear(data.seasons[r[0]][0]),q=rec.get(y)||[0,0,0];q[0]+=r[1]+r[4];q[1]+=r[2]+r[5];q[2]+=r[3]+r[6];rec.set(y,q);}
       const first=man[0][0],ys=new Set([...rec.keys()].filter(y=>y>=first));man.forEach(e=>{ys.add(e[0]);if(!rec.size&&e[3])for(let y=e[0];y<=e[3];y++)ys.add(y);});
-      const list=[...ys].sort((a,b)=>b-a),root=mk('div'),only=gridSide==='left'?0:gridSide==='right'?1:undefined,titles=stateTitles(id);root.dataset.helmetByYear=id;
-      const has=list.filter(y=>helmetWornAt(man,y)).length;root.append(mk('p','hy-count',has+(has===1?' season':' seasons')+' with a helmet'+(list.length>has?' \u00b7 '+(list.length-has)+' with none on file':'')));
-      let dec=null,grid=null,gap=null;
+      const list=[];for(let y=Math.max(...ys);y>=first;y--)list.push(y);const root=mk('div'),only=gridSide==='left'?0:gridSide==='right'?1:undefined,titles=stateTitles(id);root.dataset.helmetByYear=id;
+      const has=list.filter(y=>helmetWornAt(man,y)).length;root.append(mk('p','hy-count',has+(has===1?' season':' seasons')+' with a helmet'+(list.length>has?' \u00b7 '+(list.length-has)+' without':'')));
+      let dec=null,grid=null;
       for(const y of list){
-        const D=Math.floor(y/10)*10;if(D!==dec){dec=D;gap=null;root.append(mk('h3','yg-dec',D+'s'));grid=mk('div','yg-grid'+(only===undefined?' both':''));root.append(grid);}
+        const D=Math.floor(y/10)*10;if(D!==dec){dec=D;root.append(mk('h3','yg-dec',D+'s'));grid=mk('div','yg-grid'+(only===undefined?' both':''));root.append(grid);}
         const h=helmetWornAt(man,y);
-        if(!h){if(gap){gap.a=y;gap.s.textContent=gap.a+'\u2013'+gap.b;}else{const c=mk('div','yg-tile yg-none'),s=mk('strong','',String(y));c.append(s,mk('span','','No helmet on file'));grid.append(c);gap={a:y,b:y,s};}continue;}
-        gap=null;const lab=y+' \u00b7 '+helmetLabel(h,y),c=mk('div','yg-tile'),m=mk('div','yg-meta'),q=rec.get(y);c.title=lab;c.append(helmetPics(id,h,'',lab,only));
+        if(!h){const c=mk('div','yg-tile yg-none'),b=mk('div','yg-blank'),q=rec.get(y),m=mk('div','yg-meta');b.append(mk('span','',rec.size&&!q?'No season on record':'No helmet'));m.append(mk('strong','',String(y)));if(q&&q[0]+q[1]+q[2])m.append(mk('span','',recText(q[0],q[1],q[2])));if(titles.get(y)){const w=mk('span','yg-title');w.title='State title';w.setAttribute('role','img');w.setAttribute('aria-label','State title');w.append(ico('trophy'));m.append(w);}c.append(b,m);grid.append(c);continue;}
+        const lab=y+' \u00b7 '+helmetLabel(h,y),c=mk('div','yg-tile'),m=mk('div','yg-meta'),q=rec.get(y);c.title=lab;c.append(helmetPics(id,h,'',lab,only));
         m.append(mk('strong','',(h.circa&&h.year===y?'c. ':'')+y));if(q&&q[0]+q[1]+q[2])m.append(mk('span','',recText(q[0],q[1],q[2])));
         if(titles.get(y)){const w=mk('span','yg-title');w.title='State title';w.setAttribute('role','img');w.setAttribute('aria-label','State title');w.append(ico('trophy'));m.append(w);}
         c.append(m);if(h.carried)c.append(mk('small','','assumed'));grid.append(c);
