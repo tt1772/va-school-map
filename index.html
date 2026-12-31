@@ -4945,21 +4945,21 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     const helmetOrig={},helmetOrigUndated={};
     let helmetEdits={},helmetDb=null,helmetOwner=false,helmetEditMode=false,helmetOpen='',helmetArmed='',helmetEditMsg='',helmetLoaded=false;
     const helmetYearOk=v=>Number.isInteger(v)&&v>=1880&&v<=2100;
-    /* Notes for Claude: owner-only requests about one helmet (claudeNotes/<school>~<helmet key>), read and acted on by a nightly job. status is 'open', or 'asked' when the job left a question. */
+    /* Helmet notes: owner-only requests about one helmet (claudeNotes/<school>~<helmet key>), read and acted on by a nightly job. status is 'open', or 'asked' when the job left a question. */
     let helmetNotes={},helmetNotesLoaded=false,helmetNoteOpen='',helmetNoteArmed='';
     const helmetNoteId=(id,key)=>(id+'~'+key).replace(/[^A-Za-z0-9_\-.~:@+]/g,'u');
     function helmetNoteBox(id,key,card){
       const d=helmetNotes[helmetNoteId(id,key)];if(!d)return;
       const box=document.createElement('div');box.className='he-ask';
-      const t=document.createElement('p');const b=document.createElement('strong');b.textContent='Your note for Claude: ';t.append(b,document.createTextNode(String(d.text||'')));box.append(t);
-      if(d.status==='asked'&&d.question){const q=document.createElement('p');const qb=document.createElement('strong');qb.textContent='Claude asks: ';q.append(qb,document.createTextNode(String(d.question)));box.append(q);}
+      const t=document.createElement('p');const b=document.createElement('strong');b.textContent='Your note: ';t.append(b,document.createTextNode(String(d.text||'')));box.append(t);
+      if(d.status==='asked'&&d.question){const q=document.createElement('p');const qb=document.createElement('strong');qb.textContent='Question: ';q.append(qb,document.createTextNode(String(d.question)));box.append(q);}
       card.append(box);
     }
     function helmetNoteForm(id,key){
       const docId=helmetNoteId(id,key),d=helmetNotes[docId]||null,asked=!!(d&&d.status==='asked'&&d.question);
       const form=document.createElement('form');form.className='he-form';form.noValidate=true;
-      if(asked){const q=document.createElement('p');q.className='he-q';q.textContent='Claude asks: '+d.question+' Add your answer to the note and save.';form.append(q);}
-      const l=document.createElement('label');const sp=document.createElement('span');sp.textContent='Note for Claude (only you see this; it\u2019s read at midnight)';
+      if(asked){const q=document.createElement('p');q.className='he-q';q.textContent='Question: '+d.question+' Add your answer to the note and save.';form.append(q);}
+      const l=document.createElement('label');const sp=document.createElement('span');sp.textContent='Note (only you see this; it\u2019s read at midnight)';
       const ta=document.createElement('textarea');ta.className='form-control';ta.maxLength=2000;ta.rows=4;ta.placeholder='Example: left side needs to mirror the right side';ta.value=d?String(d.text||''):'';
       l.append(sp,ta);form.append(l);
       const err=document.createElement('p');err.className='he-err';err.setAttribute('role','alert');
@@ -5090,7 +5090,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         if(helmetNoteOpen===id+'|'+key){card.classList.add('he-open');card.append(helmetNoteForm(id,key));return;}
         helmetNoteBox(id,key,card);
         const row=document.createElement('div');row.className='he-row';
-        if(helmetNotesLoaded)row.append(helmetButton(helmetNotes[helmetNoteId(id,key)]?'Change note':'Note for Claude',()=>{helmetNoteOpen=id+'|'+key;helmetOpen=helmetArmed=helmetEditMsg='';helmetRedraw();}));
+        if(helmetNotesLoaded)row.append(helmetButton(helmetNotes[helmetNoteId(id,key)]?'Change note':'Add note',()=>{helmetNoteOpen=id+'|'+key;helmetOpen=helmetArmed=helmetEditMsg='';helmetRedraw();}));
         row.append(helmetButton('Edit',()=>{helmetOpen=key;helmetNoteOpen=helmetArmed=helmetEditMsg='';helmetRedraw();}),
           helmetButton(helmetArmed===key?'Tap again to remove':'Remove',()=>{
             if(helmetArmed!==key){helmetArmed=key;helmetRedraw();return;}

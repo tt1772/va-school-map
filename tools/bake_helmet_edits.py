@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Copy the helmet edits saved on claude.ai (database collection helmetEdits) into index.html.
+"""Copy the helmet edits saved on the hosted map (database collection helmetEdits) into index.html.
 
-The claude.ai copy applies saved edits on top of the page at view time. This GitHub copy
+The hosted copy applies saved edits on top of the page at view time. This GitHub copy
 cannot read that database, so the edits are written into the page's HELMET_MANIFEST and
 HELMET_UNDATED instead.
 
@@ -20,7 +20,7 @@ A removal is never redirected to a replacement picture; that is asked about.
 
 assets/baked-edits.json records, per edit, what is done and what has already been asked about,
 so an unchanged edit is never re-applied and the same question is printed as new only once.
-'note' edits cannot be stored in the manifest and stay on claude.ai only.
+'note' edits cannot be stored in the manifest and stay on the hosted map only.
 """
 import json, os, sys, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

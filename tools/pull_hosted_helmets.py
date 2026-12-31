@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Copy helmets that were added or replaced on the published claude.ai map into this GitHub copy.
+"""Copy helmets that were added or replaced on the published hosted map into this GitHub copy.
 
-Usage: python3 tools/pull_claude_helmets.py <dir>
-  <dir> holds the claude.ai artifact's published files: index.html plus assets/helmet-parts/*.json
+Usage: python3 tools/pull_hosted_helmets.py <dir>
+  <dir> holds the hosted artifact's published files: index.html plus assets/helmet-parts/*.json
   (index.json and every part file that it lists).
 
-This is a three-way merge against assets/claude-helmets-base.json, which records what claude.ai had
-the last time this ran. Only what changed on claude.ai since then is copied, so edits already baked
+This is a three-way merge against assets/hosted-helmets-base.json, which records what the hosted map had
+the last time this ran. Only what changed on the hosted map since then is copied, so edits already baked
 into the GitHub copy are not undone. Anything that changed differently on both sides is left alone
 and printed under NEEDS TRAVIS. Only helmet listings and helmet pictures are copied, no other page code.
 Run it before bake_helmet_edits.py, so that saved edits can apply to newly copied helmets.
@@ -15,7 +15,7 @@ import json, os, sys, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
 P = os.path.join(ROOT, 'index.html')
-BASE = os.path.join(ROOT, 'assets', 'claude-helmets-base.json')
+BASE = os.path.join(ROOT, 'assets', 'hosted-helmets-base.json')
 PARTS = 'assets/helmet-parts'
 PRE = 'const HELMET_MANIFEST=Object.fromEntries(Object.entries('
 UPRE = 'const HELMET_UNDATED='
@@ -35,7 +35,7 @@ def read_parts(root):
 s = open(P).read()
 gm, gu = page(s)
 cm, cu = page(open(os.path.join(SRC, 'index.html')).read())
-if len(cm) < 100: sys.exit('error: the claude.ai page has suspiciously few helmet listings; not copying anything')
+if len(cm) < 100: sys.exit('error: the hosted page has suspiciously few helmet listings; not copying anything')
 cnames, cparts = read_parts(SRC)
 chash = {n: {k: h(v) for k, v in d.items()} for n, d in cparts.items()}
 
@@ -58,12 +58,12 @@ def merge_list(kind, sid, b, c, g):
             slot = lambda x: tuple(x.split(',')[:2])
             clash = {slot(x) for x in add} & {slot(x) for x in out}
             if clash:
-                asks.append(f'{sid}: claude.ai has {sorted(add)} but the GitHub map lists that helmet with different years or flags'); return g, False
+                asks.append(f'{sid}: the hosted map has {sorted(add)} but the GitHub map lists that helmet with different years or flags'); return g, False
         out += sorted(add)
         if kind == 'listing': out.sort(key=lambda x: int(x.split(',')[0]))
         done.append(f'{sid}: {kind}' + (f' added {sorted(add)}' if add else '') + (f' removed {sorted(gone)}' if gone else ''))
         return out, True
-    asks.append(f'{sid}: {kind} changed on claude.ai (was {sorted(gone)}, now {sorted(add)}) but it was also changed on the GitHub map'); return g, False
+    asks.append(f'{sid}: {kind} changed on the hosted map (was {sorted(gone)}, now {sorted(add)}) but it was also changed on the GitHub map'); return g, False
 
 split = lambda t: t.split(';') if t else []
 newB = {'manifest': dict(B['manifest']), 'undated': dict(B['undated']), 'parts': {}, 'asked': []}
@@ -102,7 +102,7 @@ for n in cnames:
             gparts.setdefault(t, {})[k] = cparts[n][k]; where[k] = t; dirty.add(t)
             done.append(f'picture {"replaced" if home else "added"}: {k}')
         else:
-            asks.append(f'picture {k} was changed both on claude.ai and on the GitHub map')
+            asks.append(f'picture {k} was changed both on the hosted map and on the GitHub map')
             if k in bn: nb[k] = bn[k]
             else: nb.pop(k)
 
@@ -129,4 +129,4 @@ if out != open(BASE).read():
     open(BASE, 'w').write(out)
 for t in done: print('copied:', t)
 for t in asks: print('NEEDS TRAVIS (new):' if t in new_asks else 'still waiting (already asked):', t)
-if not done and not asks: print('helmets: nothing new on claude.ai')
+if not done and not asks: print('helmets: nothing new on the hosted map')

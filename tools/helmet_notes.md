@@ -1,7 +1,7 @@
 # Acting on Travis's helmet notes
 
-Travis leaves requests from the map's edit mode ("Note for Claude" on a helmet). They are stored in the
-`claudeNotes` collection of the claude.ai map (owner-only: only Travis and this job can read or write it):
+Travis leaves requests from the map's edit mode ("Add note" on a helmet). They are stored in the
+`claudeNotes` collection of the hosted map (owner-only: only Travis and this job can read or write it):
 
     {school, key, suffix, firstSeason, lastSeason, text, status: "open" | "asked", question, savedAt}
 
@@ -17,12 +17,12 @@ asking is always the better choice when unsure.
 ## Years, or removing the helmet
 These are saved edits, the same thing his Edit button writes. Read `helmetEdits/<school>` with ArtifactData,
 merge one entry into its `edits` list (`{key, year?, until?, flag?}` or `{key, removed: true}`, with the
-note's `key`; keep every other entry as it is) and write it back with `if_version`. It shows on claude.ai at
+note's `key`; keep every other entry as it is) and write it back with `if_version`. It shows on the hosted map at
 once, and `bake_helmet_edits.py` later in the run carries it to GitHub.
 
 ## Pictures
-Change them on claude.ai; `pull_claude_helmets.py` later in the run carries them to GitHub.
-`IN` below is a fresh download of the claude.ai `assets/helmet-parts/` files.
+Change them on the hosted map; `pull_hosted_helmets.py` later in the run carries them to GitHub.
+`IN` below is a fresh download of the hosted `assets/helmet-parts/` files.
 
 1. `python3 -I tools/helmet_notes.py show IN <school> <suffix> before.png` and look at it with Read.
 2. `python3 -I tools/helmet_notes.py extract IN <school> <suffix> WORK`, then edit the PNGs in WORK with PIL.

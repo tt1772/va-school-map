@@ -70,7 +70,7 @@ s.querySelector('[data-add]').textContent=a?'Change photo':'Add photo here'};
 (async()=>{try{db=await claude.use('db');assets=await claude.use('assets');if(!db)return;
 db.collection('photos').onSnapshot(q=>{q.docs.forEach(d=>show(d.id,d.data().asset))},()=>{})}catch(e){}})();
 pick.addEventListener('change',async()=>{const f=pick.files[0],k=want;pick.value='';if(!f||!k)return;
-if(!db||!assets){say(k,'Photos cannot be saved in this view. Open the page in Claude while signed in.');return}
+if(!db||!assets){say(k,'Photos cannot be saved in this view. Open the page while signed in.');return}
 say(k,'Adding the photo…');try{const a=await assets.upload(f);await db.doc('photos/'+k).set({asset:a.id,added:Date.now()});show(k,a.id);say(k,'Saved.')}catch(e){say(k,'That photo did not save. '+(e&&e.message||'Try again.'))}});
 list.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.add){want=b.dataset.add;pick.click();return}

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Helpers for acting on the owner's "Note for Claude" requests. See tools/helmet_notes.md.
+"""Helpers for acting on the owner's "Add note" requests. See tools/helmet_notes.md.
 
   show    IN SCHOOL SUFFIX out.png       one labelled contact sheet of every picture of that helmet
   extract IN SCHOOL SUFFIX DIR           save each picture as DIR/<view>.png (views: main, s, L, R)
   put     IN SCHOOL SUFFIX DIR OUT       write the PNGs in DIR that differ back into a copy of the part
                                          file(s), saved as OUT/assets/helmet-parts/<name>.json
   pair    DIR                            rebuild main.png (two-up) from R.png and L.png
-  source  served.html out.html           turn the page as claude.ai serves it back into the file to publish
-IN is a folder holding assets/helmet-parts/ (the claude.ai files, as downloaded).
+  source  served.html out.html           turn the page as the host serves it back into the file to publish
+IN is a folder holding assets/helmet-parts/ (the hosted files, as downloaded).
 """
 import base64, glob, io, json, os, sys
 from PIL import Image, ImageChops, ImageDraw
