@@ -1821,8 +1821,29 @@ async function loadBases(){
  }catch(e){sel.innerHTML='';sel.add(new Option('Past helmets could not load',''))}
 }
 $('#baseSel').onchange=()=>{$('#baseLoad').disabled=!$('#baseSel').value};
-$('#baseLoad').onclick=()=>{
+async function libraryDecal(file){
+ const r=await fetch(file);if(!r.ok)throw Error('Logo unavailable');
+ const u=URL.createObjectURL(await r.blob());
+ try{
+  const im=new Image();im.src=u;await im.decode();
+  const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);return {c,id:++imgId};
+ }finally{URL.revokeObjectURL(u)}
+}
+$('#baseLoad').onclick=async()=>{
  const b=BASES.find(x=>x.id===$('#baseSel').value);if(!b)return;
+ if(b.autoLibraryArt){
+  const key=b.s.R.lg;
+  if(!key||key!==b.s.L.lg||!/^lib:[a-z0-9-]+$/.test(key))return;
+  const btn=$('#baseLoad');btn.disabled=true;
+  try{
+   const art=await libraryDecal('logos/'+key.slice(4)+'.png');
+   if($('#baseSel').value!==b.id)return;
+   applyDesign(b.s,{R:art,L:art});$('#saveName').value=b.school+' '+b.years;disarm();
+   libSay('Started from '+b.school+' '+b.years+'. Wing loaded on both sides.');
+  }catch(e){libSay('Could not load the wing. Please try again.')}
+  finally{btn.disabled=!$('#baseSel').value}
+  return;
+ }
  applyDesign(b.s,{});$('#saveName').value=b.school+' '+b.years;disarm();
  libSay('Started from '+b.school+' '+b.years+'. '+(b.logo?'Upload the logo: '+b.logo+'.':(b.s.R.src==='text'?'Its number is already on.':'This one has no logo.'))+(b.fill.length?' Check these, which I had to fill in: '+b.fill.join(', ')+'.':''));
 };
