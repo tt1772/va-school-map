@@ -1935,6 +1935,7 @@ html>body{padding:0}</style>
     #swva-schools-map .yg-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px;line-height:1.25}#swva-schools-map .yg-tile strong{font-size:14px}#swva-schools-map .yg-tile span:not(.helmet-pics){font-size:12px;color:var(--muted-foreground)}#swva-schools-map .yg-tile small{font-size:11px;color:var(--muted-foreground)}
     #swva-schools-map .yg-title{color:#b8860b;align-self:center;display:inline-flex}#swva-schools-map .yg-title svg{width:14px;height:14px}
     #swva-schools-map .yg-none{border-style:dashed}#swva-schools-map .yg-blank{flex:1 1 auto;width:100%;aspect-ratio:4/3;max-height:113px;display:flex;align-items:center;justify-content:center}#swva-schools-map .yg-grid.both .yg-blank{aspect-ratio:8/3}
+    @media (min-width:700px){#swva-schools-map .yg-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}#swva-schools-map .yg-grid.both{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}#swva-schools-map .yg-tile .helmet-pics img{max-width:none}#swva-schools-map .yg-blank{max-height:none}}   /* wide screens: bigger helmets in By year */
     #swva-schools-map .trk-back{margin:0 0 8px;font-size:12.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
     #swva-schools-map .sched-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px 5px 8px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.2;cursor:pointer}
     #swva-schools-map .sched-back:hover{background:var(--muted)}
@@ -5502,7 +5503,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
       ['December 31, 2026',[
-        ['Changed on the site',['District by year: for most Southwest Virginia schools every season from 1970 to 2025 now shows its district, and the district list works for those seasons. Years that rest on later-written standings or on memory are marked \u201cnot confirmed\u201d. 2026 is not in yet.']]
+        ['Changed on the site',['District by year: for most Southwest Virginia schools every season from 1970 to 2025 now shows its district, and the district list works for those seasons. Years that rest on later-written standings or on memory are marked \u201cnot confirmed\u201d. 2026 is not in yet.','On computers and tablets, the By year helmet view shows bigger helmets.']]
       ]],
       ['December 30, 2026',[
         ['Changed on the site',['Same-named schools now have short codes in lists and charts, like Patrick Henry (GS), (R) and (A). Page headings still show the full town.','The school page is now the main menu: Map, Records, Helmets, Family and Compare. The helmet page shows only helmets.','State champs can be filtered by district, region, county or city, and class.','Under the season chart, helmets sit in one row. Tap one to see its seasons.','Helmet pages have a new By year view: every season in a grid, showing the left helmet, the right helmet or both. By helmet shows each helmet once.']],
