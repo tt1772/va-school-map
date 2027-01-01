@@ -5160,12 +5160,17 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       if(helmetOwner){editorView=true;root.classList.add('editor-view');try{renderSchedulePanel();}catch(e){}helmetRedraw();}
     })();
     /* "By helmet" / "By wins": each distinct design once, with every season it was worn (across skipped years and helmet styles) and its combined record. */
-    /* "By year": one tile for every season, newest first, repeating a helmet as often as it was worn. Every year without a helmet gets its own blank tile, so the years line up. */
+    /* "By year": newest decades first, seasons within a decade from oldest to newest. Repeat a helmet as often as it was worn. Every year without a helmet gets its own blank tile, so the years line up. */
     function helmetYearGrid(id,man,data){
       const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
       const rec=new Map();for(const r of (data&&data.teams[id])||[]){const y=seasonYear(data.seasons[r[0]][0]),q=rec.get(y)||[0,0,0];q[0]+=r[1]+r[4];q[1]+=r[2]+r[5];q[2]+=r[3]+r[6];rec.set(y,q);}
       const first=man[0][0],ys=new Set([...rec.keys()].filter(y=>y>=first));man.forEach(e=>{ys.add(e[0]);if(!rec.size&&e[3])for(let y=e[0];y<=e[3];y++)ys.add(y);});
-      const list=[];for(let y=Math.max(...ys);y>=first;y--)list.push(y);const root=mk('div'),only=gridSide==='left'?0:gridSide==='right'?1:undefined,titles=stateTitles(id);root.dataset.helmetByYear=id;
+      const list=[],last=Math.max(...ys);
+      for(let start=Math.floor(last/10)*10;start+9>=first;start-=10){
+        const end=Math.min(start+9,last);
+        for(let y=Math.max(start,first);y<=end;y++)list.push(y);
+      }
+      const root=mk('div'),only=gridSide==='left'?0:gridSide==='right'?1:undefined,titles=stateTitles(id);root.dataset.helmetByYear=id;
       const has=list.filter(y=>helmetWornAt(man,y)).length;root.append(mk('p','hy-count',has+(has===1?' season':' seasons')+' with a helmet'+(list.length>has?' \u00b7 '+(list.length-has)+' without':'')));
       let dec=null,grid=null;
       for(const y of list){
@@ -5541,7 +5546,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
       ['January 1, 2027',[
-        ['Helmet viewer',['Choose Auto, Light, Cream or Dark in the Theme row. Your choice stays on this device, including when you enlarge a helmet.']],
+        ['Helmet viewer',['By year now reads left to right, from 2010 to 2019 for example. The newest decade stays at the top.','Choose Auto, Light, Cream or Dark in the Theme row. Your choice stays on this device, including when you enlarge a helmet.']],
         ['Helmets added or updated',[
           'Added or updated 17 designs across 35 school seasons for Bassett, Cave Spring, Floyd County, Fort Chiswell, Gate City, Magna Vista, Northside, Patrick County, Patrick Henry (Glade Spring) and Virginia High.',
           'Bland County: interlocking BC for 2001 and 2002, underlined Bears for 2005. Adjusted the Hidden Valley T for 2025 and 2026.',
