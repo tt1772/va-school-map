@@ -209,7 +209,7 @@ details.sub.sub{color:inherit;max-width:none;margin:0}
 </style>
 
 <h1>Helmet Designer</h1>
-<p class="sub"><a href="../">View the Virginia high school map</a> · <a href="todo.html" target="_blank" rel="noopener">Helmets to build</a> <span style="opacity:.55;font-size:.85em">· build 144</span></p>
+<p class="sub"><a href="../">View the Virginia high school map</a> · <a href="todo.html?v=145" target="_blank" rel="noopener">Helmets to build</a> <span style="opacity:.55;font-size:.85em">· build 145</span></p>
 <p class="sub">Pick the colors, add a logo or number, then move, resize and tilt it. Both helmets redraw as you change anything. A design is stored with this page only when you tap Save helmet.</p>
 <div class="wrap">
  <div class="stage">
@@ -391,12 +391,12 @@ function sideBlock(k,title){
  const fo=FONT_GROUPS.map(([g,l])=>`<optgroup label="${g}">${l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</optgroup>`).join('');
  return `<fieldset id="side${k}"><legend>${title}</legend>
  <div class="r"><label>Artwork</label><div class="v"><select data-p="${k}.src"><option value="none">None</option><option value="image">Saved logos or upload</option><option value="paw">Tiger paw (built in)</option><option value="ovalg">Oval G (built in)</option><option value="ovalc">Oval C (built in)</option><option value="wishc">Wishbone C (built in)</option><option value="spear">Spear (built in)</option><option value="wing">Wing (built in)</option><option value="abwing">Abingdon wing (built in)</option><option value="text">Text or number</option></select></div></div>
+ <div class="r img-${k}"><label for="mlFind${k}">Find logo</label><div class="v"><input type="text" id="mlFind${k}" placeholder="School, logo or year" autocomplete="off"></div></div>
+ <div class="r img-${k}"><label for="mlSel${k}">Saved logos</label><div class="v"><select id="mlSel${k}" aria-label="My saved logos"><option value="">No saved logos yet</option></select></div></div>
+ <div class="bar img-${k}" style="margin:0 0 4px"><button type="button" id="mlUse${k}" disabled>Use this saved logo</button><button type="button" id="mlDel${k}" disabled>Delete</button><button type="button" id="mlRefresh${k}">Refresh list</button></div>
  ${k==='L'?lmBox():''}
  <div class="r img-${k}"><label>Logo file</label><div class="v"><input type="file" accept="image/*" id="file${k}"></div></div>
  <div class="r img-${k}"><label>Crop</label><div class="v"><button type="button" data-crop="${k}">Crop this logo</button></div></div>
- <div class="r img-${k}"><label for="mlFind${k}">Find logo</label><div class="v"><input type="text" id="mlFind${k}" placeholder="School, logo or year" autocomplete="off"></div></div>
- <div class="r img-${k}"><label>Saved logos</label><div class="v"><select id="mlSel${k}" aria-label="My saved logos"><option value="">No saved logos yet</option></select></div></div>
- <div class="bar img-${k}" style="margin:0 0 4px"><button type="button" id="mlUse${k}" disabled>Use this saved logo</button><button type="button" id="mlDel${k}" disabled>Delete</button><button type="button" id="mlRefresh${k}">Refresh list</button></div>
  <div class="r img-${k}"><label>Save this logo as</label><div class="v"><input type="text" id="mlName${k}" maxlength="40" placeholder="Oval G"></div></div>
  <div class="bar img-${k}" style="margin:0 0 4px"><button type="button" id="mlSave${k}">Save this logo for reuse</button></div>
  <div class="hint img-${k}" id="mlMsg${k}" role="status" aria-live="polite">Upload a logo, set it up below, name it and save it. It then shows in the Saved logos list on every helmet.</div>
@@ -840,9 +840,9 @@ $('#ctl').innerHTML=`
  for(const [id,label,names] of TABS){groups[id]=names.map(find).filter(Boolean);groups[id].forEach(d=>{d.classList.add('tabp');d.open=true});
   const b=document.createElement('button');b.type='button';b.id='tab-'+id;b.dataset.tab=id;b.setAttribute('role','tab');b.textContent=label;bar.appendChild(b)}
  ctl.insertBefore(bar,ctl.firstChild);
- function show(id){if(!groups[id])id='helmet';for(const k in groups)groups[k].forEach(d=>d.classList.toggle('on',k===id));
+ function show(id,remember=true){if(!groups[id])id='helmet';for(const k in groups)groups[k].forEach(d=>d.classList.toggle('on',k===id));
   bar.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
-  {const pr2=document.getElementById('pair');if(pr2)pr2.classList.toggle('drag',id==='logos');const dh=document.getElementById('dragHint');if(dh)dh.classList.toggle('hide',id!=='logos');const vb2=document.getElementById('viewBar');if(vb2)vb2.classList.toggle('hide',id!=='logos');if(id!=='logos'&&window.hdSetView)window.hdSetView('both')}try{localStorage.setItem('helmet-designer-tab',id)}catch(e){}if(typeof spSync==='function'&&id==='stripes'){try{spSync()}catch(e){}}}
+  {const pr2=document.getElementById('pair');if(pr2)pr2.classList.toggle('drag',id==='logos');const dh=document.getElementById('dragHint');if(dh)dh.classList.toggle('hide',id!=='logos');const vb2=document.getElementById('viewBar');if(vb2)vb2.classList.toggle('hide',id!=='logos');if(id!=='logos'&&window.hdSetView)window.hdSetView('both')}try{if(remember)localStorage.setItem('helmet-designer-tab',id)}catch(e){}if(typeof spSync==='function'&&id==='stripes'){try{spSync()}catch(e){}}}
  bar.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)show(b.dataset.tab)});
  let first='helmet';try{first=localStorage.getItem('helmet-designer-tab')||'helmet'}catch(e){}
  show(first);window.showTab=show;
@@ -1787,6 +1787,7 @@ function applyDesign(s,arts){
  imgs.R=arts.R||null;imgs.L=arts.L||null;
  lastKey.R=lastKey.L='';hasArt.R=hasArt.L=false;$('#fileR').value='';$('#fileL').value='';
  spFix();syncUI();changed();$('#undoBar').classList.remove('hide');
+ selectAppliedLogos();
 }
 /* reset only the logos: the helmet colors and stripes stay as they are */
 let logoPrev=null;
@@ -1940,8 +1941,21 @@ const lsRead=()=>{try{const a=JSON.parse(localStorage.getItem(LS_KEY)||'[]');ret
 const lsWrite=a=>{try{localStorage.setItem(LS_KEY,JSON.stringify(a));return true}catch(e){return false}};
 const mlSay=(k,t)=>{const m=$('#mlMsg'+k);if(m)m.textContent=t;libSay(t)};
 function rebuildMl(){MYL=[...LIB,...REMOTE,...lsRead().map(x=>Object.assign({},x,{local:true}))].sort((a,b)=>a.name.localeCompare(b.name));fillMl()}
+// The art and catalog can arrive in either order. Match by ID, never by label.
+function appliedLogo(k){
+ const id=S[k].lg;
+ return imgs[k]&&S[k].src==='image'&&id?.startsWith('lib:')?id:'';
+}
+function selectAppliedLogos(){
+ for(const k of 'RL'){
+  $('#mlFind'+k).value='';
+  $('#mlSel'+k).value='';
+  $('#mlMsg'+k).textContent='';
+ }
+ fillMl();
+}
 function fillMl(sides='RL'){
- for(const k of sides){const sel=$('#mlSel'+k);if(!sel)continue;const was=sel.value;sel.innerHTML='';sel.add(new Option(MYL.length?'Choose a saved logo…':'No saved logos yet',''));
+ for(const k of sides){const sel=$('#mlSel'+k);if(!sel)continue;const was=sel.value||appliedLogo(k);sel.innerHTML='';sel.add(new Option(MYL.length?'Choose a saved logo…':'No saved logos yet',''));
   const gl=document.createElement('optgroup');gl.label='Library (kept for good)';const gm=document.createElement('optgroup');gm.label='Saved by you';
   const terms=$('#mlFind'+k).value.toLowerCase().replace(/[–—]/g,'-').split(/\s+/).filter(Boolean);
   for(const d of MYL){
@@ -2006,7 +2020,7 @@ async function refreshLogoList(side){
  for(const k of 'RL')$('#mlRefresh'+k).disabled=true;
  if(side)$('#mlMsg'+side).textContent='Refreshing saved logos…';
  try{
-  const r=await fetch('logos/index.json',{cache:'no-store'});
+  const r=await fetch('logos/index.json?v='+(side?Date.now():145),{cache:'no-store'});
   if(!r.ok)throw Error();
   const a=await r.json();
   const next=a.filter(x=>x&&x.id&&x.file&&x.name).map(x=>({id:'lib:'+x.id,name:x.name,lib:true,url:x.file,opts:x.opts||{},school:x.school||'',years:x.years||''}));
@@ -2044,7 +2058,8 @@ async function openTodoDraft(selected){
    if(selected && $('#baseSel').value!==selected)return;
    applyDesign(settings,{R:null,L:art});
    $('#saveName').value="Eastside 2018 (draft)";disarm();
-   libSay("Eastside 2018 · Edit the left decal only. The right stays blank.");
+   libSay("Eastside 2018 · Virginia E with star is on the left. The right stays blank.");
+   if(!selected){window.showTab('logos',false);requestAnimationFrame(()=>$('#mlSelL').scrollIntoView({block:'center'}))}
    url.searchParams.delete('draft');history.replaceState(history.state,'',url);
   }catch(e){libSay('Could not load the Eastside 2018 draft. Reload to retry.')}
   return;
