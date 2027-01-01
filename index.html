@@ -1960,7 +1960,7 @@ html>body{padding:0}</style>
     #swva-schools-map .yg-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px;line-height:1.25}#swva-schools-map .yg-tile strong{font-size:14px}#swva-schools-map .yg-tile span:not(.helmet-pics){font-size:12px;color:var(--muted-foreground)}#swva-schools-map .yg-tile small{font-size:11px;color:var(--muted-foreground)}
     #swva-schools-map .yg-title{color:#b8860b;align-self:center;display:inline-flex}#swva-schools-map .yg-title svg{width:14px;height:14px}
     #swva-schools-map .yg-none{border-style:dashed}#swva-schools-map .yg-blank{flex:1 1 auto;width:100%;aspect-ratio:4/3;max-height:113px;display:flex;align-items:center;justify-content:center}#swva-schools-map .yg-grid.both .yg-blank{aspect-ratio:8/3}
-    @media (min-width:700px){#swva-schools-map .yg-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}#swva-schools-map .yg-grid.both{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}#swva-schools-map .yg-tile .helmet-pics img{max-width:none}#swva-schools-map .yg-blank{max-height:none}}   /* wide screens: bigger helmets in By year */
+    @media (min-width:700px){#swva-schools-map .yg-grid{grid-template-columns:repeat(auto-fill,minmax(max(134px,calc((100% - 42px) / 8)),1fr))}#swva-schools-map .yg-grid.both{grid-template-columns:repeat(auto-fill,minmax(max(252px,calc((100% - 18px) / 4)),1fr))}#swva-schools-map .yg-tile .helmet-pics img{max-width:none}#swva-schools-map .yg-blank{max-height:none}}   /* Count individual helmets: eight singles or four pairs at full width. */
     #swva-schools-map .trk-back{margin:0 0 8px;font-size:12.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
     #swva-schools-map .sched-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px 5px 8px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.2;cursor:pointer}
     #swva-schools-map .sched-back:hover{background:var(--muted)}
@@ -5186,8 +5186,11 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const alignYears=new ResizeObserver(()=>{
         if(!grid.isConnected){alignYears.disconnect();return;}
         if(!grid.clientWidth)return;
+        // A wide last-row offset would otherwise create implicit columns on a smaller screen.
+        const offset=tiles[0].style.gridColumnStart;
+        if(offset)tiles[0].style.gridColumnStart='';
         const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-        if(cols===columns)return;
+        if(cols===columns){if(offset)tiles[0].style.gridColumnStart=offset;return;}
         columns=cols;
         const ordered=[],focus=document.activeElement,restore=grid.contains(focus);
         for(let end=tiles.length;end>0;end-=cols){
@@ -5563,8 +5566,9 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
       ['January 1, 2027',[
-        ['Helmet viewer',['By year puts the newest seasons at the top of one continuous grid. Years increase from left to right in each row, with the latest season at the top right.','Choose Auto, Light, Cream or Dark in the Theme row. Your choice stays on this device, including when you enlarge a helmet.']],
+        ['Helmet viewer',['By year uses larger helmets on desktop, with up to eight single views or four pairs per row. The newest seasons stay at the top of one continuous grid. Years increase from left to right in each row, with the latest season at the top right.','Choose Auto, Light, Cream or Dark in the Theme row. Your choice stays on this device, including when you enlarge a helmet.']],
         ['Helmets added or updated',[
+          'Glenvar: matched the 2011 oval G to the size and placement of the 2017 logo.',
           'Added Eastside 2018, Martinsville 2009 and 2025, Patrick County 2018, and Alleghany 2016–2018, 2022–2023 and 2025–2026. All six designs are also in Designer under Past helmets.',
           'Alleghany: added the 2015 helmet with a light blue A and twin blue stripes edged in red.',
           'Added or updated 17 designs across 35 school seasons for Bassett, Cave Spring, Floyd County, Fort Chiswell, Gate City, Magna Vista, Northside, Patrick County, Patrick Henry (Glade Spring) and Virginia High.',
@@ -5572,7 +5576,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
           'Franklin County: the wing now covers 2008–2015 and all of fall 2021. Spring 2021 remains separate.',
           'Replaced the old 2008 illustrations for Lord Botetourt, Northside and William Fleming with their 2009 designs.'
         ]],
-        ['Designer only',['Removed Alleghany 2010 from To-Do. The only photo shows the front, so the sides are still unknown.','Patrick Henry (Glade Spring): extended the 2018 saber to the end of the Rebels script on both Designer logos and To-Do previews.','Liberty (Bedford): took 2014 off To-Do until the left side can be verified. The right-side stars and stripes L is still in Saved logos.','Martinsville: the 2017 white M draft uses the same block shape as the 2009 and 2025 helmets.','To-Do cards now show each available logo at the top with its Saved logos name and a download link.','Patrick Henry (Roanoke): the gold helmet with arched PATRIOTS lettering from the September 19, 2008 game against Cave Spring is available under Past helmets. The map still shows the purple PH.']]
+        ['Designer only',['Removed Alleghany 2010 from To-Do. The only photo shows the front, so the sides are still unknown.','John S. Battle: added the 2018 stepped JSB and right-side number to To-Do with both photo references.','Patrick Henry (Glade Spring): the 2018 saber now runs straight to the end of the Rebels script on both Designer logos and To-Do previews.','Liberty (Bedford): took 2014 off To-Do until the left side can be verified. The right-side stars and stripes L is still in Saved logos.','Martinsville: the 2017 white M draft uses the same block shape as the 2009 and 2025 helmets.','To-Do cards now show each available logo at the top with its Saved logos name and a download link.','Patrick Henry (Roanoke): the gold helmet with arched PATRIOTS lettering from the September 19, 2008 game against Cave Spring is available under Past helmets. The map still shows the purple PH.']]
       ]],
       ['December 31, 2026',[
         ['Changed on the site',['Old helmet pictures no longer fill in seasons without proof. Fixed for Liberty (Bedford), Staunton and Rappahannock County. Pictures with no known year for Justice, Manchester, Mechanicsville, Meridian, Midlothian, Monacan, Richmond High School for the Arts and Westmoreland are now under Years not known.','District by year: for most Southwest Virginia schools every season from 1970 to 2025 now shows its district, and the district list works for those seasons. Years that rest on later-written standings or on memory are marked \u201cnot confirmed\u201d. 2026 is not in yet.','On computers and tablets, the By year helmet view shows bigger helmets.']],
