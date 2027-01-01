@@ -1954,6 +1954,7 @@ html>body{padding:0}</style>
     #swva-schools-map .hist-card .hy-row:has(+[data-helmet-by-year]){margin:10px 0}
     #swva-schools-map .yg-dec{font-size:15px;font-weight:700;margin:14px 0 6px}
     #swva-schools-map .yg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}#swva-schools-map .yg-grid.both{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+    @media (min-width:300px) and (max-width:515px){#swva-schools-map [data-helmet-by-year]>.yg-grid:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}}
     #swva-schools-map .yg-tile{border:1px solid var(--border);border-radius:8px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;min-width:0}
     #swva-schools-map .yg-tile .helmet-pics{display:flex;justify-content:center;gap:4px;width:100%}#swva-schools-map .yg-tile .helmet-pics img{width:100%;max-width:150px;height:auto;aspect-ratio:4/3;object-fit:contain;min-width:0;flex:0 1 auto}#swva-schools-map .yg-grid.both .helmet-pics img:not(:only-child){width:calc(50% - 2px)}#swva-schools-map .yg-grid.both .helmet-pics img:only-child{width:60%}
     #swva-schools-map .yg-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px;line-height:1.25}#swva-schools-map .yg-tile strong{font-size:14px}#swva-schools-map .yg-tile span:not(.helmet-pics){font-size:12px;color:var(--muted-foreground)}#swva-schools-map .yg-tile small{font-size:11px;color:var(--muted-foreground)}
@@ -5160,7 +5161,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       if(helmetOwner){editorView=true;root.classList.add('editor-view');try{renderSchedulePanel();}catch(e){}helmetRedraw();}
     })();
     /* "By helmet" / "By wins": each distinct design once, with every season it was worn (across skipped years and helmet styles) and its combined record. */
-    /* "By year": a single chronological grid. Repeat a helmet as often as it was worn. Every year without a helmet gets its own blank tile, so the years line up. */
+    /* "By year": newest row first, earlier to later within each row. Repeat a helmet as often as it was worn. Every year without a helmet gets its own blank tile, so the years line up. */
     function helmetYearGrid(id,man,data){
       const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
       const rec=new Map();for(const r of (data&&data.teams[id])||[]){const y=seasonYear(data.seasons[r[0]][0]),q=rec.get(y)||[0,0,0];q[0]+=r[1]+r[4];q[1]+=r[2]+r[5];q[2]+=r[3]+r[6];rec.set(y,q);}
@@ -5179,17 +5180,23 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         if(titles.get(y)){const w=mk('span','yg-title');w.title='State title';w.setAttribute('role','img');w.setAttribute('aria-label','State title');w.append(ico('trophy'));m.append(w);}
         c.append(m);if(h.carried)c.append(mk('small','','assumed'));grid.append(c);
       }
-      // Keep the final season at the right edge when a row is only partly filled.
-      // Re-read the grid's own track count after a rotation or resize.
-      let tail=null;
+      // Take full rows from the newest end, preserving left-to-right reading and tab order.
+      const tiles=Array.from(grid.children);
+      let columns=0;
       const alignYears=new ResizeObserver(()=>{
         if(!grid.isConnected){alignYears.disconnect();return;}
         if(!grid.clientWidth)return;
-        if(tail)tail.style.gridColumnStart='';
         const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-        const count=grid.childElementCount,extra=count%cols;
-        tail=extra?grid.children[count-extra]:null;
-        if(tail)tail.style.gridColumnStart=String(cols-extra+1);
+        if(cols===columns)return;
+        columns=cols;
+        const ordered=[],focus=document.activeElement,restore=grid.contains(focus);
+        for(let end=tiles.length;end>0;end-=cols){
+          ordered.push(...tiles.slice(Math.max(0,end-cols),end));
+        }
+        const extra=tiles.length%cols;
+        tiles[0].style.gridColumnStart=extra?String(cols-extra+1):'';
+        grid.replaceChildren(...ordered);
+        if(restore)focus.focus({preventScroll:true});
       });
       alignYears.observe(grid);
       const U=HELMET_UNDATED[id]||[];if(U.length){root.append(mk('h3','yg-dec','Years not known'));const grid=mk('div','yg-grid'+(only===undefined?' both':''));for(const sfx of U){const c=mk('div','yg-tile');c.append(helmetPics(id,{year:null,suffix:sfx,circa:false,pulled:false,seen:false,carried:false},'','Helmet on file (years not known)',only),mk('strong','','?'));grid.append(c);}root.append(grid);}
@@ -5556,7 +5563,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
       ['January 1, 2027',[
-        ['Helmet viewer',['By year shows one continuous grid, oldest to newest. The latest season sits at the bottom right.','Choose Auto, Light, Cream or Dark in the Theme row. Your choice stays on this device, including when you enlarge a helmet.']],
+        ['Helmet viewer',['By year puts the newest seasons at the top of one continuous grid. Years increase from left to right in each row, with the latest season at the top right.','Choose Auto, Light, Cream or Dark in the Theme row. Your choice stays on this device, including when you enlarge a helmet.']],
         ['Helmets added or updated',[
           'Added or updated 17 designs across 35 school seasons for Bassett, Cave Spring, Floyd County, Fort Chiswell, Gate City, Magna Vista, Northside, Patrick County, Patrick Henry (Glade Spring) and Virginia High.',
           'Bland County: interlocking BC for 2001 and 2002, underlined Bears for 2005. Adjusted the Hidden Valley T for 2025 and 2026.',
