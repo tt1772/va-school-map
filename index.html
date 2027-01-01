@@ -2645,7 +2645,7 @@ function helmetWornAt(list,year=null){   // like helmetAt, but the newest helmet
 }
 function helmetFile(schoolId,h){return 'assets/helmets/'+schoolId+'_'+h.suffix+'.png';}
 function helmetLabel(h,year=null){
-  if(h.suffix==='2021_oct_3d')return 'Wing helmet from October 2021';
+  if(h.suffix==='2021_oct_3d')return 'Fall 2021 wing helmet';
   // Flag 'p' = the helmet that sat on the school's FourSeasons page when it was pulled (filed at 2026). It is the latest helmet on file, NOT known to be the
   // school's current helmet, and the year it was first used is not established.
   if(h.pulled)return 'Latest helmet on file (from the FourSeasons page; may not be the current one)';
@@ -3946,10 +3946,9 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     const fcHelmetSchool='franklin-franklin-county-high-school';
     function fcHelmetYear(id,y,key,date){
       if(id!==fcHelmetSchool||y!==2021)return y;
-      const month=parseInt(date,10);
-      return key==='2021s'||(month>0&&month<10)?2020:2021;
+      return key==='2021s'?2020:2021;
     }
-    const fcPeriod=(id,h)=>id!==fcHelmetSchool?'':h.suffix==='2021_3d'?'Spring & Aug–Sep 2021':h.suffix==='2021_oct_3d'?'Oct–Nov 2021':'';
+    const fcPeriod=(id,h)=>id!==fcHelmetSchool?'':h.suffix==='2021_3d'?'Spring 2021':h.suffix==='2021_oct_3d'?'Fall 2021':'';
     function helmetScheduleGrid(team){
       const grid=document.createElement('div');grid.className='hs-grid';grid.dataset.helmetSchedule='';
       const yr=currentSeasonKey==='2021s'?SCHEDULES.season-1:SCHEDULES.season;
@@ -5153,18 +5152,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
         const h=helmetWornAt(man,y);
         if(!h){const c=mk('div','yg-tile yg-none'),b=mk('div','yg-blank'),q=rec.get(y),m=mk('div','yg-meta');b.append(mk('span','',rec.size&&!q?'No season on record':'No helmet'));m.append(mk('strong','',String(y)));if(q&&q[0]+q[1]+q[2])m.append(mk('span','',recText(q[0],q[1],q[2])));if(titles.get(y)){const w=mk('span','yg-title');w.title='State title';w.setAttribute('role','img');w.setAttribute('aria-label','State title');w.append(ico('trophy'));m.append(w);}c.append(b,m);grid.append(c);continue;}
         const lab=y+' \u00b7 '+helmetLabel(h,y),c=mk('div','yg-tile'),m=mk('div','yg-meta'),q=rec.get(y);c.title=lab;c.append(helmetPics(id,h,'',lab,only));
-        if(id===fcHelmetSchool&&y===2021&&h.suffix==='2021_oct_3d'){
-          const early=helmetWornAt(man,2020);
-          if(early&&early.suffix==='2021_3d'){
-            const sw=mk('button','btn btn-ghost','Oct–Nov ▾');sw.type='button';
-            sw.style.cssText='font:inherit;font-size:12px;min-height:24px;padding:2px 5px';
-            let oct=true;
-            const title=()=>{c.title=oct?'October–November 2021':'August–September 2021';sw.title=oct?'Show Aug–Sep 2021':'Show Oct–Nov 2021';sw.setAttribute('aria-label',sw.title)};
-            sw.onclick=()=>{oct=!oct;title();sw.textContent=oct?'Oct–Nov ▾':'Aug–Sep ▾';c.firstElementChild.replaceWith(helmetPics(id,oct?h:early,'',c.title,only));};
-            title();c.append(sw);
-          }
-        }
-        m.append(mk('strong','',id===fcHelmetSchool&&y===2020?'Spring 2021':(h.circa&&h.year===y?'c. ':'')+y));if(q&&q[0]+q[1]+q[2])m.append(mk('span','',recText(q[0],q[1],q[2])));
+        m.append(mk('strong','',fcPeriod(id,h)||((h.circa&&h.year===y?'c. ':'')+y)));if(q&&q[0]+q[1]+q[2])m.append(mk('span','',recText(q[0],q[1],q[2])));
         if(titles.get(y)){const w=mk('span','yg-title');w.title='State title';w.setAttribute('role','img');w.setAttribute('aria-label','State title');w.append(ico('trophy'));m.append(w);}
         c.append(m);if(h.carried)c.append(mk('small','','assumed'));grid.append(c);
       }
@@ -5215,21 +5203,6 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       const im=document.createElement('img');im.className='hist-title-logo';im.src=u;im.alt=say;im.addEventListener('error',()=>{if(im.isConnected)histTitle.textContent='Helmets';});
       histTitle.removeAttribute('aria-label');histTitle.replaceChildren(im);
     }
-    async function fcHelmetRecords(rows){
-      const other=rows.filter(r=>r.y!==2020&&r.y!==2021);
-      const spring=rows.find(r=>r.y===2020),fall=rows.find(r=>r.y===2021);
-      if(!fall||!spring)return other;
-      try{
-        const games=(await histLoad('schedules/football-2021.json')).teams[fcHelmetSchool].games;
-        const plain={...spring},wing={y:2021,w:0,l:0,t:0};
-        for(const g of games){
-          const field=({W:'w',L:'l',T:'t'})[g.result];
-          if(field)(fcHelmetYear(fcHelmetSchool,2021,'2021',g.date)===2020?plain:wing)[field]++;
-        }
-        if(['w','l','t'].every(k=>plain[k]+wing[k]===spring[k]+fall[k]))return [...other,plain,wing];
-      }catch(e){}
-      return other; // do not credit all of fall to either design if the split cannot be verified
-    }
     async function openHelmetTimeline(id){
       helmetTlId=id;
       histPanel.hidden=false;closeConflictLog();setHistLink(id,true);histTitleLogo(id);histStripeFor([id]);histBody.textContent='Loading…';
@@ -5240,11 +5213,6 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       if(man.length)histBody.append(hyRow('View',[['year','By year','Every season in a grid, even when the helmet repeats'],['helmet','By helmet','Each helmet once, newest first'],['wins','By wins','Most total wins first; identical helmets combined']],helmetTlSort,k=>{if(k===helmetTlSort)return;helmetTlSort=k;try{localStorage.setItem('helmetTlView',k);}catch(e){}openHelmetTimeline(id);},'How to show this school’s helmets'));
       if(!man.length&&!(HELMET_UNDATED[id]||[]).length){const p=document.createElement('p');p.className='scl-about';p.textContent='No helmets are on file for '+scheduleName(id)+'.';histBody.append(p);helmetEditDecorate(id,null);return;}
       let rows=data&&data.teams[id]?data.teams[id].map(r=>({y:id===fcHelmetSchool?seasonYear(data.seasons[r[0]][0]):parseInt(data.seasons[r[0]][0],10),w:r[1]+r[4],l:r[2]+r[5],t:r[3]+r[6]})):[];
-      if(id===fcHelmetSchool&&helmetTlSort!=='year'){
-        const nav=histBody.firstElementChild;
-        rows=await fcHelmetRecords(rows);
-        if(nav!==histBody.firstElementChild||helmetTlId!==id)return;
-      }
       const grid=document.createElement('div');grid.className='helmet-grid';
       man.forEach((e,i)=>{
         const h={year:e[0],suffix:e[1],circa:e[2]==='c',pulled:e[2]==='p',seen:e[2]==='s',carried:false},end=e[3]||(i+1<man.length?man[i+1][0]-1:null);
