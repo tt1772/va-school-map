@@ -1989,6 +1989,35 @@ for(const k of ['R','L'])$('#rcReset'+k).onclick=()=>{S[k].rc=[];syncUI();change
 (async()=>{try{const r=await fetch('logos/index.json');if(!r.ok)throw 0;const a=await r.json();LIB=a.filter(x=>x&&x.id&&x.file&&x.name).map(x=>({id:'lib:'+x.id,name:x.name,lib:true,url:x.file,opts:x.opts||{},school:x.school||'',years:x.years||''}));rebuildMl()}catch(e){}})();
 loadBases();startSaved();
 
+/* Editable To-Do drafts. Only named local library files are accepted. */
+async function openTodoDraft(){
+ const url=new URL(location.href), key=url.searchParams.get('draft');
+ const drafts=new Map([
+  ["blacksburg-2012-2014",{"name":"Blacksburg 2012-2014","model":"vsr4","shell":"#2359c4","mask":"#f0b52a","straps":"#2359c4","finish":"standard","stripe":{"c1":"#f0c02a","w1":0.045},"logo":null}],
+  ["blacksburg-late-2013",{"name":"Blacksburg Late 2013","model":"vsr4","shell":"#2359c4","mask":"#f0b52a","straps":"#2359c4","finish":"standard","stripe":{"c1":"#f0c02a","w1":0.045},"logo":"blacksburg-b-gold-white","spot":[-0.13,0.15,0.2,-3.5]}],
+  ["blacksburg-2015",{"name":"Blacksburg 2015","model":"vsr4","shell":"#102c78","mask":"#f5b01f","straps":"#102c78","finish":"flake","stripe":{"c1":"#f5b01f","w1":0.072,"o1":{"on":true,"c":"#ffffff","w":0.007,"a":100},"b1":{"f":100,"r":6,"tf":70,"tr":14}},"logo":"blacksburg-b-gold-white","spot":[-0.15,0.165,0.28,-5]}],
+  ["radford-2015",{"name":"Radford 2015","model":"vsr4","shell":"#17171a","mask":"#0c0c0e","straps":"#0e0e10","finish":"matte","stripe":{"c1":"#c69b3c","w1":0.043,"c2":"#0e0e10","w2":0.009,"c3":"#f5f5f5","w3":0.018},"logo":"radford-r-oval-noring-2015","spot":[-0.14,0.17,0.35,3]}],
+  ["radford-2016-2017",{"name":"Radford 2016-2017","model":"victor","shell":"#17171a","mask":"#0c0c0e","straps":"#0e0e10","finish":"matte","stripe":{"c1":"#c69b3c","w1":0.043,"c2":"#0e0e10","w2":0.009,"c3":"#f5f5f5","w3":0.018},"logo":"radford-r-oval-noring-2015","spot":[-0.14,0.17,0.35,3]}]
+ ]);
+ const draft=drafts.get(key);if(!draft)return;
+ const {name,logo,spot,stripe,...spec}=draft;
+ const s=Object.assign(DEF(),spec);
+ Object.assign(s.stripe,{on:true,w2:0,w3:0},stripe);
+ let art=null;
+ if(logo){
+  const [x,y,size,tilt]=spot;
+  for(const side of [s.R,s.L])Object.assign(side,{src:'image',lg:'lib:'+logo,x,y,size,tilt,ow:0,mirror:false});
+  libSay('Loading '+name+'…');
+  try{art=await libraryDecal('logos/'+logo+'.png')}
+  catch(e){libSay('Could not load the '+name+' logo. Reload to retry.');return}
+ }
+ applyDesign(s,{R:art,L:art});
+ $('#saveName').value=name;disarm();
+ libSay(name+' · Editable draft · Photo references unverified');
+ url.searchParams.delete('draft');history.replaceState(history.state,'',url);
+}
+openTodoDraft();
+
 /* ---------- start ---------- */
 const BOOT='hd-boot',bootGet=()=>{try{return localStorage.getItem(BOOT)}catch(e){return null}},bootSet=v=>{try{v?localStorage.setItem(BOOT,v):localStorage.removeItem(BOOT)}catch(e){}};
 async function start3D(low){

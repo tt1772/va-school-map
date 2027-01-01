@@ -48,7 +48,10 @@ let done={};try{done=JSON.parse(localStorage.getItem('helmets-done')||'{}')}catc
 const sw=(n,c,w)=>`<button type="button" data-c="${c}"><i style="background:${c}"></i><span><b>${n}</b><span>${c}${w?', width '+w:''}</span></span></button>`;
 const id=h=>h.s+' '+h.y,key=(h,k)=>(h.s+'-'+h.y+'-'+(k+1)).toLowerCase().replace(/[^a-z0-9]+/g,'-'),list=document.getElementById('list'),count=document.getElementById('count'),pick=document.getElementById('pick');
 const fig=(u,c,a)=>u?`<figure><div class="box"${/traced/.test(a)?' style="background:#fff;border:1px solid var(--line)"':''}><img src="${u}" alt="${E(a)}"></div><figcaption>${c}</figcaption></figure>`:'';
+const draftLinks=new Map([["Blacksburg 2012-2014","blacksburg-2012-2014"],["Blacksburg Late 2013","blacksburg-late-2013"],["Blacksburg 2015","blacksburg-2015"],["Radford 2015","radford-2015"],["Radford 2016-2017","radford-2016-2017"]]);
+const draftLink=h=>draftLinks.has(id(h))?`<div class="acts"><a href="./?draft=${draftLinks.get(id(h))}">Open in Designer</a></div><p>Draft · Photo references unverified</p>`:'';
 list.innerHTML=D.map((h,i)=>`<article data-i="${i}"><div class="top"><h2>${E(id(h))}</h2><button type="button" class="done" id="done-${i}">Mark done</button></div>
+${draftLink(h)}
 <p>${E(h.n)}</p>
 <h3>Compare to the photo</h3>
 ${h.ph.map((p,k)=>`<section class="ph" id="ph-${key(h,k)}"><strong>${E(p.n)}</strong><div class="own"><div class="acts"><a href="${E(p.u)}" target="_blank" rel="noopener">Open original</a><button type="button" data-add="${key(h,k)}">Add photo here</button></div><p class="msg" role="status"></p></div>
@@ -57,7 +60,7 @@ ${h.d.length?`<h3>My draft</h3><div class="g2">${fig(h.d[0],'Left',id(h)+' draft
 ${h.l.length?`<h3>${h.lt||(h.l.length>1?'Logos':'Logo')+' in your saved list'}</h3><div class="box ${h.l.length>1?'two':''}" style="background:${h.sh};aspect-ratio:5/2;border:1px solid var(--line)">${h.l.map(l=>`<img src="${l[1]}" alt="${E(l[0])}">`).join('')}</div><p style="font-size:14px;color:var(--sub);margin:5px 0 0">${h.l.map(l=>E(l[0])).join('<br>')}</p>`:''}
 ${h.lk?`<h3>The pitchfork</h3><div class="acts"><a href="${E(h.lk)}" target="_blank" rel="noopener">Open Grayson’s pitchfork picture</a></div>`:''}
 <h3>Colors</h3><div class="cs">${sw('Shell',h.sh)}${sw('Facemask',h.mk)}${h.st.map(s=>sw(...s)).join('')}${sw('Straps',h.sp)}</div>
-<p>Start from a blank <b>${E(h.m||'Victor')}</b>. ${(h.ns===undefined?!h.st.length:h.ns)?'No stripe.':''}</p>
+<p>${draftLinks.has(id(h))?`Use Open in Designer to edit this <b>${E(h.m||'Victor')}</b> draft.`:`Start from a blank <b>${E(h.m||'Victor')}</b>.`} ${(h.ns===undefined?!h.st.length:h.ns)?'No stripe.':''}</p>
 ${h.p?`<p style="color:var(--sub)">My logo spot: x ${h.p[0]}, y ${h.p[1]}, size ${h.p[2]}, tilt ${h.p[3]}</p>`:''}</article>`).join('');
 const seeB=document.createElement('button');let see=false;seeB.type='button';seeB.className='done';seeB.style.margin='0 0 14px';seeB.addEventListener('click',()=>{see=!see;paint()});list.before(seeB);
 const paint=()=>{let n=0;D.forEach((h,i)=>{const d=!!done[id(h)];n+=d;list.children[i].classList.toggle('d',d);list.children[i].hidden=d&&!see;const b=document.getElementById('done-'+i);b.setAttribute('aria-pressed',d);b.textContent=d?'Done, undo':'Mark done'});
