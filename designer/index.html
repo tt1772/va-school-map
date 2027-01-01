@@ -1814,6 +1814,7 @@ async function loadBases(){
  const sel=$('#baseSel');
  try{
   const r=await fetch('bases.json');if(!r.ok)throw 0;BASES=await r.json();
+  BASES.push({id:'floyd-county-2015',school:'Floyd County',years:'2015 · Draft · Gold buffalo'});
   BASES.push({id:'northside-fall-2021',school:'Northside',years:'2021 (Fall) · Draft · Script'});
   sel.innerHTML='';sel.add(new Option('Choose a helmet…',''));
   const nat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
@@ -1835,7 +1836,7 @@ async function libraryDecal(file,maxSize){
 }
 $('#baseLoad').onclick=async()=>{
  const b=BASES.find(x=>x.id===$('#baseSel').value);if(!b)return;
- if(b.id==='northside-fall-2021')return openTodoDraft(b.id);
+ if(b.id==='northside-fall-2021'||b.id==='floyd-county-2015')return openTodoDraft(b.id);
  if(b.autoLibraryArt){
   const key=b.s.R.lg;
   if(!key||key!==b.s.L.lg||!/^lib:[a-z0-9-]+$/.test(key))return;
@@ -2002,6 +2003,18 @@ loadBases();startSaved();
 /* Editable To-Do drafts. Only named local library files are accepted. */
 async function openTodoDraft(selected){
  const url=new URL(location.href), key=selected||url.searchParams.get('draft');
+ if(key==='floyd-county-2015'){
+  const settings={"model":"vsr4","seam":true,"shell":"#0e0e10","finish":"gloss","flake":{"c":"#fff1b8","size":25,"amt":50,"spark":30},"shell2":{"on":false,"c":"#f0540a","dir":"down","from":30,"to":70},"mask":"#0e0e10","straps":"#0e0e10","cupSame":true,"cup":"#0e0e10","bracket":"#f5f5f5","snaps":"#f5f5f5","riddell":"#ffffff","bandOn":false,"band":"#b98a58","csOn":false,"csC":"#3a2415","csG":0,"csD":true,"stripe":{"on":true,"oc":"#ffffff","ow":0,"a1":100,"a2":100,"a3":100,"c1":"#f3f3f1","w1":0.05,"c2":"#0e0e10","w2":0.008,"c3":"#c9a94e","w3":0.009,"gloss":false,"metal":"none","shine":60,"m1":true,"m2":true,"m3":true,"fade":true,"off":0,"b1":{"f":100,"r":0,"tf":70,"tr":0},"b2":{"f":100,"r":0,"tf":70,"tr":0},"b3":{"f":100,"r":0,"tf":70,"tr":0},"e1":true,"e2":true,"e3":true,"o1":{"on":false,"c":"#ffffff","w":0.012,"a":100},"o2":{"on":false,"c":"#ffffff","w":0.012,"a":100},"o3":{"on":false,"c":"#ffffff","w":0.012,"a":100}},"wrap":0.7,"curve":100,"link":true,"sideAngle":"mirror","tiltV":2,"lAdj":{"tilt":0,"size":100,"x":0,"y":0},"lm":{"size":false,"x":false,"y":false,"tilt":false,"st":false,"col":false,"fin":false,"txt":false,"clean":false,"num":false},"R":{"op":100,"stx":100,"sty":100,"nm":{"on":false,"op":100,"text":"26","font":"Anton","fill":"#ffffff","outline":"#000000","ow":0,"x":-0.24,"y":0.02,"size":0.16,"tilt":0},"src":"image","text":"72","font":"Sablon Up","fill":"#c9a94e","outline":"#ffffff","ow":0,"ol":false,"rmw":false,"trim":0,"x":-0.195,"y":0.13,"size":0.455,"tilt":-12,"mirror":false,"mono":false,"rc":[],"lg":"lib:floyd-county-2015-buffalo","rot":0,"foil":"none","shine":60,"wc":0,"wl":0,"wp":0,"ws":0,"wh":0,"bend":0,"gv":"oval","gOval":"#ffffff","gRing":"#0e0e10","gRw":0.03,"gRing2":"#c0c0c0","gRw2":0.02,"gAsp":1.25,"gWt":0.2,"fr":"none","two":false,"fill2":"#ffffff","hole":false,"line":false,"lw":0.012,"outline2":"#000000","ow2":0,"ifill":false,"ifillc":"#b0020e"},"L":{"op":100,"stx":100,"sty":100,"nm":{"on":false,"op":100,"text":"26","font":"Anton","fill":"#ffffff","outline":"#000000","ow":0,"x":-0.24,"y":0.02,"size":0.16,"tilt":0},"src":"image","text":"72","font":"Sablon Up","fill":"#c9a94e","outline":"#ffffff","ow":0,"ol":false,"rmw":false,"trim":0,"x":-0.195,"y":0.13,"size":0.455,"tilt":-12,"mirror":false,"mono":false,"rc":[],"lg":"lib:floyd-county-2015-buffalo","rot":0,"foil":"none","shine":60,"wc":0,"wl":0,"wp":0,"ws":0,"wh":0,"bend":0,"gv":"oval","gOval":"#ffffff","gRing":"#0e0e10","gRw":0.03,"gRing2":"#c0c0c0","gRw2":0.02,"gAsp":1.25,"gWt":0.2,"fr":"none","two":false,"fill2":"#ffffff","hole":false,"line":false,"lw":0.012,"outline2":"#000000","ow2":0,"ifill":false,"ifillc":"#b0020e"}};
+  try{
+   const art=await libraryDecal('logos/floyd-county-2015-buffalo.png');
+   if(selected && $('#baseSel').value!==selected)return;
+   applyDesign(settings,{R:art,L:art});
+   $('#saveName').value='Floyd County 2015 (draft)';disarm();
+   libSay('Floyd County 2015 draft · Reconstructed gold linework. Adjust size and tilt on the right for both sides.');
+   url.searchParams.delete('draft');history.replaceState(history.state,'',url);
+  }catch(e){libSay('Could not load the Floyd County 2015 draft. Reload to retry.')}
+  return;
+ }
  if(key==='patrick-county-2018'){
   const settings={"model":"victor","seam":true,"shell":"#ccb793","finish":"flake","flake":{"c":"#fff1b8","size":18,"amt":36,"spark":17},"shell2":{"on":false,"c":"#f0540a","dir":"down","from":30,"to":70},"mask":"#12241d","straps":"#f3f3f3","cupSame":true,"cup":"#f3f3f3","bracket":"#f5f5f5","snaps":"#f5f5f5","riddell":"#b0020e","bandOn":false,"band":"#b98a58","csOn":false,"csC":"#3a2415","csG":0,"csD":true,"stripe":{"on":false,"oc":"#ffffff","ow":0,"a1":100,"a2":100,"a3":100,"c1":"#0f1330","w1":0.03,"c2":"#f7f7f5","w2":0.036,"c3":"#ce182a","w3":0.016,"gloss":true,"metal":"none","shine":60,"m1":false,"m2":false,"m3":false,"fade":true,"off":0,"b1":{"f":100,"r":0,"tf":0,"tr":0},"b2":{"f":100,"r":0,"tf":0,"tr":0},"b3":{"f":100,"r":0,"tf":0,"tr":0},"e1":true,"e2":true,"e3":true,"o1":{"on":false,"c":"#ffffff","w":0.012,"a":100},"o2":{"on":false,"c":"#ffffff","w":0.012,"a":100},"o3":{"on":false,"c":"#ffffff","w":0.012,"a":100}},"wrap":0.9,"curve":100,"link":false,"sideAngle":"identical","tiltV":2,"lAdj":{"tilt":0,"size":100,"x":0,"y":0},"lm":{"size":false,"x":false,"y":false,"tilt":false,"st":false,"col":false,"fin":false,"txt":false,"clean":false,"num":false},"R":{"op":100,"stx":100,"sty":100,"nm":{"on":false,"op":100,"text":"26","font":"Anton","fill":"#ffffff","outline":"#000000","ow":0,"x":-0.24,"y":0.02,"size":0.16,"tilt":0},"src":"image","text":"9","font":"Sablon Up","fill":"#ffffff","outline":"#ffffff","ow":0,"ol":false,"rmw":false,"trim":0,"x":-0.09,"y":0.15,"size":0.72,"tilt":0,"mirror":false,"mono":false,"rc":[{"f":"#12382b","t":"#12382b","s":false}],"lg":"file:PC2018.png","rot":0,"foil":"none","shine":60,"wc":55,"wl":100,"wp":45,"ws":70,"wh":40,"bend":0,"gv":"oval","gOval":"#ffffff","gRing":"#0e0e10","gRw":0.03,"gRing2":"#c0c0c0","gRw2":0.02,"gAsp":1.25,"gWt":0.2,"fr":"none","two":false,"fill2":"#ffffff","hole":false,"line":false,"lw":0.012,"outline2":"#000000","ow2":0,"ifill":false,"ifillc":"#b0020e"},"L":{"op":100,"stx":100,"sty":100,"nm":{"on":false,"op":100,"text":"26","font":"Anton","fill":"#ffffff","outline":"#000000","ow":0,"x":-0.24,"y":0.02,"size":0.16,"tilt":0},"src":"image","text":"3","font":"High School USA Sans","fill":"#f7f7f5","outline":"#000000","ow":0,"ol":false,"rmw":false,"trim":0,"x":-0.09,"y":0.15,"size":0.72,"tilt":0,"mirror":true,"mono":false,"rc":[{"f":"#12382b","t":"#12382b","s":false}],"lg":"file:PC2018.png","rot":0,"foil":"none","shine":60,"wc":0,"wl":0,"wp":0,"ws":0,"wh":0,"bend":0,"gv":"oval","gOval":"#ffffff","gRing":"#0e0e10","gRw":0.03,"gRing2":"#c0c0c0","gRw2":0.02,"gAsp":1.25,"gWt":0.2,"fr":"none","two":false,"fill2":"#ffffff","hole":false,"line":false,"lw":0.012,"outline2":"#000000","ow2":0,"ifill":false,"ifillc":"#b0020e"}};
   try{
