@@ -37,8 +37,16 @@ figcaption{font-size:14px;color:var(--sub);margin-top:5px;line-height:1.35}
 .cs button{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;text-align:left;min-height:52px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--soft);line-height:1.25}
 .cs i{width:40px;height:40px;border-radius:4px;border:1px solid #8886}.cs b{display:block;font-weight:600;font-size:14px}.cs span span{font-size:15px;color:var(--sub)}
 article>p{margin:12px 0 0;font-size:15px}
+article,main :focus{scroll-margin-top:68px}
+#jumpBar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+#jumpBar>div{display:flex;gap:8px;align-items:center;max-width:1240px;margin:auto;padding:7px max(3vw,16px)}
+#jump{flex:1;height:44px;padding:0 10px;font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px}
+#jumpBar button{padding:0 10px;font-size:14px}
+article:focus{outline:none}
+article:focus h2{color:var(--link)}
 </style></head><body>
 <header><h1>Helmets to build</h1><p id="count">Tap a color to copy it.</p></header>
+<nav id="jumpBar" aria-label="Helmet index"><div><select id="jump" aria-label="Jump to school and season"></select></div></nav>
 <main id="list"></main>
 <input type="file" id="pick" accept="image/*" hidden>
 <script>{
@@ -62,9 +70,48 @@ ${h.lk?`<h3>The pitchfork</h3><div class="acts"><a href="${E(h.lk)}" target="_bl
 <h3>Colors</h3><div class="cs">${sw('Shell',h.sh)}${sw('Facemask',h.mk)}${h.st.map(s=>sw(...s)).join('')}${sw('Straps',h.sp)}</div>
 <p>${draftLinks.has(id(h))?`Use Open in Designer to edit this <b>${E(h.m||'Victor')}</b> draft.`:`Start from a blank <b>${E(h.m||'Victor')}</b>.`} ${(h.ns===undefined?!h.st.length:h.ns)?'No stripe.':''}</p>
 ${h.p?`<p style="color:var(--sub)">My logo spot: x ${h.p[0]}, y ${h.p[1]}, size ${h.p[2]}, tilt ${h.p[3]}</p>`:''}</article>`).join('');
-const seeB=document.createElement('button');let see=false;seeB.type='button';seeB.className='done';seeB.style.margin='0 0 14px';seeB.addEventListener('click',()=>{see=!see;paint()});list.before(seeB);
+const seeB=document.createElement('button');let see=false;seeB.type='button';seeB.className='done';
+const jump=document.getElementById('jump');
+jump.after(seeB);
+const order=D.map((h,i)=>i).sort((a,b)=>D[a].s.localeCompare(D[b].s,'en')||
+ (parseInt(D[a].y.match(/\d{4}/)?.[0])||0)-(parseInt(D[b].y.match(/\d{4}/)?.[0])||0)||
+ D[a].y.localeCompare(D[b].y,'en',{numeric:true}));
+function refreshIndex(){
+ jump.replaceChildren(new Option('Jump to school & season',''));
+ let group;
+ for(const i of order){
+  if(list.children[i].hidden)continue;
+  const h=D[i];
+  if(!group||group.label!==h.s){
+   group=document.createElement('optgroup');group.label=h.s;jump.append(group);
+  }
+  group.append(new Option(id(h)+(done[id(h)]?' (done)':''),String(i)));
+ }
+ jump.disabled=jump.options.length===1;
+}
+let lastJump;
+jump.addEventListener('change',()=>{
+ const card=list.children[jump.value];
+ jump.value='';
+ if(!card||card.hidden)return;
+ lastJump=card;
+ card.tabIndex=-1;
+ card.focus({preventScroll:true});
+ card.scrollIntoView({block:'start'});
+});
+seeB.addEventListener('click',()=>{
+ const edge=jump.parentElement.getBoundingClientRect().bottom;
+ const cards=Array.from(list.children);
+ const visible=c=>!c.hidden&&c.getBoundingClientRect().bottom>edge;
+ const stays=c=>c&&visible(c)&&!c.classList.contains('d')&&c.getBoundingClientRect().top<innerHeight;
+ const anchor=stays(lastJump)?lastJump:cards.find(stays);
+ const top=anchor?.getBoundingClientRect().top;
+ const pinned=jump.parentElement.getBoundingClientRect().top<=0;
+ see=!see;paint();
+ if(anchor&&pinned)window.scrollBy(0,anchor.getBoundingClientRect().top-top);
+});
 const paint=()=>{let n=0;D.forEach((h,i)=>{const d=!!done[id(h)];n+=d;list.children[i].classList.toggle('d',d);list.children[i].hidden=d&&!see;const b=document.getElementById('done-'+i);b.setAttribute('aria-pressed',d);b.textContent=d?'Done, undo':'Mark done'});
-count.textContent=n===D.length?(D.length?'Nothing left to build. Everything here is marked done.':'Nothing left to build. New logos that need helmets will show up here.'):`${D.length-n} ${D.length-n===1?'helmet':'helmets'} left to build or place. Tap a color to copy it.`;seeB.hidden=!n;seeB.textContent=see?'Hide done':'Show done ('+n+')'};
+count.textContent=n===D.length?(D.length?'Nothing left to build. Everything here is marked done.':'Nothing left to build. New logos that need helmets will show up here.'):`${D.length-n} ${D.length-n===1?'helmet':'helmets'} left to build or place. Tap a color to copy it.`;seeB.hidden=!n;seeB.textContent=see?'Hide done':'Show done ('+n+')';refreshIndex()};
 let db=null,assets=null,want='';
 const sec=k=>document.getElementById('ph-'+k),say=(k,t)=>{sec(k).querySelector('.msg').textContent=t};
 const show=(k,a)=>{const s=sec(k);if(!s)return;const o=s.querySelector('.own');let im=o.querySelector('img');
