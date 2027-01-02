@@ -19,3 +19,17 @@ Nothing was changed. The message says what is different.
 
 - Only the season list is different: run `merge`.
 - `merge` stops too: the update and your own work touch the same season, picture, setting or logo. Decide which one to keep, then make a new update file from the latest copy.
+
+## Frame check before publishing
+
+Use the Designer's **Make zip** previews, or call `renderMapPreview('R')` and
+`renderMapPreview('L')` after the model and artwork load. The editing canvases
+include extra working space. Never shrink those canvases straight into the map.
+The preview camera centers the visible helmet and fits it to 95% height or 90%
+width, whichever limit it reaches first. Keep the whole 4:3 preview when
+downsampling to 480×360 per side, 160×120 for the small view and 320×120 for
+the pair. Do not change decal size, tilt or wrap to compensate for padding.
+
+Alongside the school diff, run `python tools/check_helmet_frames.py` (requires
+Pillow with WebP support). Resolve any frame errors before pushing. The check
+reads the files listed in the map's part index and never rewrites them.
