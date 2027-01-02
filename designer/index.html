@@ -245,7 +245,7 @@ in vec3 vN;in vec3 vP;in vec2 vU;in vec3 vO;in vec3 vON;uniform float uRF;unifor
 uniform sampler2D uLogo;uniform sampler2D uLogo2;uniform vec4 uDecal2;uniform float uRot2;uniform float uFlip2;uniform int uUse2;uniform mat4 uM;uniform vec4 uDecal;uniform float uRot;uniform int uUseDecal;uniform float uSide;uniform float uArc;uniform float uFlip;uniform vec3 uBg;
 uniform vec3 uCol;uniform vec3 uStripe;uniform vec3 uStripeCol;uniform vec3 uStripe2;uniform vec3 uStripe2Col;uniform vec4 uStripe3;uniform vec4 uO1;uniform vec4 uO2;uniform vec4 uO3;uniform vec4 uOpS;uniform vec4 uOpO;uniform vec2 uDOp;uniform vec2 uStripeX;uniform float uClipY;uniform float uFoldR;uniform vec2 uTap;uniform vec4 uB1;uniform vec4 uB2;uniform vec4 uB3;uniform vec2 uOff;uniform float uNewS;uniform float uGloss;uniform float uMetal;uniform int uMode;uniform sampler2D uOT;
 uniform sampler2D uLet;uniform float uLetOn;uniform vec3 uLetCol;
-uniform float uFar;uniform float uTexOn;uniform vec4 uBand;uniform vec4 uCS;uniform vec3 uCSC;uniform sampler2D uCSM;uniform float uMV;uniform sampler2D uNrm;uniform sampler2D uShd;uniform vec2 uTexK;uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec2 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
+uniform float uFar;uniform float uTexOn;uniform vec4 uBand;uniform vec4 uCS;uniform vec3 uCSC;uniform sampler2D uCSM;uniform float uMV;uniform sampler2D uNrm;uniform sampler2D uShd;uniform vec2 uTexK;uniform vec3 uCol2;uniform vec4 uFadeP;uniform vec4 uFR;uniform vec3 uFoil;uniform vec2 uSFoil;uniform vec4 uSM;uniform vec2 uDF;uniform float uWC;uniform float uWE;uniform float uWP;uniform float uWS;uniform float uWH;uniform vec4 uFK;uniform vec3 uFKC;
 vec3 hash33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 out vec4 o;
 float TAP(float u){u=max(u,0.);if(u>=1.6)return 1.;if(u<=.4)return u;float q=(u-.4)/1.2;return .4+1.2*q-.6*q*q;}   // taper profile: straight from the tip, then rounds smoothly into the full width
@@ -281,7 +281,7 @@ void main(){
   baseF=mix(uCol,uCol2,smoothstep(uFadeP.z,uFadeP.w,clamp(u,0.,1.)));}
  if(uBand.w>.5&&vU.x>1.5)baseF=uBand.xyz;
  if(uCS.x>.5&&vU.x<1.5){vec3 mk=texture(uCSM,vec2((vO.x+.47)/.75,(vO.z+.38)/.76)).rgb;float sd=((uCS.z>.5?mk.r:mk.g)-.5)*(255./8.)*.0025;baseF=mix(baseF,uCSC,smoothstep(-.0012,.0012,sd+uCS.y));}   // leather crown strips: the real raised bands of the leather crown (traced from the model: the cross and the four diagonals), as a distance map in object coordinates
- vec3 base=baseF;float alpha=0.;float sm=0.;
+ vec3 base=baseF;float alpha=0.;float sm=0.;float foilInk=1.;
  if(uStripe.z>.5&&vO.x>uStripeX.x&&vO.x<uStripeX.y&&!(uNewS>.5&&vO.x<0.&&vO.y<-.05&&(uStripe.x<=0.||uB1.y>-.495)&&(uStripe.y<=0.||uB2.y>-.495)&&(uStripe3.x<=0.||uB3.y>-.495))){vec3 base0=base;float az=abs(vO.z-uOff.x*uNewS);float edge=.0025;if(uNewS>.5){float t1=bandT(uB1,uStripe.x),t2=bandT(uB2,uStripe.y),t3=bandT(uB3,uStripe3.x);float p1=outW(1,uStripe.x>0.?uO1.x:0.,uB1,t1);float p2=outW(2,uStripe.y>0.?uO2.x:0.,uB2,t1+p1+t2);float p3=outW(3,uStripe3.x>0.?uO3.x:0.,uB3,t1+p1+t2+p2+t3);float c1=t1,c2=c1+p1,c3=c2+t2,c4=c3+p2,c5=c4+t3,c6=c5+p3;if(az<c1)sm=uSM.x;else if(az<c2)sm=uSM.x;else if(az<c4)sm=uSM.y;else if(az<c6)sm=uSM.z;float aw=max(fwidth(vO.z),1e-5)*.75;
 #define SB(c,p,col,op) if(c>p)base=mix(base,mix(base0,col,op),(1.-smoothstep(c-aw,c+aw,az))*min(1.,(c-p)/aw));
  SB(c6,c5,uO3.yzw,uOpO.z) SB(c5,c4,uStripe3.yzw,uOpS.z) SB(c4,c3,uO2.yzw,uOpO.y) SB(c3,c2,uStripe2Col,uOpS.y) SB(c2,c1,uO1.yzw,uOpO.x) SB(c1,0.,uStripeCol,uOpS.x)
@@ -291,7 +291,10 @@ void main(){
    vec2 p=DPOS(uDecal,uRot);
    vec2 t=vec2(uFlip*p.x/uDecal.z+.5,.5-p.y/uDecal.w);if(uWC>0.){float R=.3/uWC,xb=-.25+uWP*.6,yc=uDecal.y+.3*uDecal.w,dd=xb-vO.x;if(dd>0.){vec2 q=vec2(dd,vO.y-(yc-R));float r=length(q),ph=min(atan(q.x,q.y),2.2);vec2 dl=vec2(xb-R*ph,yc+r-R)-vO.xy;if(uWS>0.)dl*=smoothstep(0.,uWS*.8,dd);{float lu=clamp(dd/.7,0.,1.3);dl.y-=uWH*.3*lu*lu;}float cr=cos(uRot),sr=sin(uRot);vec2 dp=vec2(cr*dl.x+sr*dl.y,-sr*dl.x+cr*dl.y);t.x+=uFlip*dp.x/uDecal.z;t.y-=dp.y/uDecal.w;}}   // wing: bend the rear tail down as a true circular arc (constant curvature) measured on the helmet, so no knee and no dependence on decal size
    float su=max(.36-t.x,0.);float sx=(uWE>0.&&t.x<.36)?.36-(su-(uWE/(1.+uWE))*(su-.14*(1.-exp(-su/.14)))):t.x;   // wing tail stretched toward the back (keeps the pointed shape)
-   if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade*uDOp.x;base=mix(base,L.rgb,alpha);}
+   if(sx>0.&&sx<1.&&t.y>0.&&t.y<1.){vec4 L=texture(uLogo,vec2(sx,t.y));float fade=smoothstep(uDF.x,uDF.y,abs(normalize(vec3(vO)).z));alpha=L.a*fade*uDOp.x;base=mix(base,L.rgb,alpha);
+     // Optional silver foil on light ink only. Sample before blending with the shell.
+     if(uFoil.z>.5)foilInk=smoothstep(.18,.94,min(L.r,min(L.g,L.b)));
+   }
  }
  if(uUse2==1 && vO.z*uSide>0.){vec2 p2=DPOS(uDecal2,uRot2);vec2 t2=vec2(uFlip2*p2.x/uDecal2.z+.5,.5-p2.y/uDecal2.w);if(t2.x>0.&&t2.x<1.&&t2.y>0.&&t2.y<1.){vec4 L2=texture(uLogo2,t2);float a2=L2.a*smoothstep(.01,.05,abs(normalize(vec3(vO)).z))*uDOp.y;base=mix(base,L2.rgb,a2);alpha=max(alpha,a2);}}   // numbers / text printed on top of the first artwork
  if(uLetOn>.5){float la=texture(uLet,vec2(vU.x,1.-vU.y)).r;base=mix(base,uLetCol,smoothstep(.3,.7,la));}
@@ -301,7 +304,7 @@ void main(){
  vec3 r=reflect(-V,n);
  float fres=pow(1.-max(dot(n,V),0.),3.);
  float matte=(uMetal>.05&&uMetal<.2)?1.:0.;float refl=(uMetal>.5?.5:(uMetal>.2?.36+(uMetal-.3)*1.3:(matte>.5?(uMV>1.5?.12:.05):.20))*(1.-alpha*.62))+fres*(matte>.5?(uMV>1.5?.16:.03):.10);   // uMetal .3 = clear-coat shell (glossier reflection, used by Marion only)
- float fo=max(uFoil.x*alpha,uSFoil.x*sm*(1.-alpha));float fmode=(sm>.5&&alpha<.5)?uSFoil.y:uFoil.y;refl=mix(refl,.55+fres*.25,fo);   // metallic logo: the decal turns reflective instead of printed
+ float fo=max(uFoil.x*alpha*foilInk,uSFoil.x*sm*(1.-alpha));float fmode=(sm>.5&&alpha<.5)?uSFoil.y:uFoil.y;refl=mix(refl,.55+fres*.25,fo);   // metallic logo: the decal turns reflective instead of printed
  vec3 e=env(r);if(matte>.5&&uMV>1.5)e=env(normalize(mix(r,n,.5)));
  vec3 c=base*d*(1.-refl*.5)+e*refl*(uMetal>.5?mix(vec3(1.),base,.5):mix(vec3(1.),base,onS>.5?.72:(uMetal>.2?.85:.35)));
  vec3 H=normalize(L1+V);c+=vec3(pow(max(dot(n,H),0.),(matte>.5&&uMV>1.5)?26.:uGloss*.6))*(uMV>1.5&&matte>.5?mix(vec3(1.),base,.6):vec3(1.))*.45*(1.-alpha*.60)*(matte>.5?(uMV>1.5?.30:.18):1.)*((uMetal>.2&&uMetal<.5)?1.+(uMetal-.3)*4.:1.);
@@ -322,6 +325,8 @@ void main(){
  if(fo>.001){vec3 tint=mix(vec3(1.),base,.8);vec3 cf;   // the logo's own colors stay; only the finish changes
   if(fmode<1.5){cf=base*d*.45+e*e*1.5*tint*.9;}   // chrome: mirror-like, contrasty reflection tinted by the logo color
   else{vec3 rb=.5+.5*cos(6.28318*(vec3(0.,.33,.67)+fres*1.6+n.x*.9+n.y*.6));cf=base*d*.8+e*.5*tint;cf=mix(cf,cf*(.55+.9*rb),.6)+rb*.06;}   // foil: rainbow sheen that shifts with the angle
+  // A bright silver reflection with only a hint of the regular iridescent tint.
+  if(uFoil.z>.5&&alpha>0.&&foilInk>0.)cf=mix(base*(.2+.12*d)+e*tint*.82,cf,.21);
   cf+=vec3(pow(max(dot(n,H),0.),90.))*.8;
   c=mix(c,cf,clamp(fo*1.1,0.,1.));}
  c*=shd;
@@ -935,7 +940,7 @@ function render(cfg){
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cfg.tex||whiteTex);gl.uniform1i(U('uLogo'),0);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cfg.tex2||whiteTex);gl.uniform1i(U('uLogo2'),2);gl.activeTexture(gl.TEXTURE0);{const D2=cfg.decal2||[0,0,.3,.3];gl.uniform4f(U('uDecal2'),D2[0],D2[1],D2[2],D2[3]);gl.uniform1f(U('uRot2'),cfg.rot2||0);gl.uniform1f(U('uFlip2'),cfg.flip2||1)}
  const D=cfg.decal||[0,0,.3,.3];gl.uniform4f(U('uDecal'),D[0],D[1],D[2],D[3]);gl.uniform1f(U('uRot'),cfg.rot||0);gl.uniform1f(U('uSide'),cfg.side||1);gl.uniform1f(U('uArc'),cfg.arc||0);gl.uniform1f(U('uCurve'),cfg.curve||0);gl.uniform1f(U('uFlip'),cfg.flip||cfg.side||1);
- gl.uniform2f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform1f(U('uWS'),cfg.wingEase||0);gl.uniform1f(U('uWH'),cfg.wingLift||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.01,cfg.noFade?-.5:.05);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
+ gl.uniform3f(U('uFoil'),cfg.foil?cfg.foil[0]:0,cfg.foil?cfg.foil[1]:0,cfg.lightInk?1:0);gl.uniform1f(U('uWC'),cfg.wingCurve||0);gl.uniform1f(U('uWE'),cfg.wingExt||0);gl.uniform1f(U('uWP'),cfg.wingPivot||0);gl.uniform1f(U('uWS'),cfg.wingEase||0);gl.uniform1f(U('uWH'),cfg.wingLift||0);gl.uniform2f(U('uDF'),cfg.noFade?-1:.01,cfg.noFade?-.5:.05);gl.uniform2f(U('uSFoil'),cfg.sfoil?cfg.sfoil[0]:0,cfg.sfoil?cfg.sfoil[1]:0);gl.uniform4f(U('uSM'),cfg.sfoil?cfg.sfoil[2]:0,cfg.sfoil?cfg.sfoil[3]:0,cfg.sfoil?cfg.sfoil[4]:0,cfg.sfoil?cfg.sfoil[5]:0);
  md.seg.forEach(([name,a,b,lt],i)=>{
   gl.uniform1f(U('uLetOn'),lt?1:0);if(lt){const lc=(name==='bumper'?cfg.letFlap:cfg.letCol)||[1,1,1];gl.uniform3f(U('uLetCol'),lc[0],lc[1],lc[2])}gl.uniform1f(U('uFar'),((cfg.model==='vsr4e'||cfg.model==='vsr4t'||cfg.model==='vsr5'||cfg.model==='lth1')&&name==='mask')?1:0);gl.uniform1f(U('uMV'),cfg.mv||0);{const bd=cfg.band;gl.uniform4f(U('uBand'),bd?bd[0]:0,bd?bd[1]:0,bd?bd[2]:0,(bd&&i===0)?1:0)}{const cs=cfg.cs,cc=cfg.csc||[0,0,0];gl.uniform4f(U('uCS'),(cs&&i===0)?1:0,cs?cs[1]:0,cs?cs[2]:0,0);gl.uniform3f(U('uCSC'),cc[0],cc[1],cc[2]);gl.uniform1i(U('uCSM'),7);if(csTex){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,csTex);gl.activeTexture(gl.TEXTURE0)}}gl.uniform1i(U('uNrm'),5);gl.uniform1i(U('uShd'),6);{const tx=md.texN&&name!=='mask';gl.uniform1f(U('uTexOn'),tx?1:0);if(tx){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,md.texN);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,md.texS);gl.activeTexture(gl.TEXTURE0);gl.uniform2f(U('uTexK'),TEXK.n,TEXK.s)}}if(lt){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,md.lets[lt-1]);gl.activeTexture(gl.TEXTURE0)}
   const c=cfg.cols[i]||[.6,.6,.6,30,0];
@@ -997,7 +1002,7 @@ function cfgFor(k,W,H){
  {const pl=placement(k);cfg.logoOp=pctOf(pl.op);cfg.numOp=pctOf(pl.nm&&pl.nm.op)}
  if(S[ak]&&S[ak].src==='abwing')cfg.noFade=1;if(S[ak]&&(S[ak].src==='abwing'||S[ak].src==='wing'))cfg.curve=0;
  if(S[ak]&&S[ak].src==='wing'){cfg.noFade=1;cfg.wingCurve=(+placement(k).wc||0)/100;cfg.wingExt=(+placement(k).wl||0)/100*6;cfg.wingPivot=(+placement(k).wp||0)/100;cfg.wingEase=(+placement(k).ws||0)/100;cfg.wingLift=(+placement(k).wh||0)/100}
- if(hasArt[ak]){const p=placement(k),ad=(k==='L'&&S.link&&S.lAdj)?S.lAdj:null,ax=ad?(+ad.x||0):0,ay=ad?(+ad.y||0):0,asz=(ad&&isFinite(+ad.size)&&+ad.size>0?+ad.size/100:1)*bendW[ak],atl=ad?(+ad.tilt||0):0;if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x+ax,p.y+ay,p.size*asz*(isFinite(+p.stx)&&+p.stx>0?+p.stx/100:1),p.size*asz*arOf[ak]*(isFinite(+p.sty)&&+p.sty>0?+p.sty/100:1)];cfg.rot=(negTilt(k)?-(p.tilt+atl):(p.tilt+atl))/57.29578;cfg.tex=tex[ak]}
+ if(hasArt[ak]){const p=placement(k),ad=(k==='L'&&S.link&&S.lAdj)?S.lAdj:null,ax=ad?(+ad.x||0):0,ay=ad?(+ad.y||0):0,asz=(ad&&isFinite(+ad.size)&&+ad.size>0?+ad.size/100:1)*bendW[ak],atl=ad?(+ad.tilt||0):0;cfg.lightInk=p.src==='image'&&p.foil==='foil'&&p.foilLightArt&&p.foilLightArt===p.lg;if(p.foil&&p.foil!=='none')cfg.foil=[Math.max(0,Math.min(100,+p.shine))/100,p.foil==='foil'?2:1];cfg.decal=[p.x+ax,p.y+ay,p.size*asz*(isFinite(+p.stx)&&+p.stx>0?+p.stx/100:1),p.size*asz*arOf[ak]*(isFinite(+p.sty)&&+p.sty>0?+p.sty/100:1)];cfg.rot=(negTilt(k)?-(p.tilt+atl):(p.tilt+atl))/57.29578;cfg.tex=tex[ak]}
  {const n=(S[ak]&&S[ak].nm)||null;if(n&&n.on&&has2[ak]){cfg.decal2=[n.x,n.y,n.size,n.size*ar2[ak]];cfg.rot2=(negTilt(k)?-n.tilt:n.tilt)/57.29578;cfg.tex2=tex2[ak];cfg.flip2=(k==='L')?-1:1}}   // second layer: numbers always read the right way round on both sides
  return cfg;
 }
