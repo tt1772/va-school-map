@@ -1675,7 +1675,7 @@ html>body{padding:0}</style>
     #swva-schools-map .school-map{display:block;width:100%;height:auto;touch-action:none}
     #swva-schools-map .school-legend-symbol{display:inline-block;width:18px;height:18px;vertical-align:middle}
     #swva-schools-map .school-map text{fill:var(--foreground);font-size:12px;paint-order:stroke;stroke:var(--background);stroke-width:3px;stroke-linejoin:round}
-    #swva-schools-map .school-map .county-label,#swva-schools-map .school-map .reference-label{fill:var(--muted-foreground);stroke-width:2px;pointer-events:none}
+    #swva-schools-map .school-map .county-label{fill:var(--muted-foreground);stroke-width:2px;pointer-events:none}
     #swva-schools-map .school-map .region.county-highlight{fill:var(--accent);fill-opacity:1;stroke:var(--primary);stroke-width:2px}
     #swva-schools-map.map-monochrome .school-map .school-point-circle{fill:var(--foreground);stroke:var(--foreground)}
     #swva-schools-map.map-monochrome .school-map .school-point-star{fill:var(--background);stroke:var(--foreground)}
@@ -5674,7 +5674,7 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
     // ---- Recent updates log. Newest day first; add new lines at the top. Reader-facing wording only.
     const SITE_UPDATES=[
       ['January 1, 2027',[
-        ['Map',['Radford now matches nearby labels when you open, zoom or resize the map.']],
+        ['Map',['Removed a duplicate Radford label that floated over Montgomery County. The school name stays with its pin as you zoom in.']],
         ['Helmet viewer',['Swipe left for the next school or right for the previous one. The close button stays in reach as you scroll.','By year now counts every recorded season, including the years before the first known helmet. Years without a football season do not count as missing.','On tablets and desktops, the school logo sits beside the name and mascot. The two edges of a school button show its team colors when available. All three views offer Left, Right and Both. The theme menu is now at the top.','By year uses larger helmets on desktop, with up to eight single views or four pairs per row. The newest seasons stay at the top of one continuous grid. Years increase from left to right in each row, with the latest season at the top right.','Choose Auto, Light, Cream or Dark in the theme controls. Your choice stays on this device, including when you enlarge a helmet.']],
         ['Helmets added or updated',[
           'William Byrd: extended the 2009–2015 paw helmet back to c. 2008, replacing the older illustration.',
@@ -5992,14 +5992,12 @@ function createSchoolProfiles({root,schools,onChange,onEditState=()=>{}}){
       svg.call(zoom).on('dblclick.zoom',null);
       const focus=center?projection(center):null;
       const mobileFocus=mobileQuery.matches&&!center?projection([byId.get(selected).longitude??-80.57,byId.get(selected).latitude??37.13]):null;
-      const radford=schools.find(d=>d.name==='Radford High School');const rp=projection([radford.longitude,radford.latitude]);
-      if(width>=500)layer.append('text').attr('class','reference-label').attr('x',rp[0]+8).attr('y',rp[1]-12).text('Radford');
       svg.call(zoom.transform,focus?d3.zoomIdentity.translate(width/2-scale*focus[0],height/2-scale*focus[1]).scale(scale):mobileFocus?vzHome(mobileFocus):d3.zoomIdentity);
       svg.append('text').attr('x',12).attr('y',height-10).text('Virginia');
       drawSelection();
       updateCountyPanel();
       // Remove optional county labels where their measured boxes overlap.
-      const boxes=[];layer.selectAll('.reference-label').each(function(){const b=this.getBBox();boxes.push({x:b.x,y:b.y,w:b.width,h:b.height});});layer.selectAll('.county-label').each(function(){const b=this.getBBox();const t=this.transform.baseVal.consolidate().matrix;const box={x:b.x+t.e,y:b.y+t.f,w:b.width,h:b.height};if(boxes.some(q=>box.x<q.x+q.w+4&&box.x+box.w+4>q.x&&box.y<q.y+q.h+4&&box.y+box.h+4>q.y))this.style.display='none';else boxes.push(box);});
+      const boxes=[];layer.selectAll('.county-label').each(function(){const b=this.getBBox();const t=this.transform.baseVal.consolidate().matrix;const box={x:b.x+t.e,y:b.y+t.f,w:b.width,h:b.height};if(boxes.some(q=>box.x<q.x+q.w+4&&box.x+box.w+4>q.x&&box.y<q.y+q.h+4&&box.y+box.h+4>q.y))this.style.display='none';else boxes.push(box);});
     }
     select.addEventListener('change',()=>choose(select.value,true));
     // Hover explore re-selects the school under the pointer, which fights any mode built around one chosen school or group: Schedule view, a VHSL district, Helmets.
